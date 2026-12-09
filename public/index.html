@@ -389,7 +389,7 @@ function sidebar(){
  item('My certifications','cert',()=>openProfile(uid),ui.view==='profile'),
  h('div',{class:'side-label'},'Department tools'),
  mine.length?sel('active-department',mine.map(m=>[m.deptId,S.depts[m.deptId].name]),d,{'aria-label':'Active department',onchange:e=>{ui.deptId=e.target.value;openDept(ui.deptId,'overview')}}):null,
- ...[['Training','training','training'],['Calendar','calendar','calendar'],['SOPs & SOGs','sops','sops'],['Inventory','inventory','inventory'],['Fleet','fleet','fleet'],['Maintenance','requests','requests'],['Roster','members','roster'],['Roles & permissions','shield','roles']].map(([name,key,tab])=>item(name,key,()=>openModule(tab),ui.view==='dept'&&ui.tab===tab)),
+ ...[['Shift logger','calendar','shifts'],['Training','training','training'],['Calendar','calendar','calendar'],['SOPs & SOGs','sops','sops'],['Inventory','inventory','inventory'],['Fleet','fleet','fleet'],['Maintenance','requests','requests'],['Roster','members','roster'],['Roles & permissions','shield','roles']].map(([name,key,tab])=>item(name,key,()=>openModule(tab),ui.view==='dept'&&ui.tab===tab)),
  h('div',{class:'side-label'},'Support & safety'),
  h('a',{class:'side-btn',href:'/moderation'},dashIcon('shield'),platformOwnerAccess?'Platform administration':'Report a concern')));
 }
@@ -443,7 +443,7 @@ function homeView(){
  const certs=Object.values(S.certs).filter(c=>c.uid===uid).sort(byNew),repairs=Object.values(S.requests).filter(r=>ids.includes(r.deptId)&&r.status!=='Done');
  const kpi=(n,label,key)=>h('section',{class:'kpi'},h('div',{class:'kpi-top'},label,dashIcon(key)),h('strong',null,n));
  const panel=(title,content,extra)=>h('section',{class:'card'},h('div',{class:'dashboard-card-title'},h('h3',null,title),extra),content);
- const quick=[['Training center','training','training'],['Department calendar','calendar','calendar'],['SOPs & SOGs','sops','sops'],['Equipment inventory','inventory','inventory'],['Apparatus fleet','fleet','fleet'],['Maintenance requests','requests','requests']];
+ const quick=[['Shift logger','calendar','shifts'],['Training center','training','training'],['Department calendar','calendar','calendar'],['SOPs & SOGs','sops','sops'],['Equipment inventory','inventory','inventory'],['Apparatus fleet','fleet','fleet'],['Maintenance requests','requests','requests']];
  return h('div',{class:'stack',style:'gap:18px'},
  h('div',{class:'dashboard-title'},h('div',null,h('div',{class:'small muted'},'PERSONNEL WORKSPACE'),h('h1',null,'Welcome back, '+nameOf(uid)),h('p',{class:'muted'},'Your training, qualifications and department activity in one place.')),h('div',{class:'row'},btn('Find department',()=>go('depts')),btn('Create department',()=>go('depts',{showCreate:true}),'primary'))),
  h('div',{class:'kpi-grid'},kpi(assigned.length,'Assigned training','training'),kpi(certs.length,'Certifications','cert'),kpi(mine.length,'Departments','departments'),kpi(repairs.length,'Open repairs','requests')),
@@ -469,7 +469,7 @@ function deptsView(){
     ui.showCreate?createDeptForm():null,
     list.length?h('div',{class:'grid'},list.map(D=>{
       const n=Object.values(S.members).filter(m=>m.deptId===D.id).length,mem=memberOf(D.id);
-      return h('section',{class:'card stack'},h('div',{class:'row between'},h('h3',null,D.name),D.tag?pill(D.tag):null),
+      return h('section',{class:'card stack'},h('div',{class:'row between'},h('div',{class:'row'},deptLogo(D),h('h3',null,D.name)),D.tag?pill(D.tag):null),
         h('p',{class:'muted small'},D.desc||'No description yet.'),
         h('div',{class:'small muted'},n+' member'+(n===1?'':'s')+' · Owner: '+nameOf(D.ownerId)),
         h('div',{class:'row'},mem?btn('Open',()=>openDept(D.id),'primary sm'):btn('Join',()=>joinDept(D),'primary sm'),mem?pill(roleOf(D.id).name):null))})):empty('No departments yet. Start the first one!'))}
@@ -492,13 +492,44 @@ function createDeptForm(){
 async function addStarterScenarios(deptId){for(const s of STARTER_SCENARIOS)await col('quizzes').doc().set({deptId,type:'scenario',title:s.title,desc:s.desc,certName:s.certName,passPct:s.passPct,scenario:s.scenario,createdBy:uid,at:Date.now()})}
 async function joinDept(D){await w(()=>db.collection('members').doc(D.id+'_'+uid).set({deptId:D.id,uid,roleId:deptRoles(D.id).some(r=>r.id==='probie')?'probie':'member',at:Date.now()}),'You joined '+D.name+'.')}
 
-const TABS=[['overview','Overview'],['training','Training'],['calendar','Calendar'],['sops','SOPs and SOGs'],['inventory','Inventory'],['fleet','Fleet'],['requests','Repair requests'],['roster','Roster'],['roles','Roles']];
+const TABS=[['overview','Overview'],['shifts','Shift logger'],['training','Training'],['calendar','Calendar'],['sops','SOPs and SOGs'],['inventory','Inventory'],['fleet','Fleet'],['requests','Repair requests'],['roster','Roster'],['roles','Roles']];
+
+function deptLogo(D,size=48){return D.logo?h('img',{src:'/api/logo/'+encodeURIComponent(D.id)+'?v='+(logoVersion[D.id]||0),alt:D.name+' logo',width:size,height:size,style:'object-fit:contain;border-radius:6px;background:#fff;flex:none'}):h('div',{class:'av',style:'width:'+size+'px;height:'+size+'px'},(D.tag||D.name||'FD').slice(0,2).toUpperCase())}
+const logoVersion={};
+function logoEditor(D){if(D.ownerId!==uid)return null;const f=h('form',{class:'card stack',onsubmit:async e=>{e.preventDefault();const file=f.querySelector('input[type=file]').files[0];if(!file||file.size>512000||!['image/png','image/jpeg'].includes(file.type))return toast('Choose a PNG or JPEG under 500 KiB.');const b=f.querySelector('button[type=submit]');b.disabled=true;try{const bitmap=await createImageBitmap(file);const scale=Math.min(1,512/Math.max(bitmap.width,bitmap.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close();const data=c.toDataURL(file.type==='image/png'?'image/png':'image/jpeg',.85).split(',')[1];await api('/api/logo',{deptId:D.id,data});logoVersion[D.id]=Date.now();await refresh();toast('Logo updated.');render()}catch(err){toast(err.message||'Logo upload failed');b.disabled=false}}},
+ h('h3',null,'Department branding'),deptLogo(D,80),h('p',{class:'muted small'},'Use an authorized department logo. PNG or JPEG, up to 500 KiB. Images are resized before upload.'),
+ h('input',{type:'file',accept:'image/png,image/jpeg',required:true,'aria-label':'Department logo'}),
+ h('div',{class:'row'},h('button',{type:'submit',class:'btn primary'},'Upload logo'),D.logo?delBtn('Remove logo',()=>w(async()=>{await api('/api/logo',{deptId:D.id,remove:true});await refresh()},'Logo removed.')):null));return f}
+const shiftCache={},shiftLoading=new Set(),shiftErrors={};
+function shiftMonday(){const t=new Date();t.setUTCHours(0,0,0,0);t.setUTCDate(t.getUTCDate()-(t.getUTCDay()+6)%7);return t.toISOString().slice(0,10)}
+function shiftWeek(){return ui.shiftWeek||shiftMonday()}
+async function loadShift(D){const k=D.id+':'+shiftWeek();if(shiftLoading.has(k))return;shiftLoading.add(k);try{shiftCache[k]=await api('/api/shift/report?dept='+encodeURIComponent(D.id)+'&week='+encodeURIComponent(shiftWeek()));delete shiftErrors[k]}catch(e){shiftErrors[k]=e.message}finally{shiftLoading.delete(k);if(ui.view==='dept'&&ui.deptId===D.id&&ui.tab==='shifts')render()}}
+function fmtShift(sec){return Math.floor(sec/3600)+'h '+Math.floor(sec%3600/60)+'m'}
+function shiftCSV(D,r){const quote=v=>'"'+String(v).replace(/"/g,'""')+'"';const text='Week UTC,Roblox username,Minutes\r\n'+r.rows.map(x=>[r.week,x.name,Math.floor(x.seconds/60)].map(quote).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='shift-report-'+r.week+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function secretDialog(title,value,note){const d=h('dialog',{class:'card stack',style:'width:min(500px,90vw);padding:24px'},h('h2',null,title),h('p',null,note),h('input',{type:'text',readonly:true,value,'aria-label':title}),btn('Copy',async()=>{try{await navigator.clipboard.writeText(value);toast('Copied.')}catch{toast('Select and copy the value.')}},'primary'),btn('Close',()=>d.close()));d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()}
+function tabShifts(D){
+ const week=shiftWeek(),k=D.id+':'+week,r=shiftCache[k];
+ if(!r&&!shiftLoading.has(k)&&!shiftErrors[k])loadShift(D);
+ const goWeek=n=>{const d=new Date(week+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+7*n);ui.shiftWeek=d.toISOString().slice(0,10);render();loadShift(D)};
+ const config=r?.owner?h('form',{class:'card stack',onsubmit:async e=>{e.preventDefault();const f=e.currentTarget,placeId=fd(f).place.trim();if(r.placeId&&!confirm('Rotate the connection key? Existing game scripts will need the new key.'))return;try{const x=await api('/api/shift/settings',{deptId:D.id,placeId});secretDialog('Game connection key',x.token,'Save this once in Roblox Creator Hub as a secret named FIREHOUSE_SHIFT_KEY. Never put it in a LocalScript or public chat.');await loadShift(D)}catch(err){toast(err.message)}}},
+ h('h3',null,'Connect a Roblox game'),h('p',{class:'muted'},'A game developer must install the server and client scripts. Only one place is connected per department.'),
+ field('Roblox place ID',txt('place',r.placeId,'Numeric place ID',{required:true})),h('button',{type:'submit',class:'btn primary'},r.placeId?'Rotate connection key':'Generate connection key'),
+ h('p',{class:'small'},'Department ID: '+D.id),h('div',{class:'row'},h('a',{href:'/shift-setup'},'Download server script'),h('a',{href:'/shift-client'},'Download client script')),h('p',{class:'small muted'},'Set DEPARTMENT_ID in the server script. Install in ServerScriptService and StarterPlayerScripts respectively. Enable HTTP requests in Experience Settings.')):null;
+ return h('div',{class:'stack'},h('h2',null,'Shift logger'),h('p',{class:'muted'},'Weekly game attendance totals, Monday through Sunday (UTC). Only consenting, verified members of the connected game are counted. Time is approximate and does not certify active duty.'),
+ h('section',{class:'card stack'},h('div',{class:'row between'},h('h3',null,'My shift logging'),r?.verified?pill('Linked','ok'):r?.consent?pill('Pairing pending','warn'):pill('Not enabled')),
+ h('p',null,'Your weekly time is visible to authorized department staff. You can turn logging off and erase your recorded shift time at any time. No unrelated game activity is recorded.'),
+ r?.placeId?h('div',{class:'row'},btn(r.verified?'Re-link my account':'Enable and link',async()=>{if(!confirm('Allow this department to record your weekly time in its linked Roblox game?'))return;try{const x=await api('/api/shift/consent',{deptId:D.id,enabled:true});secretDialog('Your private pairing code',x.code,'Enter this code in the shift logger inside the connected game within 10 minutes. Do not send it in chat.');await loadShift(D)}catch(e){toast(e.message)}},'primary'),r.consent?btn('Disable & erase my shift times',async()=>{if(!confirm('Stop logging and erase all recorded shift times for this department?'))return;try{await api('/api/shift/consent',{deptId:D.id,enabled:false});await loadShift(D)}catch(e){toast(e.message)}},'danger'):null):h('p',{class:'muted'},'The department owner has not connected a game.')),
+ h('section',{class:'card stack'},h('div',{class:'row between'},h('h3',null,'Weekly attendance'),h('div',{class:'row'},btn('Previous week',()=>goWeek(-1),'sm'),pill(week),btn('Next week',()=>goWeek(1),'sm'),btn('Refresh',()=>loadShift(D),'sm'))),
+ shiftErrors[k]?h('p',{class:'safety'},shiftErrors[k]):!r?h('p',null,'Loading…'):r.rows.length?h('div',{class:'table-wrap'},h('table',null,h('thead',null,h('tr',null,h('th',null,'Member'),h('th',null,'Time'))),h('tbody',null,r.rows.map(x=>h('tr',null,h('td',null,x.name),h('td',null,fmtShift(x.seconds))))))):empty('No shift time recorded this week.'),
+ r?.officer&&r.rows.length?btn('Export weekly CSV',()=>shiftCSV(D,r)):null),config)
+}
+
 function deptView(D){
   const mem=memberOf(D.id),tab=mem?ui.tab:'overview';
   return h('div',{class:'stack'},
-    h('div',{class:'row between'},h('div',{class:'stack',style:'gap:4px'},h('h1',null,D.name),h('div',{class:'row'},D.tag?pill(D.tag):null,mem?pill('You: '+roleOf(D.id).name,'ok'):pill('Not a member','warn'))),btn('All departments',()=>go('depts'),'sm')),
+    h('div',{class:'row between'},h('div',{class:'stack',style:'gap:4px'},h('div',{class:'row'},deptLogo(D,54),h('h1',null,D.name)),h('div',{class:'row'},D.tag?pill(D.tag):null,mem?pill('You: '+roleOf(D.id).name,'ok'):pill('Not a member','warn'))),btn('All departments',()=>go('depts'),'sm')),
     mem?h('div',{class:'tabs',role:'tablist'},TABS.map(([k,l])=>h('button',{type:'button',role:'tab','aria-current':String(tab===k),onclick:()=>{ui.tab=k;render()}},l))):null,
-    ({overview:tabOverview,training:tabTraining,calendar:tabCalendar,sops:tabSops,inventory:tabInventory,fleet:tabFleet,requests:tabRequests,roster:tabRoster,roles:tabRoles}[tab]||tabOverview)(D))}
+    ({overview:tabOverview,shifts:tabShifts,training:tabTraining,calendar:tabCalendar,sops:tabSops,inventory:tabInventory,fleet:tabFleet,requests:tabRequests,roster:tabRoster,roles:tabRoles}[tab]||tabOverview)(D))}
 
 function tabOverview(D){
   const mem=memberOf(D.id),members=Object.values(S.members).filter(m=>m.deptId===D.id);
@@ -507,7 +538,7 @@ function tabOverview(D){
   const leaders=members.filter(m=>!RANK_ONLY.includes(m.roleId)).sort((a,b)=>deptRoles(D.id).findIndex(r=>r.id===a.roleId)-deptRoles(D.id).findIndex(r=>r.id===b.roleId));
   const r=roleOf(D.id);
   return h('div',{class:'grid'},
-    h('section',{class:'card stack'},h('h3',null,'About'),h('p',null,D.desc||'No description yet.'),
+    logoEditor(D),h('section',{class:'card stack'},h('h3',null,'About'),h('p',null,D.desc||'No description yet.'),
       h('div',{class:'row'},pill(members.length+' members'),pill(qn+' quizzes'),pill(open+' open repairs',open?'warn':'')),
       !mem?btn('Join this department',()=>joinDept(D),'primary'):D.ownerId!==uid?delBtn('Leave department',async()=>{await w(()=>db.collection('members').doc(D.id+'_'+uid).delete(),'You left the department.');go('depts')}):null),
     h('section',{class:'card'},h('h3',null,'Leadership'),leaders.length?h('div',{class:'list'},leaders.map(m=>h('div',{class:'item'},h('div',{class:'row'},avatar(nameOf(m.uid)),h('a',{href:'#',onclick:e=>{e.preventDefault();openProfile(m.uid)}},nameOf(m.uid))),pill(roleOf(D.id,m.uid).name)))):h('p',{class:'muted'},'No officers yet.')),
