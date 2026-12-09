@@ -918,5 +918,1293 @@
         "a": 0
       }
     ]
+  },
+  {
+    "id": "firebehavior",
+    "category": "Fire",
+    "title": "Fire Behavior & Fireground Safety",
+    "certName": "Fire Dynamics Awareness (Roleplay)",
+    "desc": "Scenario-based fire behavior & fireground safety for Roblox roleplay; not real-world certification.",
+    "sources": [
+      "https://training.fsri.org/course/125/fire-dynamics-in-structures"
+    ],
+    "passPct": 80,
+    "lesson": {
+      "video": [
+        "Official further learning",
+        "https://training.fsri.org/course/125/fire-dynamics-in-structures"
+      ],
+      "sections": [
+        [
+          "Air supply",
+          "A ventilation-limited fire can intensify when fresh air enters. Opening changes require coordination."
+        ],
+        [
+          "Flow path",
+          "A flow path is the route heat and gases travel through connected openings."
+        ],
+        [
+          "Visibility",
+          "Improved visibility alone does not establish safe conditions."
+        ],
+        [
+          "Ventilation",
+          "Ventilation must be coordinated with incident command and suppression."
+        ],
+        [
+          "Compartments",
+          "Conditions can vary between rooms in a building."
+        ],
+        [
+          "Communication",
+          "Report significant changes to the assigned supervisor."
+        ],
+        [
+          "Crew integrity",
+          "Crew integrity means maintaining contact and accountability with assigned personnel."
+        ],
+        [
+          "Preplanning",
+          "A preplan helps size-up but must be compared with observed conditions."
+        ],
+        [
+          "PPE",
+          "PPE reduces risk but cannot eliminate all hazards."
+        ],
+        [
+          "Debrief",
+          "Review decisions and communication even when the outcome was good."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "q": "Why coordinate new openings during a simulated fire?",
+        "o": [
+          "Fresh air may increase fire growth",
+          "Openings always reduce fire intensity",
+          "Openings only affect exterior smoke",
+          "Openings prove the fire is controlled"
+        ],
+        "a": 0
+      },
+      {
+        "q": "Which term describes that route?",
+        "o": [
+          "Water supply",
+          "Staging",
+          "Rehabilitation",
+          "Flow path"
+        ],
+        "a": 3
+      },
+      {
+        "q": "Visibility improves briefly. What is appropriate?",
+        "o": [
+          "Assume the fire is extinguished",
+          "Discontinue accountability",
+          "Continue assessing conditions",
+          "Declare the structure safe"
+        ],
+        "a": 2
+      },
+      {
+        "q": "A teammate proposes an unassigned ventilation task. What should you do?",
+        "o": [
+          "Ignore suppression activity",
+          "Clarify with the officer",
+          "Proceed independently",
+          "Ask a spectator"
+        ],
+        "a": 1
+      },
+      {
+        "q": "One room is clear while another is smoky. What does this illustrate?",
+        "o": [
+          "Conditions differ between compartments",
+          "Smoke cannot move between rooms",
+          "All rooms have equal temperature",
+          "There is no remaining hazard"
+        ],
+        "a": 0
+      },
+      {
+        "q": "Smoke conditions change near another crew. What comes next?",
+        "o": [
+          "Wait until the debrief",
+          "Change their assignment independently",
+          "Report only visible flames",
+          "Report the change"
+        ],
+        "a": 3
+      },
+      {
+        "q": "A recruit loses contact with the crew. Which principle is affected?",
+        "o": [
+          "Preplanning",
+          "Apparatus placement",
+          "Crew integrity",
+          "Water conservation"
+        ],
+        "a": 2
+      },
+      {
+        "q": "The observed layout differs from the preplan. What is appropriate?",
+        "o": [
+          "Continue without communication",
+          "Report the actual observation",
+          "Assume the preplan is correct",
+          "Ignore both sources"
+        ],
+        "a": 1
+      },
+      {
+        "q": "Does full protective equipment guarantee a safe environment?",
+        "o": [
+          "No, ongoing assessment is necessary",
+          "Yes, in any fire area",
+          "Yes, if a helmet is worn",
+          "Yes, if a radio is carried"
+        ],
+        "a": 0
+      },
+      {
+        "q": "A simulated fire was controlled despite poor radio traffic. What should the review include?",
+        "o": [
+          "Only response speed",
+          "Only the successful outcome",
+          "No discussion because it ended well",
+          "The communication problem"
+        ],
+        "a": 3
+      }
+    ]
+  },
+  {
+    "id": "command",
+    "category": "Fire",
+    "title": "Incident Command & Radio Communications",
+    "certName": "Incident Command Awareness (Roleplay)",
+    "desc": "Scenario-based incident command & radio communications for Roblox roleplay; not real-world certification.",
+    "sources": [
+      "https://training.fema.gov/emiweb/is/icsresource/trainingmaterials/"
+    ],
+    "passPct": 80,
+    "lesson": {
+      "video": [
+        "Official further learning",
+        "https://training.fema.gov/emiweb/is/icsresource/trainingmaterials/"
+      ],
+      "sections": [
+        [
+          "Assignments",
+          "ICS organizes responders under clear reporting relationships."
+        ],
+        [
+          "Radio",
+          "Plain language helps mutual-aid agencies understand one another."
+        ],
+        [
+          "Progress",
+          "A useful report includes location, status and needs."
+        ],
+        [
+          "Staging",
+          "Staging organizes resources awaiting assignments."
+        ],
+        [
+          "Accountability",
+          "Update the supervisor when your assignment or location changes."
+        ],
+        [
+          "Span of control",
+          "Span of control concerns how many resources a supervisor can effectively manage."
+        ],
+        [
+          "Transfer",
+          "Transfer of command requires briefing the incoming commander."
+        ],
+        [
+          "Unified command",
+          "Agencies with shared authority can coordinate incident objectives."
+        ],
+        [
+          "Emergency traffic",
+          "Limit nonessential transmissions during emergency radio traffic."
+        ],
+        [
+          "Release",
+          "Demobilization is an orderly release of resources."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "q": "Two supervisors give conflicting instructions. What is appropriate?",
+        "o": [
+          "Leave without reporting",
+          "Clarify through your assigned supervisor",
+          "Do both simultaneously",
+          "Pick the easier task"
+        ],
+        "a": 1
+      },
+      {
+        "q": "A mutual-aid unit does not understand a local radio code. What helps?",
+        "o": [
+          "Use plain language",
+          "Repeat the same code",
+          "Use a different local code",
+          "Stop communicating"
+        ],
+        "a": 0
+      },
+      {
+        "q": "Which progress report best supports command?",
+        "o": [
+          "Everything looks fine",
+          "We're somewhere nearby",
+          "We've been here a while",
+          "Assigned area reached, task incomplete, support needed"
+        ],
+        "a": 3
+      },
+      {
+        "q": "An additional unassigned engine arrives. Where should it report as directed?",
+        "o": [
+          "An independent command post",
+          "The first crew it sees",
+          "Staging",
+          "Any open driveway"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Your crew is reassigned. What should be updated?",
+        "o": [
+          "Uniform inventory",
+          "Accountability",
+          "Meal schedule",
+          "Vehicle ownership"
+        ],
+        "a": 1
+      },
+      {
+        "q": "A supervisor is overloaded with direct reports. Which concept applies?",
+        "o": [
+          "Span of control",
+          "Fire flow",
+          "Patient consent",
+          "Road clearance"
+        ],
+        "a": 0
+      },
+      {
+        "q": "What supports continuity during command transfer?",
+        "o": [
+          "Canceling every assignment",
+          "Deleting incident records",
+          "Beginning without a briefing",
+          "A situation and resource briefing"
+        ],
+        "a": 3
+      },
+      {
+        "q": "Fire, EMS and police share responsibilities. What helps?",
+        "o": [
+          "Ignoring other agencies",
+          "Separate unrelated plans",
+          "Unified command where appropriate",
+          "Independent conflicting objectives"
+        ],
+        "a": 2
+      },
+      {
+        "q": "A priority distress message is announced. What should other crews do?",
+        "o": [
+          "Assume it is a drill",
+          "Follow emergency traffic procedures",
+          "Continue routine checks",
+          "Change channels without direction"
+        ],
+        "a": 1
+      },
+      {
+        "q": "Your assignment is finished. What is next?",
+        "o": [
+          "Report completion and await direction",
+          "Leave without checking out",
+          "Select an unrelated task",
+          "Remove yourself from accountability"
+        ],
+        "a": 0
+      }
+    ]
+  },
+  {
+    "id": "hazmat",
+    "category": "Fire",
+    "title": "Hazardous Materials Recognition",
+    "certName": "HazMat Awareness (Roleplay)",
+    "desc": "Scenario-based hazardous materials recognition for Roblox roleplay; not real-world certification.",
+    "sources": [
+      "https://www.phmsa.dot.gov/training/hazmat/erg/emergency-response-guidebook-erg"
+    ],
+    "passPct": 80,
+    "lesson": {
+      "video": [
+        "Official further learning",
+        "https://www.phmsa.dot.gov/training/hazmat/erg/emergency-response-guidebook-erg"
+      ],
+      "sections": [
+        [
+          "Recognition",
+          "Awareness responders recognize potential hazards and request appropriate resources."
+        ],
+        [
+          "Placards",
+          "Placards can help identify hazards from a safe location."
+        ],
+        [
+          "Reference",
+          "The ERG supports initial dangerous-goods transportation response."
+        ],
+        [
+          "Access",
+          "Command establishes restricted hazard areas."
+        ],
+        [
+          "Changes",
+          "Wind and terrain can affect the movement of a release."
+        ],
+        [
+          "Protection",
+          "Structural PPE does not provide universal chemical protection."
+        ],
+        [
+          "Contamination",
+          "Contact with exposed equipment may spread contamination."
+        ],
+        [
+          "Decontamination",
+          "Decontamination reduces contamination under appropriate procedures."
+        ],
+        [
+          "Uncertainty",
+          "Distinguish confirmed observations from unverified reports."
+        ],
+        [
+          "Scope",
+          "Specialist tasks require qualified personnel."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "q": "An unfamiliar container is leaking. What is the priority?",
+        "o": [
+          "Identify it by odor",
+          "Attempt cleanup",
+          "Keep clear and notify command",
+          "Move the container"
+        ],
+        "a": 2
+      },
+      {
+        "q": "A placard is unreadable from a safe position. What should you report?",
+        "o": [
+          "No hazard exists",
+          "Identification is uncertain",
+          "The material is harmless",
+          "A guessed chemical name"
+        ],
+        "a": 1
+      },
+      {
+        "q": "Which reference is relevant to an initial HazMat transportation incident?",
+        "o": [
+          "Emergency Response Guidebook",
+          "Station roster",
+          "Maintenance manual",
+          "Billing guide"
+        ],
+        "a": 0
+      },
+      {
+        "q": "A bystander approaches a restricted area. What should you follow?",
+        "o": [
+          "Allow brief entry",
+          "Allow anyone in uniform",
+          "Invite them to investigate",
+          "Access-control instructions"
+        ],
+        "a": 3
+      },
+      {
+        "q": "A simulated release changes direction. What should you do?",
+        "o": [
+          "Assume the original plan is enough",
+          "Approach the source",
+          "Report the change and follow protective instructions",
+          "Ignore the change"
+        ],
+        "a": 2
+      },
+      {
+        "q": "A member claims turnout gear protects against every chemical. What is true?",
+        "o": [
+          "SCBA alone protects the whole body",
+          "Protection depends on the hazard",
+          "All chemicals require identical protection",
+          "Any gloves suffice"
+        ],
+        "a": 1
+      },
+      {
+        "q": "A tool contacts a suspected contaminant. What is the concern?",
+        "o": [
+          "Secondary contamination",
+          "Only cosmetic damage",
+          "Incorrect unit numbering",
+          "Reduced radio volume"
+        ],
+        "a": 0
+      },
+      {
+        "q": "Which term means reducing contamination?",
+        "o": [
+          "Demobilization",
+          "Dispatch",
+          "Preplanning",
+          "Decontamination"
+        ],
+        "a": 3
+      },
+      {
+        "q": "Two witnesses name different chemicals. What is the best report?",
+        "o": [
+          "Combine the names",
+          "Mark the chemical confirmed",
+          "Identification is unconfirmed; witnesses disagree",
+          "Choose the less hazardous name"
+        ],
+        "a": 2
+      },
+      {
+        "q": "A task exceeds your training. What is appropriate?",
+        "o": [
+          "Ask another recruit to improvise",
+          "Notify the supervisor and request qualified resources",
+          "Attempt it independently",
+          "Use a roleplay certificate as authorization"
+        ],
+        "a": 1
+      }
+    ]
+  },
+  {
+    "id": "roadway",
+    "category": "Fire",
+    "title": "Emergency Vehicle & Roadway Safety",
+    "certName": "Emergency Vehicle Operations (Roleplay)",
+    "desc": "Scenario-based emergency vehicle & roadway safety for Roblox roleplay; not real-world certification.",
+    "sources": [
+      "https://www.usfa.fema.gov/a-z/vehicle-roadway-safety.html"
+    ],
+    "passPct": 80,
+    "lesson": {
+      "video": [
+        "Official further learning",
+        "https://www.usfa.fema.gov/a-z/vehicle-roadway-safety.html"
+      ],
+      "sections": [
+        [
+          "Warning devices",
+          "Lights and sirens do not guarantee other road users will yield."
+        ],
+        [
+          "Restraints",
+          "Personnel should remain properly seated and restrained while moving."
+        ],
+        [
+          "Positioning",
+          "Apparatus positioning follows incident command and roadway procedures."
+        ],
+        [
+          "Changing traffic",
+          "New traffic hazards require ongoing evaluation."
+        ],
+        [
+          "Visibility",
+          "Visibility equipment depends on task and exposure."
+        ],
+        [
+          "Backing",
+          "Loss of spotter contact requires stopping and reestablishing safe communication."
+        ],
+        [
+          "Readiness",
+          "Pretrip checks identify readiness problems."
+        ],
+        [
+          "Conditions",
+          "Safe driving accounts for traction, traffic and visibility."
+        ],
+        [
+          "Coordination",
+          "Roadway response requires coordination with partner agencies."
+        ],
+        [
+          "Near misses",
+          "Near misses provide lessons even without injury."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "q": "Approaching an intersection, what should a driver assume?",
+        "o": [
+          "The siren guarantees clearance",
+          "A green light removes all hazards",
+          "Emergency status guarantees traction",
+          "Other drivers may not yield"
+        ],
+        "a": 3
+      },
+      {
+        "q": "A crew member wants to stand to prepare equipment. What is appropriate?",
+        "o": [
+          "Unbuckle when the siren starts",
+          "Use the equipment rack as a restraint",
+          "Remain seated and restrained",
+          "Stand at low speed"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Several units arrive at a roadway incident. Who coordinates placement?",
+        "o": [
+          "The last arriving unit",
+          "Incident command",
+          "Each driver independently",
+          "The nearest spectator"
+        ],
+        "a": 1
+      },
+      {
+        "q": "Traffic backs up near the scene. What is appropriate?",
+        "o": [
+          "Report the changing hazard",
+          "Ignore it because cones are present",
+          "Move protection independently",
+          "Focus only on the damaged vehicle"
+        ],
+        "a": 0
+      },
+      {
+        "q": "What should guide roadway visibility equipment selection?",
+        "o": [
+          "Apparatus color",
+          "Crew size",
+          "Personal preference",
+          "Exposure and agency procedures"
+        ],
+        "a": 3
+      },
+      {
+        "q": "A driver loses sight of the assigned spotter. What should happen?",
+        "o": [
+          "Back faster",
+          "Check after parking",
+          "Stop and reestablish contact",
+          "Continue without contact"
+        ],
+        "a": 2
+      },
+      {
+        "q": "A warning light appears during inspection. What is next?",
+        "o": [
+          "Rely on yesterday's inspection",
+          "Report and follow readiness policy",
+          "Clear it without checking",
+          "Wait for an incident"
+        ],
+        "a": 1
+      },
+      {
+        "q": "The game simulates icy roads. What should guide driving?",
+        "o": [
+          "Conditions and safe vehicle control",
+          "Posted speed alone",
+          "Previous response speed",
+          "Siren volume"
+        ],
+        "a": 0
+      },
+      {
+        "q": "Police change a diversion. What should fire personnel do?",
+        "o": [
+          "Set a conflicting diversion",
+          "Ignore the change",
+          "Leave without checking",
+          "Coordinate through command"
+        ],
+        "a": 3
+      },
+      {
+        "q": "An apparatus nearly hits an obstacle during a drill. What follows?",
+        "o": [
+          "Delete the drill record",
+          "Judge only completion speed",
+          "Report and review the near miss",
+          "Report only if damage occurs"
+        ],
+        "a": 2
+      }
+    ]
+  },
+  {
+    "id": "trauma",
+    "category": "EMS",
+    "title": "Trauma Assessment Awareness",
+    "certName": "Trauma Assessment Awareness (Roleplay)",
+    "desc": "Scenario-based trauma assessment awareness for Roblox roleplay; not real-world certification.",
+    "sources": [
+      "https://www.ems.gov/projects/ems-education-standards.html"
+    ],
+    "passPct": 80,
+    "lesson": {
+      "video": [
+        "Official further learning",
+        "https://www.ems.gov/projects/ems-education-standards.html"
+      ],
+      "sections": [
+        [
+          "Mechanism",
+          "Mechanism describes how an injury occurred but does not establish a diagnosis."
+        ],
+        [
+          "Scene",
+          "Scene assessment identifies hazards and resource needs."
+        ],
+        [
+          "Primary assessment",
+          "Primary assessment prioritizes immediate threats to life."
+        ],
+        [
+          "Changes",
+          "Changes in mental status require reassessment and reporting."
+        ],
+        [
+          "Perfusion",
+          "Shock involves inadequate tissue perfusion; changing findings can raise concern."
+        ],
+        [
+          "Secondary assessment",
+          "Secondary assessment gathers further findings after urgent concerns are considered."
+        ],
+        [
+          "Reassessment",
+          "Reassessment evaluates condition and response over time."
+        ],
+        [
+          "Destination",
+          "Transport decisions depend on patient needs and approved protocols."
+        ],
+        [
+          "Handoff",
+          "A handoff summarizes mechanism, findings, changes and actions."
+        ],
+        [
+          "Limits",
+          "Roleplay training does not authorize real clinical procedures."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "q": "A high-energy collision causes few reported symptoms. What does the mechanism suggest?",
+        "o": [
+          "Possible injuries requiring assessment",
+          "A confirmed fracture",
+          "No injury is possible",
+          "History is unnecessary"
+        ],
+        "a": 0
+      },
+      {
+        "q": "Traffic is moving through a simulated collision scene. What comes first?",
+        "o": [
+          "Transport paperwork",
+          "Medication history",
+          "A definitive diagnosis",
+          "Scene safety and coordinated protection"
+        ],
+        "a": 3
+      },
+      {
+        "q": "A patient has a breathing concern and minor wrist injury. Which takes priority?",
+        "o": [
+          "Insurance information",
+          "A detailed history",
+          "Breathing concern",
+          "Wrist injury"
+        ],
+        "a": 2
+      },
+      {
+        "q": "A trauma patient becomes more confused. What is appropriate?",
+        "o": [
+          "Skip further assessment",
+          "Report and reassess the change",
+          "Assume minor injury",
+          "Confirm a diagnosis from confusion alone"
+        ],
+        "a": 1
+      },
+      {
+        "q": "An injured simulated patient becomes pale and weak. What should you communicate?",
+        "o": [
+          "Possible circulation concern and changes",
+          "A confirmed diagnosis from appearance",
+          "No concern if they speak",
+          "Reassessment is unnecessary"
+        ],
+        "a": 0
+      },
+      {
+        "q": "Which describes a secondary assessment?",
+        "o": [
+          "A substitute for primary assessment",
+          "A final hospital diagnosis",
+          "Equipment inventory",
+          "Further history and examination"
+        ],
+        "a": 3
+      },
+      {
+        "q": "After an assigned action, what should be recorded?",
+        "o": [
+          "Only the action",
+          "Assumed improvement",
+          "Subsequent findings and response",
+          "Only the initial complaint"
+        ],
+        "a": 2
+      },
+      {
+        "q": "A recruit chooses a destination solely by distance. What else matters?",
+        "o": [
+          "Hospital appearance",
+          "Patient needs and destination protocols",
+          "Personal preference",
+          "Parking convenience"
+        ],
+        "a": 1
+      },
+      {
+        "q": "Which handoff is most helpful?",
+        "o": [
+          "Mechanism, findings, changes and actions",
+          "A guessed diagnosis only",
+          "The patient's game name",
+          "Unrelated equipment details"
+        ],
+        "a": 0
+      },
+      {
+        "q": "An unfamiliar intervention is outside your training. What is appropriate?",
+        "o": [
+          "Use game instructions clinically",
+          "Assume the virtual certificate is a license",
+          "Improvise independently",
+          "Seek qualified assistance"
+        ],
+        "a": 3
+      }
+    ]
+  },
+  {
+    "id": "medical",
+    "category": "EMS",
+    "title": "Medical Emergencies Awareness",
+    "certName": "Medical Emergencies Awareness (Roleplay)",
+    "desc": "Scenario-based medical emergencies awareness for Roblox roleplay; not real-world certification.",
+    "sources": [
+      "https://www.ems.gov/projects/ems-education-standards.html"
+    ],
+    "passPct": 80,
+    "lesson": {
+      "video": [
+        "Official further learning",
+        "https://www.ems.gov/projects/ems-education-standards.html"
+      ],
+      "sections": [
+        [
+          "Complaint",
+          "A chief complaint describes why the patient seeks help, not necessarily a diagnosis."
+        ],
+        [
+          "Breathing",
+          "Breathing difficulty can have many causes."
+        ],
+        [
+          "Neurologic changes",
+          "Sudden speech or movement changes may be time-sensitive."
+        ],
+        [
+          "History",
+          "Altered mental status has many possible causes even with diabetes."
+        ],
+        [
+          "Witnesses",
+          "Observed event details can support assessment."
+        ],
+        [
+          "Allergies",
+          "Breathing and circulation concerns during allergic reactions require urgent qualified attention."
+        ],
+        [
+          "Relevant history",
+          "Known medications and allergies support patient care."
+        ],
+        [
+          "Trends",
+          "Changing findings can indicate improvement or deterioration."
+        ],
+        [
+          "Uncertainty",
+          "Symptoms can overlap between conditions."
+        ],
+        [
+          "Scope",
+          "Clinical procedures require authorized training and oversight."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "q": "A patient reports chest discomfort. How should it be recorded?",
+        "o": [
+          "Only after testing",
+          "As reported symptoms",
+          "As a confirmed heart attack",
+          "As a guessed diagnosis"
+        ],
+        "a": 1
+      },
+      {
+        "q": "The cause of breathing difficulty is unclear. What is appropriate?",
+        "o": [
+          "Report findings and request appropriate help",
+          "Choose a diagnosis from appearance",
+          "Assume speaking rules out danger",
+          "Wait for a diagnosis before reporting"
+        ],
+        "a": 0
+      },
+      {
+        "q": "A simulated patient develops sudden unclear speech. What should be communicated?",
+        "o": [
+          "Only usual history",
+          "A confirmed cause without assessment",
+          "That speech changes are harmless",
+          "The new finding and relevant timing"
+        ],
+        "a": 3
+      },
+      {
+        "q": "A confused patient has diabetes. What is appropriate reasoning?",
+        "o": [
+          "Ignore other findings",
+          "Assume diabetes is irrelevant",
+          "Consider history without assuming the cause",
+          "Confirm low glucose from history alone"
+        ],
+        "a": 2
+      },
+      {
+        "q": "A witness describes a seizure-like episode. Which information is useful?",
+        "o": [
+          "Invented missing details",
+          "Observed duration and behavior",
+          "A guessed cause only",
+          "The unit number"
+        ],
+        "a": 1
+      },
+      {
+        "q": "A patient reports a rash and worsening breathing. Which finding is especially concerning?",
+        "o": [
+          "Worsening breathing",
+          "Clothing color",
+          "Home location",
+          "Dispatch order"
+        ],
+        "a": 0
+      },
+      {
+        "q": "What is relevant to a handoff?",
+        "o": [
+          "Account age",
+          "An invented medication list",
+          "Unrelated personal details",
+          "Known medications and allergies"
+        ],
+        "a": 3
+      },
+      {
+        "q": "Initial observations were reassuring but later worsen. What should be reported?",
+        "o": [
+          "Invented replacement values",
+          "Nothing until the incident ends",
+          "The change and its timing",
+          "Only initial observations"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Two possible conditions explain a symptom. What does this show?",
+        "o": [
+          "History is unnecessary",
+          "Symptoms alone may not identify the cause",
+          "Both diagnoses are confirmed",
+          "The first guess is correct"
+        ],
+        "a": 1
+      },
+      {
+        "q": "An advanced action exceeds a learner's scope. What should they do?",
+        "o": [
+          "Consult qualified supervision",
+          "Act based on the game quiz",
+          "Treat a virtual certificate as a license",
+          "Copy a random treatment plan"
+        ],
+        "a": 0
+      }
+    ]
+  },
+  {
+    "id": "infection",
+    "category": "EMS",
+    "title": "Infection Control & PPE",
+    "certName": "Infection Control (Roleplay)",
+    "desc": "Scenario-based infection control & ppe for Roblox roleplay; not real-world certification.",
+    "sources": [
+      "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html"
+    ],
+    "passPct": 80,
+    "lesson": {
+      "video": [
+        "Official further learning",
+        "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html"
+      ],
+      "sections": [
+        [
+          "Precautions",
+          "Standard precautions apply to all patient care."
+        ],
+        [
+          "Hand hygiene",
+          "Hand hygiene remains important after glove removal."
+        ],
+        [
+          "Exposure",
+          "PPE selection depends on anticipated exposure."
+        ],
+        [
+          "Equipment",
+          "Reusable equipment requires appropriate processing before reuse."
+        ],
+        [
+          "Separation",
+          "Separate clean and contaminated supplies."
+        ],
+        [
+          "Sharps",
+          "Sharps require approved safe handling and disposal."
+        ],
+        [
+          "Respiratory hygiene",
+          "Respiratory precautions depend on risk and symptoms."
+        ],
+        [
+          "Reporting",
+          "Occupational exposures require prompt reporting and evaluation."
+        ],
+        [
+          "Product instructions",
+          "Correct use and compatibility matter for equipment disinfection."
+        ],
+        [
+          "Responsibility",
+          "The entire team contributes to infection prevention."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "q": "A patient has no known infection. What still applies?",
+        "o": [
+          "Isolation only",
+          "Precautions only after a positive test",
+          "Standard precautions",
+          "No precautions"
+        ],
+        "a": 2
+      },
+      {
+        "q": "After removing gloves, what should occur?",
+        "o": [
+          "Assume all contamination is gone",
+          "Hand hygiene according to policy",
+          "Reuse the gloves",
+          "Immediately handle clean supplies"
+        ],
+        "a": 1
+      },
+      {
+        "q": "A task may involve splashes. What guides PPE selection?",
+        "o": [
+          "Exposure and agency guidance",
+          "Diagnosis alone",
+          "Preferred color",
+          "Ambulance model"
+        ],
+        "a": 0
+      },
+      {
+        "q": "A device was used on a patient. What is next?",
+        "o": [
+          "Wipe only visible dirt",
+          "Store it with clean items",
+          "Reuse without review",
+          "Process it according to applicable guidance"
+        ],
+        "a": 3
+      },
+      {
+        "q": "Used equipment is placed beside clean supplies. What is the risk?",
+        "o": [
+          "Radio interference",
+          "Improved storage",
+          "Cross-contamination",
+          "Billing error only"
+        ],
+        "a": 2
+      },
+      {
+        "q": "A used sharp is found. What principle applies?",
+        "o": [
+          "Ignore it if no injury occurred",
+          "Follow approved sharps procedures",
+          "Place it with clean equipment",
+          "Pass it hand to hand"
+        ],
+        "a": 1
+      },
+      {
+        "q": "A patient reports respiratory symptoms. What should the crew consider?",
+        "o": [
+          "Appropriate respiratory precautions",
+          "Ignore until a positive test",
+          "Identical precautions for every situation",
+          "Replace hand hygiene"
+        ],
+        "a": 0
+      },
+      {
+        "q": "A provider reports possible exposure. What follows?",
+        "o": [
+          "Wait for symptoms",
+          "Keep the event secret",
+          "Record it only in a game profile",
+          "Follow exposure reporting policy"
+        ],
+        "a": 3
+      },
+      {
+        "q": "Why follow product instructions?",
+        "o": [
+          "Visible cleanliness proves disinfection",
+          "More product always works better",
+          "Effective and compatible processing",
+          "All products work identically"
+        ],
+        "a": 2
+      },
+      {
+        "q": "A teammate notices contamination. What is appropriate?",
+        "o": [
+          "Wait for another patient",
+          "Report and address according to policy",
+          "Ignore because another crew used it",
+          "Move clean items there"
+        ],
+        "a": 1
+      }
+    ]
+  },
+  {
+    "id": "mci",
+    "category": "EMS",
+    "title": "Mass Casualty & EMS Coordination",
+    "certName": "Mass Casualty Awareness (Roleplay)",
+    "desc": "Scenario-based mass casualty & ems coordination for Roblox roleplay; not real-world certification.",
+    "sources": [
+      "https://www.ems.gov/projects/ems-education-standards.html"
+    ],
+    "passPct": 80,
+    "lesson": {
+      "video": [
+        "Official further learning",
+        "https://www.ems.gov/projects/ems-education-standards.html"
+      ],
+      "sections": [
+        [
+          "Resources",
+          "Mass casualty incidents involve needs exceeding immediately available resources."
+        ],
+        [
+          "Triage",
+          "Triage supports consistent patient prioritization using approved systems."
+        ],
+        [
+          "Command",
+          "Command coordinates incident resources and objectives."
+        ],
+        [
+          "Reporting",
+          "A useful initial report includes hazards, estimated needs and resource requests."
+        ],
+        [
+          "Reassessment",
+          "Triage priority may change with the patient's condition."
+        ],
+        [
+          "Tracking",
+          "Patient tracking supports coordination of location, movement and destination."
+        ],
+        [
+          "Transport",
+          "Transport assignments follow incident coordination."
+        ],
+        [
+          "Staging",
+          "Staging organizes available resources."
+        ],
+        [
+          "Demand",
+          "Resource shortages should be communicated promptly."
+        ],
+        [
+          "Debrief",
+          "Review coordination and preparedness after the incident."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "q": "Several patients exceed team capacity. What may this represent?",
+        "o": [
+          "Routine single-patient transport",
+          "A completed incident",
+          "Vehicle maintenance",
+          "A mass casualty incident"
+        ],
+        "a": 3
+      },
+      {
+        "q": "Why use an established triage system?",
+        "o": [
+          "Identical treatment times",
+          "Replacing assessment entirely",
+          "Consistent prioritization",
+          "Alphabetical treatment order"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Several EMS crews arrive. What supports teamwork?",
+        "o": [
+          "Records without communication",
+          "Shared command structure",
+          "Conflicting independent plans",
+          "Unassigned patient selection"
+        ],
+        "a": 1
+      },
+      {
+        "q": "Which report helps allocation?",
+        "o": [
+          "Hazards, estimated patient needs and requested resources",
+          "A guessed final count",
+          "Only the first unit number",
+          "An unrelated message"
+        ],
+        "a": 0
+      },
+      {
+        "q": "A patient's condition worsens after categorization. What is appropriate?",
+        "o": [
+          "Keep the original category",
+          "Remove them from tracking",
+          "Wait until transport ends",
+          "Reassess and update the coordinator"
+        ],
+        "a": 3
+      },
+      {
+        "q": "What helps prevent patients from being lost in coordination?",
+        "o": [
+          "Tracking apparatus only",
+          "Relying on memory",
+          "Accurate patient tracking",
+          "One shared identifier"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Several ambulances are ready to leave. What should they do?",
+        "o": [
+          "Assign destinations by vehicle color",
+          "Follow transport coordination",
+          "Independently choose the same hospital",
+          "Leave without reporting"
+        ],
+        "a": 1
+      },
+      {
+        "q": "An unassigned ambulance arrives. What is appropriate?",
+        "o": [
+          "Report to designated staging or command",
+          "Choose a task independently",
+          "Go directly to the busiest area",
+          "Leave without checking"
+        ],
+        "a": 0
+      },
+      {
+        "q": "Demand exceeds the initial estimate. What should happen?",
+        "o": [
+          "Keep the original estimate",
+          "Delay the update",
+          "Assume arriving crews know",
+          "Update command and request resources"
+        ],
+        "a": 3
+      },
+      {
+        "q": "Which debrief question is useful?",
+        "o": [
+          "How can delays be hidden?",
+          "Why skip coordination next time?",
+          "Where could tracking and communication improve?",
+          "Who gets all the credit?"
+        ],
+        "a": 2
+      }
+    ]
   }
 ]
