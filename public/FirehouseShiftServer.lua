@@ -22,7 +22,9 @@ local function post(route, payload)
             Body = HttpService:JSONEncode(payload)
         })
     end)
-    return success and result.Success == true
+    if not success or not result.Success then return false, nil end
+    local decoded, data = pcall(function() return HttpService:JSONDecode(result.Body) end)
+    return decoded, data
 end
 local remote = Instance.new("RemoteFunction")
 remote.Name = "FirehouseShiftPair"
@@ -42,9 +44,16 @@ remote.OnServerInvoke = function(player, code)
 end
 Players.PlayerRemoving:Connect(function(player) attempts[player] = nil end)
 local function heartbeat()
+    local rosterOk, roster = post("roster", {})
+    if not rosterOk or typeof(roster) ~= "table" or typeof(roster.players) ~= "table" then return false end
+    local eligible = {}
+    for _, id in ipairs(roster.players) do eligible[tostring(id)] = true end
     local ids = {}
-    for _, player in ipairs(Players:GetPlayers()) do table.insert(ids, tostring(player.UserId)) end
-    -- The website discards IDs without verified consent; no names/chat/location are sent.
+    for _, player in ipairs(Players:GetPlayers()) do
+        local id = tostring(player.UserId)
+        if eligible[id] then table.insert(ids, id) end
+    end
+    -- Only consenting, verified Roblox IDs are included in heartbeats.
     return post("heartbeat", {jobId = game.JobId, players = ids})
 end
 while true do
