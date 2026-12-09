@@ -334,15 +334,16 @@ function render(){
   const ready=confirmed.profiles&&Object.keys(COLS).every(k=>loaded[k]);
   if(!ready){app.append(h('div',{class:'center'},stale?'Saved data cannot be reached yet. Keep this page open; it loads when the connection returns.':'Loading…'));return}
   if(!S.profiles[uid]){app.append(onboarding());return}
-  app.append(header(),h('main',{class:'wrap'},h('div',{class:'small muted'},'MULTIPLAYER BETA • Roblox roleplay only • Not real-world certification'),canWrite===false?h('div',{class:'safety'},'Read-only access.'):null,body()));
+  app.append(header(),h('main',{class:'wrap'},h('div',{class:'small muted'},'MULTIPLAYER • Roblox roleplay only • Not real-world certification'),canWrite===false?h('div',{class:'safety'},'Read-only access.'):null,body()));
   scrollTo(0,y)}
 
 function header(){
   const items=[['home','Home'],['depts','Departments'],['members','Members'],['profile','My profile']];
+  const safetyLink=h('a',{href:'/moderation',class:'btn sm',style:'text-decoration:none'},platformOwnerAccess?'Platform Administration':'Report a concern');
   return h('header',{class:'hdr'},h('div',{class:'hdr-in'},
     h('button',{class:'brand',type:'button',onclick:()=>go('home')},flame(),'Firehouse Academy'),
     h('nav',{class:'nav','aria-label':'Main'},items.map(([v,l])=>h('button',{type:'button','aria-current':(ui.view===v||(v==='profile'&&ui.view==='profile'&&ui.profileId===uid)||(v==='depts'&&ui.view==='dept'))?'page':null,onclick:()=>v==='profile'?openProfile(uid):go(v)},l))),
-    h('span',{class:'me'},nameOf(uid)),btn('Sign out',async()=>{try{await api('/api/logout',{});location.reload()}catch(e){toast(e.message)}},'sm')))}
+    safetyLink,h('span',{class:'me'},nameOf(uid)),btn('Sign out',async()=>{try{await api('/api/logout',{});location.reload()}catch(e){toast(e.message)}},'sm')))}
 
 function body(){
   if(ui.quiz)return quizScreen();
@@ -657,15 +658,29 @@ function tabRequests(D){
     ed||x.by===uid?delBtn('Delete',()=>w(()=>col('requests').doc(x.id).delete())):null)))):empty('No repair requests. Everything is working!'))}
 
 /* ---------- roster ---------- */
+
+function transferCard(D,ms){
+  if(D.ownerId!==uid)return null;
+  const candidates=ms.filter(m=>m.uid!==uid);
+  if(!candidates.length)return h('section',{class:'card'},h('h3',null,'Transfer ownership'),h('p',{class:'muted'},'Another member must join before you can transfer ownership.'));
+  const f=h('form',{class:'form',onsubmit:async e=>{
+    e.preventDefault();const v=fd(f),b=f.querySelector('button[type=submit]');
+    if(v.confirm!==D.name)return toast('Type the exact department name.');
+    if(!window.confirm('Transfer '+D.name+' to '+nameOf(v.target)+'? You will become a regular member.'))return;
+    b.disabled=true;try{await api('/api/transfer-ownership',{deptId:D.id,target:v.target,confirm:v.confirm,password:v.password});await refresh();toast('Ownership transferred.');render()}catch(err){toast(err.message);b.disabled=false}
+  }},field('New department owner',sel('target',candidates.map(m=>[m.uid,nameOf(m.uid)]),candidates[0].uid)),field('Confirm department name',txt('confirm','',D.name,{required:true})),field('Your academy password',h('input',{type:'password',name:'password',required:true,autocomplete:'current-password'})),h('button',{class:'btn danger',type:'submit'},'Transfer ownership'));
+  return h('section',{class:'card stack',style:'margin-top:18px'},h('h3',null,'Transfer ownership'),h('p',{class:'safety'},'This changes the owner immediately. You become a regular Member. Department training and records remain in place. Only transfer to a trusted member.'),f);
+}
+
 function tabRoster(D){
   const ms=Object.values(S.members).filter(m=>m.deptId===D.id&&S.profiles[m.uid]).sort((a,b)=>nameOf(a.uid).localeCompare(nameOf(b.uid))),roles=deptRoles(D.id);
-  return h('section',{class:'card'},h('div',{class:'list'},ms.map(m=>{const isOwn=m.uid===D.ownerId,n=Object.values(S.certs).filter(c=>c.uid===m.uid&&c.deptId===D.id).length;
+  return h('div',{class:'stack'},h('section',{class:'card'},h('div',{class:'list'},ms.map(m=>{const isOwn=m.uid===D.ownerId,n=Object.values(S.certs).filter(c=>c.uid===m.uid&&c.deptId===D.id).length;
     return h('div',{class:'item',style:'align-items:flex-start'},h('div',{class:'row grow'},avatar(nameOf(m.uid)),h('div',null,h('a',{href:'#',onclick:e=>{e.preventDefault();openProfile(m.uid)}},nameOf(m.uid)),h('div',{class:'small muted'},n+' certification'+(n===1?'':'s')+' here'))),
       h('div',{class:'row'},can(D.id,'assign_roles')&&!isOwn?sel('role-'+m.uid,roles.filter(r=>!r.locked).map(r=>[r.id,r.name]),m.roleId,{'aria-label':'Role for '+nameOf(m.uid),onchange:e=>w(()=>db.collection('members').doc(m.deptId+'_'+m.uid).update({roleId:e.target.value}),'Role updated.')}):pill(roleOf(D.id,m.uid).name),
         can(D.id,'grant_certs')?btn('Give cert',()=>{ui.grantFor=ui.grantFor===m.uid?null:m.uid;render()},'sm'):null,
         can(D.id,'manage_members')&&!isOwn&&m.uid!==uid?delBtn('Remove',()=>w(()=>db.collection('members').doc(m.deptId+'_'+m.uid).delete(),'Member removed.')):null),
       ui.grantFor===m.uid?(()=>{const f=h('form',{class:'row',style:'width:100%',onsubmit:async e=>{e.preventDefault();const v=fd(f);if(!v.cert.trim())return toast('Type the certification name.');
-        const ok=await w(()=>col('certs').doc().set({uid:m.uid,deptId:D.id,name:v.cert.trim(),source:'issued',issuedBy:uid,at:Date.now()}),'Certification given.');if(ok){ui.grantFor=null;render()}}},txt('cert','','Certification name',{style:'flex:1'}),h('button',{class:'btn primary sm',type:'submit'},'Give'));return f})():null)})))}
+        const ok=await w(()=>col('certs').doc().set({uid:m.uid,deptId:D.id,name:v.cert.trim(),source:'issued',issuedBy:uid,at:Date.now()}),'Certification given.');if(ok){ui.grantFor=null;render()}}},txt('cert','','Certification name',{style:'flex:1'}),h('button',{class:'btn primary sm',type:'submit'},'Give'));return f})():null)}))),transferCard(D,ms))}
 
 /* ---------- roles ---------- */
 function tabRoles(D){
@@ -721,9 +736,9 @@ let refreshing=false;
 async function refresh(){const data=await api('/api/state');for(const [k,c] of Object.entries(COLS)){S[k]=Object.fromEntries(Object.entries(data[c]||{}).map(([id,v])=>[id,{...v,id}]));if(k==='assigns')Object.values(S[k]).forEach(a=>{if(a.repeat==='monthly')a.due=monthDue(a.dueDay)});loaded[k]=confirmed[k]=true}queueRender()}
 function ref(k,id){const send=async(op,v)=>{await api('/api/write',{k,id,op,v});await refresh()};return {id,set:v=>send('set',v),update:v=>send('update',v),delete:()=>send('delete')}}
 const remoteDB={collection(k){return {doc(id){return ref(k,id||crypto.randomUUID())}}},doc(path){return ref(...path.split('/'))}};
-let register=false;
-function loginScreen(){const f=h('form',{class:'stack',onsubmit:async e=>{e.preventDefault();const v=fd(f),b=f.querySelector('button[type=submit]');b.disabled=true;try{await api(register?'/api/register':'/api/login',{email:v.email,password:v.password,age13:!!v.age13,invite:v.invite||''});location.reload()}catch(err){toast(err.message);b.disabled=false}}},field('Email',h('input',{type:'email',name:'email',required:true,autocomplete:'email'})),field('Password',h('input',{type:'password',name:'password',required:true,minlength:'10',autocomplete:register?'new-password':'current-password'})),register?field('Beta invite code (if required)',h('input',{type:'text',name:'invite',autocomplete:'off'})):null,register?h('label',{class:'row'},h('input',{type:'checkbox',name:'age13',required:true}),'I am at least 13 years old.'):null,h('button',{class:'btn primary',type:'submit'},register?'Create account':'Sign in'),btn(register?'Already have an account? Sign in':'New here? Create an account',()=>{register=!register;render()}));return h('div',{class:'wrap'},h('section',{class:'hero'},h('div',{class:'hero-in'},h('div',{class:'eyebrow'},'Independent Roblox roleplay platform'),h('h1',null,'Firehouse Academy'),h('p',null,'Train. Qualify. Lead. Manage your entire virtual fire department.'))),h('section',{class:'card stack',style:'max-width:480px;width:100%;margin:auto'},h('h2',null,register?'Create your account':'Member login'),h('p',{class:'muted'},'Ages 13+. Use a unique password, not your Roblox password. Your email is used for login and is not shared with other players.'),f),h('p',{class:'small muted'},'Independent Roblox roleplay training. Not affiliated with Roblox or Vector Solutions. Not a real-world firefighter qualification. Do not share real names, addresses, schools or phone numbers.'))}
-async function boot(){try{const r=await api('/api/session');uid=r.uid;if(uid){db=remoteDB;canWrite=true;await refresh();setInterval(async()=>{if(refreshing||document.hidden||ui.quiz||ui.builder||ui.sbuilder||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;refreshing=true;try{await refresh()}catch{}finally{refreshing=false}},15000)}}catch(e){toast(e.message)}render()}
+let register=false,platformOwnerAccess=false;
+function loginScreen(){const f=h('form',{class:'stack',onsubmit:async e=>{e.preventDefault();const v=fd(f),b=f.querySelector('button[type=submit]');b.disabled=true;try{await api(register?'/api/register':'/api/login',{email:v.email,password:v.password,age13:!!v.age13});location.reload()}catch(err){toast(err.message);b.disabled=false}}},field('Email',h('input',{type:'email',name:'email',required:true,autocomplete:'email'})),field('Password',h('input',{type:'password',name:'password',required:true,minlength:'10',autocomplete:register?'new-password':'current-password'})),register?h('label',{class:'row'},h('input',{type:'checkbox',name:'age13',required:true}),'I am at least 13 years old.'):null,h('button',{class:'btn primary',type:'submit'},register?'Create account':'Sign in'),btn(register?'Already have an account? Sign in':'New here? Create an account',()=>{register=!register;render()}));return h('div',{class:'wrap'},h('section',{class:'hero'},h('div',{class:'hero-in'},h('div',{class:'eyebrow'},'Independent Roblox roleplay platform'),h('h1',null,'Firehouse Academy'),h('p',null,'Train. Qualify. Lead. Manage your entire virtual fire department.'))),h('section',{class:'card stack',style:'max-width:480px;width:100%;margin:auto'},h('h2',null,register?'Create your account':'Member login'),h('p',{class:'muted'},'Ages 13+. Use a unique password, not your Roblox password. Your email is used for login and is not shared with other players. Platform administrators can review roleplay records and reports for safety. Do not share personal information.'),f),h('p',{class:'small muted'},'Independent Roblox roleplay training. Not affiliated with Roblox or Vector Solutions. Not a real-world firefighter qualification. Do not share real names, addresses, schools or phone numbers.'))}
+async function boot(){try{const r=await api('/api/session');uid=r.uid;if(uid){try{platformOwnerAccess=(await api('/api/moderation/me')).owner===true}catch{}db=remoteDB;canWrite=true;await refresh();setInterval(async()=>{if(refreshing||document.hidden||ui.quiz||ui.builder||ui.sbuilder||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;refreshing=true;try{await refresh()}catch{}finally{refreshing=false}},15000)}}catch(e){toast(e.message)}render()}
 boot();
 })();
 </script></body></html>
