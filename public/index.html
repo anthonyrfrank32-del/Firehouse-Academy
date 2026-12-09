@@ -163,6 +163,25 @@ h1{font-size:2.3rem}
 .dashboard-card-title{margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 @media(max-width:1000px){.workspace{grid-template-columns:200px minmax(0,1fr)}.workspace>.wrap{padding:20px}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.workspace{display:block}.side{padding:8px 10px;border-right:0;border-bottom:1px solid var(--line)}.side-inner{position:static;flex-direction:row;overflow-x:auto;align-items:center}.side-label{display:none}.side select{width:150px;flex:none}.side-btn{width:auto;white-space:nowrap}.workspace>.wrap{padding:16px}.dashboard-grid{grid-template-columns:1fr}.kpi{padding:12px}.quick-grid{grid-template-columns:1fr}.hdr-in{padding:8px 12px}.hdr .nav{display:none}}
+
+/* Firehouse Academy — light professional learning workspace */
+:root,:root[data-theme="dark"],:root:not([data-theme="light"]){color-scheme:light;--bg:#f5f6f8;--surface:#fff;--ink:#25313e;--muted:#5e6d7e;--line:#dce1e7;--brand:#b82e32;--brand-ink:#fff;--stripe:#b82e32;--hdr:#fff;--hdr-ink:#26323e;--soft:#edf0f3;--ok:#187448;--ok-bg:#e5f3eb;--warn:#8c530b;--warn-bg:#fff3d9;--bad:#a52629;--bad-bg:#fbe9e9;--f-head:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--f-body:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+body{background:#f5f6f8;background-image:none;font-size:14px}
+.hdr{box-shadow:0 2px 7px #152b4017;border-bottom:1px solid var(--line)}.hdr::after{display:none}.hdr-in{max-width:none;padding:12px 24px}
+.brand{font-size:1.02rem;letter-spacing:0;text-transform:none;font-weight:750;white-space:nowrap}.mark{background:#b82e32;color:#fff;width:30px;height:32px}
+.nav button,.tabs button,.btn{font-family:var(--f-body);font-size:.9rem;text-transform:none;letter-spacing:0}.nav button[aria-current="page"]{border-bottom-color:var(--brand)}
+h1,h2,h3{text-transform:none;letter-spacing:0;line-height:1.25}h1,.dashboard-title h1{font-size:1.75rem;font-weight:650}h2{font-size:1.25rem}h3{font-size:1rem;font-weight:650}
+.workspace{max-width:none;grid-template-columns:245px minmax(0,1fr);min-height:calc(100vh - 58px)}.side{background:#fff;padding:14px 0;border-right:1px solid var(--line)}
+.side-inner{top:76px;gap:2px}.side-label{margin:19px 18px 6px;letter-spacing:.06em}.side-btn{border-radius:0;padding:12px 18px;font-weight:500}.side-btn.active{background:#e9eaec;padding-left:15px}.side select{width:calc(100% - 28px);margin:5px 14px}
+.workspace>.wrap{padding:22px 24px 50px}.card,.workspace .card,.kpi{border-radius:6px;background:#fff;box-shadow:0 1px 3px #18283b0b}
+.btn,.btn.sm,.btn.primary,.btn.primary.sm{clip-path:none;border-radius:4px;padding:8px 13px;letter-spacing:0}.btn.primary,.btn.primary.sm{background:var(--brand);border:1px solid var(--brand);color:#fff}.btn.sm{padding:6px 10px;font-size:.82rem}
+input[type=email],input[type=password],input[type=text],input[type=date],input[type=time],input[type=number],select,textarea{background:white;border-color:#cdd5df}
+.empty{border:1px dashed #d6dce3;background:#fafbfc}.quick-tile{background:#fff;font-weight:500}.quick-tile:hover{background:#f7f8fa}
+.av{background:#e7ebf1;color:#354c66}.cert::before{background:#e8edf5;color:#2f557d;box-shadow:none}.cert b{font-family:var(--f-body);font-size:.95rem}
+.hero{background:#fff;color:var(--ink);border:1px solid var(--line);border-left:5px solid var(--brand);border-radius:6px}.hero::after{display:none}.hero h1,.hero p{color:var(--ink)}.hero .eyebrow{color:var(--brand)}.hero .btn:not(.primary){background:white;color:var(--ink);border-color:var(--line)}
+.scene,.scene .opt{background:#fff;color:var(--ink);border-color:var(--line)}.scene .lbl{color:var(--brand)}.scene .opt:hover{border-color:var(--brand)}
+#toast{background:#25313e;color:#fff}.side-btn:focus-visible{outline-offset:-3px}
+@media(max-width:1000px){.workspace{grid-template-columns:200px minmax(0,1fr)}}@media(max-width:700px){.workspace{display:block}.side{padding:8px}.side-inner{top:auto}.side select{width:150px;margin:4px}.workspace>.wrap{padding:16px}.hdr-in{padding:8px 12px}.side-btn{padding:8px 12px}}
 </style>
 <div id="app"><div class="center">Loading…</div></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
