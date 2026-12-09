@@ -27,4 +27,37 @@ await write(a,'members',d+'_'+b.u,{trainingRoleId:''},'update');
 await call('/api/library/import',{deptId:d,courses:['mfr']},b.c,403);
 await call('/api/policy/upload',{deptId:d,id:crypto.randomUUID(),kind:'SOP',title:'Blocked',fileName:'policy.pdf',data:pdf.toString('base64')},b.c,403);
 await write(a,'sops',policyId,undefined,'delete');await call('/api/policy/file/'+policyId,undefined,a.c,404);
+
+const gameConfig={deptId:d,placeId:'987654321'};
+await call('/api/shift/settings',gameConfig,b.c,403);
+const settings=(await call('/api/shift/settings',gameConfig,a.c)).v;
+assert.match(settings.token,/^[a-f0-9]{64}$/);
+const gameCall=async(route,payload,status=200,key=settings.token)=>{const res=await fetch(base+'/api/shift/game/'+route,{method:'POST',headers:{'content-type':'application/json','x-firehouse-key':key},body:JSON.stringify({...gameConfig,...payload})});const data=await res.json();assert.equal(res.status,status,JSON.stringify(data));return data};
+const heartbeat={jobId:'test-job',players:['123','999']};
+await gameCall('heartbeat',heartbeat,403,'0'.repeat(64));
+assert.equal((await gameCall('heartbeat',heartbeat)).accepted,0);
+const pairing=(await call('/api/shift/consent',{deptId:d,enabled:true},b.c)).v;
+assert.match(pairing.code,/^[a-f0-9]{24}$/);
+await gameCall('pair',{robloxId:'999',code:pairing.code},403);
+await gameCall('pair',{robloxId:'123',code:pairing.code});
+await gameCall('pair',{robloxId:'123',code:pairing.code},403);
+assert.equal((await gameCall('heartbeat',heartbeat)).accepted,1);
+const {DatabaseSync}=require('node:sqlite');const testDb=new DatabaseSync(path.join(dir,'academy.sqlite'));try{testDb.prepare('UPDATE shift_live SET last=? WHERE dept=? AND uid=?').run(Date.now()-30000,d,b.u)}finally{testDb.close()}
+await gameCall('heartbeat',heartbeat);
+let attendance=(await call('/api/shift/report?dept='+d,undefined,a.c)).v;assert.ok(attendance.rows.find(x=>x.uid===b.u)?.seconds>=29);
+assert.equal((await call('/api/shift/report?dept='+d,undefined,b.c)).v.rows.length,1);
+await call('/api/shift/report?dept='+d,undefined,outsider.c,403);
+await gameCall('heartbeat',{jobId:'test-job',players:[]});
+await call('/api/shift/consent',{deptId:d,enabled:false},b.c);
+assert.equal((await call('/api/shift/report?dept='+d,undefined,a.c)).v.rows.length,0);
+assert.equal((await gameCall('heartbeat',heartbeat)).accepted,0);
+const image=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=','base64');
+await call('/api/logo',{deptId:d,data:image.toString('base64')},b.c,403);
+await call('/api/logo',{deptId:d,data:image.toString('base64')},a.c);
+assert.equal((await call('/api/state',undefined,a.c)).v.depts[d].logo,true);
+const logo=await fetch(base+'/api/logo/'+d,{headers:{cookie:b.c}});assert.equal(logo.status,200);assert.equal(logo.headers.get('content-type'),'image/png');assert.deepEqual(Buffer.from(await logo.arrayBuffer()),image);
+await call('/api/logo',{deptId:d,remove:true},a.c);
+await call('/api/logo/'+d,undefined,b.c,404);
+const ordered=(await call('/api/state',undefined,a.c)).v.depts[d].roles;const reordered=[ordered[0],...ordered.slice(1).reverse()];await write(a,'depts',d,{roles:reordered},'update');assert.deepEqual((await call('/api/state',undefined,a.c)).v.depts[d].roles.map(x=>x.id),reordered.map(x=>x.id));await write(b,'depts',d,{roles:ordered},'update',403);
+for(const p of ['/shift-setup','/shift-client']){const response=await fetch(base+p);assert.equal(response.status,200);assert.ok((await response.text()).includes('Firehouse'))}
 await call('/api/delete-account',{password:'example-password-123'},b.c);state=(await call('/api/state',undefined,a.c)).v;assert.equal(state.profiles[b.u],undefined);assert.equal(state.certs[b.u+'_'+q],undefined);console.log('Shared database and authorization checks passed.');}finally{child.kill();await new Promise(r=>child.once('exit',r));fs.rmSync(dir,{recursive:true,force:true})}});
