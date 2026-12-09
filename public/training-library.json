@@ -1,0 +1,922 @@
+[
+  {
+    "id": "ff1",
+    "category": "Fire",
+    "title": "Firefighter I — Fundamentals",
+    "certName": "Firefighter I (Roleplay)",
+    "desc": "Company roles, equipment recognition and training safety. Roleplay awareness only; not professional qualification.",
+    "sources": [
+      "https://www.usfa.fema.gov/nfa/courses/",
+      "https://www.firehouse.com/operations-training/training-drills/article/10466318/training-techniques",
+      "https://www.firehouse.com/safety-health/scba-accessories/article/21152113/scba-train-like-you-play",
+      "https://www.firehouse.com/operations-training/article/55019402/the-fire-service-safety-stand-down-week-getting-back-to-basics"
+    ],
+    "passPct": 80,
+    "questions": [
+      {
+        "q": "What does SCBA supply?",
+        "o": [
+          "Water",
+          "Breathing air",
+          "Radio signals",
+          "Electrical power"
+        ],
+        "a": 1
+      },
+      {
+        "q": "What is a handline?",
+        "o": [
+          "A hose operated by a crew",
+          "A ladder",
+          "A generator",
+          "A stretcher"
+        ],
+        "a": 0
+      },
+      {
+        "q": "What is accountability used to track?",
+        "o": [
+          "Fuel price",
+          "Station meals",
+          "Uniform colors",
+          "Crew location and status"
+        ],
+        "a": 3
+      },
+      {
+        "q": "Who coordinates incident assignments?",
+        "o": [
+          "Any spectator",
+          "The newest recruit",
+          "Incident command",
+          "An unrelated driver"
+        ],
+        "a": 2
+      },
+      {
+        "q": "What is a hydrant used for?",
+        "o": [
+          "Storing air",
+          "Accessing a water supply",
+          "Charging radios",
+          "Measuring pulse"
+        ],
+        "a": 1
+      },
+      {
+        "q": "What should a recruit do if an assignment is unclear?",
+        "o": [
+          "Ask the supervising officer",
+          "Invent an assignment",
+          "Ignore the crew",
+          "Leave without reporting"
+        ],
+        "a": 0
+      },
+      {
+        "q": "What is an SOP?",
+        "o": [
+          "A vehicle title",
+          "A prescription",
+          "A weather alert",
+          "A written operational procedure"
+        ],
+        "a": 3
+      },
+      {
+        "q": "Why hold a drill debrief?",
+        "o": [
+          "Conceal mistakes",
+          "Replace practical training",
+          "Identify lessons and improvements",
+          "Assign blame without facts"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Which equipment protects the hands?",
+        "o": [
+          "Radio",
+          "Protective gloves",
+          "Helmet",
+          "Hose coupling"
+        ],
+        "a": 1
+      },
+      {
+        "q": "What should you do with damaged protective equipment?",
+        "o": [
+          "Report it and follow department policy",
+          "Hide the damage",
+          "Trade it secretly",
+          "Assume it is safe"
+        ],
+        "a": 0
+      }
+    ]
+  },
+  {
+    "id": "ff2",
+    "category": "Fire",
+    "title": "Firefighter II — Company Operations",
+    "certName": "Firefighter II (Roleplay)",
+    "desc": "Incident coordination, crew communication and support functions. Roleplay awareness only; not professional qualification.",
+    "sources": [
+      "https://www.usfa.fema.gov/nfa/courses/",
+      "https://www.firehouse.com/operations-training/training-drills/article/10466318/training-techniques",
+      "https://www.firehouse.com/operations-training/training-drills/article/10467293/standard-operating-procedures"
+    ],
+    "passPct": 80,
+    "questions": [
+      {
+        "q": "What is size-up?",
+        "o": [
+          "Uniform fitting",
+          "Assessment of incident conditions",
+          "Payroll review",
+          "Vehicle painting"
+        ],
+        "a": 1
+      },
+      {
+        "q": "What is mutual aid?",
+        "o": [
+          "Assistance between agencies",
+          "A radio battery",
+          "A personal credential",
+          "A diagnosis"
+        ],
+        "a": 0
+      },
+      {
+        "q": "Why coordinate companies?",
+        "o": [
+          "Avoid communication",
+          "Eliminate command",
+          "Compete for credit",
+          "Align assignments"
+        ],
+        "a": 3
+      },
+      {
+        "q": "What is staging?",
+        "o": [
+          "A private garage",
+          "A hospital ward",
+          "Designated location for available resources",
+          "A staff vacation"
+        ],
+        "a": 2
+      },
+      {
+        "q": "What should crews report to command?",
+        "o": [
+          "Personal gossip",
+          "Changes in hazards and assignment status",
+          "Random codes",
+          "Unverified rumors as facts"
+        ],
+        "a": 1
+      },
+      {
+        "q": "Why use plain language on shared radio channels?",
+        "o": [
+          "Improve understanding between agencies",
+          "Make messages secret",
+          "Avoid accountability",
+          "Replace dispatch"
+        ],
+        "a": 0
+      },
+      {
+        "q": "What is a preincident plan?",
+        "o": [
+          "A payroll report",
+          "A patient invoice",
+          "A vacation schedule",
+          "Information gathered for future response"
+        ],
+        "a": 3
+      },
+      {
+        "q": "What does an incident safety officer monitor?",
+        "o": [
+          "Station menus",
+          "Membership dues",
+          "Operational hazards",
+          "Vehicle resale prices"
+        ],
+        "a": 2
+      },
+      {
+        "q": "What is rehabilitation at an incident intended to support?",
+        "o": [
+          "More social media activity",
+          "Responder rest and recovery",
+          "Apparatus painting",
+          "Disciplinary hearings"
+        ],
+        "a": 1
+      },
+      {
+        "q": "What should a crew do after an assigned task ends?",
+        "o": [
+          "Report status and await direction",
+          "Leave without checking out",
+          "Start an unrelated task",
+          "Ignore command"
+        ],
+        "a": 0
+      }
+    ]
+  },
+  {
+    "id": "equipment",
+    "category": "Fire",
+    "title": "SCBA, Tools and Ground Ladders",
+    "certName": "Fire Equipment Awareness (Roleplay)",
+    "desc": "Recognize equipment types, inspections and supervised skills training. Roleplay awareness only; not professional qualification.",
+    "sources": [
+      "https://www.firehouse.com/safety-health/scba-accessories/article/21152113/scba-train-like-you-play",
+      "https://www.firehouse.com/operations-training/article/10497348/back-to-basics-ground-ladders",
+      "https://www.firehouse.com/operations-training/training-drills/article/10466318/training-techniques"
+    ],
+    "passPct": 80,
+    "questions": [
+      {
+        "q": "What does a facepiece help protect?",
+        "o": [
+          "The water pump",
+          "The breathing interface",
+          "The radio antenna",
+          "The truck tires"
+        ],
+        "a": 1
+      },
+      {
+        "q": "What is a PASS alarm intended to help signal?",
+        "o": [
+          "A firefighter in distress",
+          "A full fuel tank",
+          "A station meal",
+          "A successful quiz"
+        ],
+        "a": 0
+      },
+      {
+        "q": "What is a ladder rung?",
+        "o": [
+          "A hose coupling",
+          "A cylinder valve",
+          "A nozzle",
+          "A horizontal climbing step"
+        ],
+        "a": 3
+      },
+      {
+        "q": "What should be done when a ladder is damaged?",
+        "o": [
+          "Use it anyway",
+          "Paint over the damage",
+          "Remove from service and report it",
+          "Hide it"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Why practice equipment handling under supervision?",
+        "o": [
+          "Avoid all inspections",
+          "Build safe familiarity",
+          "Replace certification",
+          "Bypass procedures"
+        ],
+        "a": 1
+      },
+      {
+        "q": "What is a Halligan commonly classified as?",
+        "o": [
+          "A forcible entry tool",
+          "A medical monitor",
+          "A breathing cylinder",
+          "A hydrant cap"
+        ],
+        "a": 0
+      },
+      {
+        "q": "What does a nozzle control?",
+        "o": [
+          "A ladder length",
+          "A radio frequency",
+          "A stretcher height",
+          "A hose stream"
+        ],
+        "a": 3
+      },
+      {
+        "q": "What does an SCBA cylinder contain?",
+        "o": [
+          "Pure fuel",
+          "Water",
+          "Compressed breathing air",
+          "Foam concentrate"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Why check assigned equipment at the start of duty?",
+        "o": [
+          "Change ownership",
+          "Identify missing or defective equipment",
+          "Avoid training",
+          "Increase radio traffic"
+        ],
+        "a": 1
+      },
+      {
+        "q": "Who should approve unfamiliar equipment use in training?",
+        "o": [
+          "A qualified instructor",
+          "A random spectator",
+          "An untrained recruit",
+          "Nobody"
+        ],
+        "a": 0
+      }
+    ]
+  },
+  {
+    "id": "mfr",
+    "category": "EMS",
+    "title": "MFR / EMR Awareness",
+    "certName": "MFR / EMR (Roleplay)",
+    "desc": "Scene safety, first-response roles and communication. Roleplay awareness only; not professional qualification.",
+    "sources": [
+      "https://www.nremt.org/Pages/Examinations/EMR-and-EMT-Certification-Examinations",
+      "https://www.ems.gov/projects/ems-education-standards.html"
+    ],
+    "passPct": 80,
+    "questions": [
+      {
+        "q": "What should a responder consider before approaching a scene?",
+        "o": [
+          "Social media views",
+          "Hazards and personal safety",
+          "Vehicle color",
+          "Patient popularity"
+        ],
+        "a": 1
+      },
+      {
+        "q": "What does EMS stand for?",
+        "o": [
+          "Emergency Medical Services",
+          "Engine Maintenance System",
+          "Emergency Map Service",
+          "Equipment Management Station"
+        ],
+        "a": 0
+      },
+      {
+        "q": "What is a primary assessment intended to identify?",
+        "o": [
+          "Insurance cost",
+          "Vehicle ownership",
+          "Station assignments",
+          "Immediate life threats"
+        ],
+        "a": 3
+      },
+      {
+        "q": "What does PPE help reduce?",
+        "o": [
+          "Need for communication",
+          "Training requirements",
+          "Exposure to hazards",
+          "Patient dignity"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Who should receive a patient handoff?",
+        "o": [
+          "A public chat",
+          "The receiving care team",
+          "A random spectator",
+          "A social media group"
+        ],
+        "a": 1
+      },
+      {
+        "q": "What should an MFR do outside their authorized scope?",
+        "o": [
+          "Request qualified assistance",
+          "Improvise treatment",
+          "Ignore protocols",
+          "Claim a higher license"
+        ],
+        "a": 0
+      },
+      {
+        "q": "What does patient consent concern?",
+        "o": [
+          "Radio volume",
+          "Apparatus parking",
+          "Station access",
+          "Permission for care"
+        ],
+        "a": 3
+      },
+      {
+        "q": "What should documentation describe?",
+        "o": [
+          "Invented observations",
+          "Private gossip",
+          "Observed facts and care provided",
+          "Unrelated personal details"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Why reassess a patient?",
+        "o": [
+          "Avoid reporting",
+          "Detect changes in condition",
+          "Replace initial assessment",
+          "Determine vehicle color"
+        ],
+        "a": 1
+      },
+      {
+        "q": "What should a Roblox medical qualification represent?",
+        "o": [
+          "Virtual roleplay knowledge",
+          "A state license",
+          "Permission for invasive care",
+          "An official NREMT credential"
+        ],
+        "a": 0
+      }
+    ]
+  },
+  {
+    "id": "emt",
+    "category": "EMS",
+    "title": "EMT — Patient Assessment and Operations",
+    "certName": "EMT (Roleplay)",
+    "desc": "Assessment terminology, transport coordination and documentation. Roleplay awareness only; not professional qualification.",
+    "sources": [
+      "https://www.nremt.org/Pages/Examinations/EMR-and-EMT-Certification-Examinations",
+      "https://www.ems.gov/projects/ems-education-standards.html",
+      "https://www.firehouse.com/ems/article/21155249/ems-defensive-documentation"
+    ],
+    "passPct": 80,
+    "questions": [
+      {
+        "q": "What is a chief complaint?",
+        "o": [
+          "A vehicle maintenance note",
+          "The main reason for seeking help",
+          "An officer's rank",
+          "A dispatch password"
+        ],
+        "a": 1
+      },
+      {
+        "q": "What does a secondary assessment gather?",
+        "o": [
+          "Additional patient history and findings",
+          "A crew payroll total",
+          "A vehicle registration",
+          "A station inventory"
+        ],
+        "a": 0
+      },
+      {
+        "q": "What does SAMPLE refer to?",
+        "o": [
+          "A vehicle inspection",
+          "A fire hose layout",
+          "A ladder type",
+          "A structured patient history mnemonic"
+        ],
+        "a": 3
+      },
+      {
+        "q": "What does a trend in vital signs show?",
+        "o": [
+          "A medical license number",
+          "The patient's address",
+          "Changes over time",
+          "A crew's seniority"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Why communicate with a receiving facility?",
+        "o": [
+          "Share gossip",
+          "Support continuity of care",
+          "Avoid documentation",
+          "Replace assessment"
+        ],
+        "a": 1
+      },
+      {
+        "q": "What does a PCR document?",
+        "o": [
+          "Patient assessment and care",
+          "A fire apparatus repair",
+          "A station roster",
+          "A radio channel list"
+        ],
+        "a": 0
+      },
+      {
+        "q": "What should a report distinguish?",
+        "o": [
+          "Rumor and invented facts as evidence",
+          "Crew preferences and diagnoses",
+          "Vehicle color and treatment",
+          "Observed findings and patient statements"
+        ],
+        "a": 3
+      },
+      {
+        "q": "What is a transport destination decision guided by?",
+        "o": [
+          "Convenience alone",
+          "Social media votes",
+          "Protocols and patient needs",
+          "Random choice"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Why use infection-control procedures?",
+        "o": [
+          "Skip equipment cleaning",
+          "Reduce exposure and transmission risk",
+          "Remove patient privacy",
+          "Avoid training"
+        ],
+        "a": 1
+      },
+      {
+        "q": "What should an EMT do beyond their authorized scope?",
+        "o": [
+          "Seek appropriately qualified support",
+          "Perform any procedure",
+          "Ignore medical direction",
+          "Pretend to be a paramedic"
+        ],
+        "a": 0
+      }
+    ]
+  },
+  {
+    "id": "bls",
+    "category": "BLS",
+    "title": "Basic Life Support — Awareness",
+    "certName": "BLS Awareness (Roleplay)",
+    "desc": "Recognize resuscitation terminology, AED purpose and team roles. Roleplay awareness only; not professional qualification.",
+    "sources": [
+      "https://cpr.heart.org/en/courses/basic-life-support-course-options",
+      "https://www.nremt.org/Pages/Examinations/EMR-and-EMT-Certification-Examinations"
+    ],
+    "passPct": 80,
+    "questions": [
+      {
+        "q": "What does BLS stand for?",
+        "o": [
+          "Basic Ladder System",
+          "Basic Life Support",
+          "Blood Loss Survey",
+          "Battery Level Service"
+        ],
+        "a": 1
+      },
+      {
+        "q": "What does CPR stand for?",
+        "o": [
+          "Cardiopulmonary resuscitation",
+          "Clinical patient record",
+          "Crew protection report",
+          "Cardiac pressure reading"
+        ],
+        "a": 0
+      },
+      {
+        "q": "What does AED stand for?",
+        "o": [
+          "Advanced emergency driver",
+          "Air equipment detector",
+          "Automatic engine diagnostic",
+          "Automated external defibrillator"
+        ],
+        "a": 3
+      },
+      {
+        "q": "What is an AED designed to analyze?",
+        "o": [
+          "Blood sugar",
+          "Body temperature",
+          "Heart rhythm",
+          "Blood pressure"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Why is teamwork important during resuscitation?",
+        "o": [
+          "Eliminate training",
+          "Coordinate roles and communication",
+          "Hide patient information",
+          "Avoid requesting help"
+        ],
+        "a": 1
+      },
+      {
+        "q": "What does a resuscitation team leader coordinate?",
+        "o": [
+          "Assignments and care priorities",
+          "Hospital billing",
+          "Fire hose placement",
+          "Staff vacations"
+        ],
+        "a": 0
+      },
+      {
+        "q": "What should responders follow during real resuscitation?",
+        "o": [
+          "Unverified game instructions",
+          "Random online comments",
+          "Outdated shortcuts",
+          "Current training and approved protocols"
+        ],
+        "a": 3
+      },
+      {
+        "q": "What is a BVM?",
+        "o": [
+          "Blood volume meter",
+          "Basic vehicle module",
+          "Bag-valve-mask device",
+          "Body vibration monitor"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Why report a change in patient condition?",
+        "o": [
+          "Avoid a handoff",
+          "Help the team reassess priorities",
+          "Hide findings",
+          "Reduce accountability"
+        ],
+        "a": 1
+      },
+      {
+        "q": "Does passing this quiz grant an AHA BLS card?",
+        "o": [
+          "No, it is a roleplay quiz",
+          "Yes, automatically",
+          "Only with a high score",
+          "Only after joining a department"
+        ],
+        "a": 0
+      }
+    ]
+  },
+  {
+    "id": "als",
+    "category": "ALS",
+    "title": "Advanced Life Support — Awareness",
+    "certName": "ALS Awareness (Roleplay)",
+    "desc": "Recognize advanced EMS equipment, medical direction and scope boundaries. Roleplay awareness only; not professional qualification.",
+    "sources": [
+      "https://cpr.heart.org/en/courses/advanced-cardiovascular-life-support-course",
+      "https://www.nremt.org/Pages/Examinations/AEMT-and-Paramedic-Certification-Examinations",
+      "https://www.ems.gov/projects/ems-education-standards.html"
+    ],
+    "passPct": 80,
+    "questions": [
+      {
+        "q": "What does ALS stand for?",
+        "o": [
+          "Apparatus Ladder Service",
+          "Advanced Life Support",
+          "Automatic Light System",
+          "Air Logistics Station"
+        ],
+        "a": 1
+      },
+      {
+        "q": "What is an ECG used to record?",
+        "o": [
+          "Electrical activity of the heart",
+          "Body temperature",
+          "Blood glucose alone",
+          "Oxygen cylinder pressure"
+        ],
+        "a": 0
+      },
+      {
+        "q": "What does capnography measure?",
+        "o": [
+          "Blood pressure",
+          "Skin temperature",
+          "Blood type",
+          "Carbon dioxide in exhaled breath"
+        ],
+        "a": 3
+      },
+      {
+        "q": "What is medical direction?",
+        "o": [
+          "Station scheduling",
+          "Radio maintenance",
+          "Clinical oversight of EMS care",
+          "Apparatus purchasing"
+        ],
+        "a": 2
+      },
+      {
+        "q": "What guides advanced interventions?",
+        "o": [
+          "Online roleplay rank",
+          "Authorized scope and approved protocols",
+          "Random suggestions",
+          "Personal preference alone"
+        ],
+        "a": 1
+      },
+      {
+        "q": "What is an IV in medical terminology?",
+        "o": [
+          "Intravenous access",
+          "Incident vehicle",
+          "Interior ventilation",
+          "Inventory verification"
+        ],
+        "a": 0
+      },
+      {
+        "q": "Why communicate medication history?",
+        "o": [
+          "Replace patient assessment",
+          "Avoid documentation",
+          "Share it publicly",
+          "Support clinical decision-making"
+        ],
+        "a": 3
+      },
+      {
+        "q": "What does a differential diagnosis represent?",
+        "o": [
+          "A confirmed diagnosis in every case",
+          "A vehicle problem",
+          "Possible explanations for findings",
+          "A radio code"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Why reassess after an intervention?",
+        "o": [
+          "Hide complications",
+          "Identify response and changes",
+          "Avoid handoff",
+          "Automatically discharge"
+        ],
+        "a": 1
+      },
+      {
+        "q": "Who may perform invasive procedures in real life?",
+        "o": [
+          "Appropriately authorized trained clinicians",
+          "Any game player",
+          "Anyone with a quiz badge",
+          "Any spectator"
+        ],
+        "a": 0
+      }
+    ]
+  },
+  {
+    "id": "paramedic",
+    "category": "ALS",
+    "title": "Paramedic — Clinical Judgment Awareness",
+    "certName": "Paramedic (Roleplay)",
+    "desc": "Recognize decision-making, team leadership and professional responsibilities. Roleplay awareness only; not professional qualification.",
+    "sources": [
+      "https://www.nremt.org/Pages/Examinations/AEMT-and-Paramedic-Certification-Examinations",
+      "https://cpr.heart.org/en/courses/advanced-cardiovascular-life-support-course",
+      "https://www.ems.gov/projects/ems-education-standards.html",
+      "https://www.firehouse.com/ems/article/21155249/ems-defensive-documentation"
+    ],
+    "passPct": 80,
+    "questions": [
+      {
+        "q": "What is clinical judgment?",
+        "o": [
+          "Guessing without evidence",
+          "Interpreting findings to guide appropriate decisions",
+          "Following a game score",
+          "A station rank"
+        ],
+        "a": 1
+      },
+      {
+        "q": "Why consider multiple possible causes of symptoms?",
+        "o": [
+          "Avoid premature conclusions",
+          "Ignore findings",
+          "Guarantee a diagnosis",
+          "Skip reassessment"
+        ],
+        "a": 0
+      },
+      {
+        "q": "What should an advanced provider do with conflicting information?",
+        "o": [
+          "Invent a finding",
+          "Discard every vital sign",
+          "Hide uncertainty",
+          "Clarify and reassess"
+        ],
+        "a": 3
+      },
+      {
+        "q": "What does closed-loop communication involve?",
+        "o": [
+          "Using secret codes only",
+          "Avoiding replies",
+          "Confirming that a message was received and understood",
+          "Speaking over everyone"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Why document interventions and responses?",
+        "o": [
+          "Replace clinical training",
+          "Support continuity and accountability",
+          "Advertise a service",
+          "Avoid medical oversight"
+        ],
+        "a": 1
+      },
+      {
+        "q": "What does an authorized scope define?",
+        "o": [
+          "Activities a provider is permitted to perform",
+          "A vehicle's speed limit",
+          "A game character's appearance",
+          "A hospital's menu"
+        ],
+        "a": 0
+      },
+      {
+        "q": "What is a structured handoff intended to convey?",
+        "o": [
+          "Personal gossip",
+          "Crew payroll",
+          "Station inventory",
+          "Relevant patient information and care"
+        ],
+        "a": 3
+      },
+      {
+        "q": "What should happen if a case exceeds available capability?",
+        "o": [
+          "Conceal limitations",
+          "Perform unapproved procedures",
+          "Request appropriate resources",
+          "Delay all communication"
+        ],
+        "a": 2
+      },
+      {
+        "q": "What is quality improvement intended to do?",
+        "o": [
+          "Punish every mistake automatically",
+          "Review care and identify improvements",
+          "Hide outcomes",
+          "Replace patient records"
+        ],
+        "a": 1
+      },
+      {
+        "q": "Does this course grant actual paramedic licensure?",
+        "o": [
+          "No, it is a roleplay awareness course",
+          "Yes, with 80 percent",
+          "Yes, with department approval",
+          "Yes, after playing a scenario"
+        ],
+        "a": 0
+      }
+    ]
+  }
+]
