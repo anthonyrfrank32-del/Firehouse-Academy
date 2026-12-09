@@ -2206,5 +2206,1949 @@
         "a": 2
       }
     ]
+  },
+  {
+    "id": "spec_propane",
+    "category": "Special Operations",
+    "title": "Propane Fire & LPG Emergencies",
+    "certName": "Propane Emergencies Awareness (Roleplay)",
+    "desc": "Intermediate rescue awareness: A tank is involved in a simulated fire. Complete the required narrated or read-through slideshow, then pass the assessment. In-game training only.",
+    "sources": [
+      "https://www.phmsa.dot.gov/training/hazmat/erg/emergency-response-guidebook-erg"
+    ],
+    "passPct": 80,
+    "requiredLesson": true,
+    "lesson": {
+      "video": [
+        "Further reference (not a required video)",
+        "https://www.phmsa.dot.gov/training/hazmat/erg/emergency-response-guidebook-erg"
+      ],
+      "sections": [
+        [
+          "LPG",
+          "Propane is a liquefied petroleum gas stored under pressure."
+        ],
+        [
+          "Heat exposure",
+          "Heating a pressure vessel can cause dangerous vessel failure."
+        ],
+        [
+          "BLEVE",
+          "BLEVE means boiling liquid expanding vapor explosion."
+        ],
+        [
+          "Vapor",
+          "Propane vapor can collect in low areas and travel away from a release."
+        ],
+        [
+          "Identification",
+          "Report markings and tank involvement from a safe location; use qualified HazMat resources."
+        ],
+        [
+          "Isolation",
+          "A fuel-fed fire requires coordinated specialist decisions; extinguishing visible flame alone does not remove the release hazard."
+        ],
+        [
+          "Initial size-up",
+          "At a roleplay incident involving a tank is involved in a simulated fire, report observed conditions, missing information and specialist needs."
+        ],
+        [
+          "Changing conditions",
+          "If hazardous pressure vessel changes or worsens, the assigned team reports it and waits for a reassessed plan rather than continuing on assumptions."
+        ],
+        [
+          "Team readiness",
+          "An awareness-level roleplay qualification does not authorize specialist operations. Personnel, equipment and the plan must be appropriate to the hazard."
+        ],
+        [
+          "Review",
+          "Document the hazardous pressure vessel, decisions, coordination and near misses during a debrief; identify improvements for supervised in-game drills."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "q": "What makes a propane vessel different from an ordinary fuel spill?",
+        "o": [
+          "A pressurized fuel inventory",
+          "A nonflammable vapor inventory",
+          "An unpressurized solid fuel",
+          "An ordinary electrical hazard"
+        ],
+        "a": 0
+      },
+      {
+        "q": "A heated tank appears intact. What is the key concern?",
+        "o": [
+          "Visible integrity confirms safety",
+          "No pressure hazard remains",
+          "Only smoke exposure matters",
+          "Pressure-vessel failure remains possible"
+        ],
+        "a": 3
+      },
+      {
+        "q": "What hazard does BLEVE identify?",
+        "o": [
+          "A controlled pressure test",
+          "An ordinary liquid runoff",
+          "Rapid expansion following vessel failure",
+          "A routine vapor detector alarm"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Where might a release create an additional concern?",
+        "o": [
+          "Only inside the cab",
+          "Only at the original ignition point",
+          "A low area away from the vessel",
+          "Only directly above the vessel"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Which report is most useful to command?",
+        "o": [
+          "Only the responding apparatus number",
+          "Observed vessel markings and fire involvement",
+          "A guessed tank capacity",
+          "A declaration of safety without assessment"
+        ],
+        "a": 1
+      },
+      {
+        "q": "What remains a concern even if flames disappear?",
+        "o": [
+          "A continuing unignited fuel release",
+          "Automatic removal of all fuel",
+          "Guaranteed vessel cooling",
+          "Only a documentation issue"
+        ],
+        "a": 0
+      },
+      {
+        "q": "In this incident, which initial report best helps command?",
+        "o": [
+          "Observed hazardous pressure vessel, victim information and resource needs",
+          "Only the initial dispatch description",
+          "Only the number of arriving units",
+          "A confirmed rescue plan before assessing hazards"
+        ],
+        "a": 0
+      },
+      {
+        "q": "The hazardous pressure vessel changes during the assignment. Which decision best supports safety?",
+        "o": [
+          "Continue until the original task is complete",
+          "Update the report after the victim transfer",
+          "Ask another crew to proceed without a briefing",
+          "Report the change and request reassessment"
+        ],
+        "a": 3
+      },
+      {
+        "q": "The team has awareness training but lacks specialist capability for the hazardous pressure vessel. What is the best assignment decision?",
+        "o": [
+          "Assign the most experienced awareness learner to lead specialist work",
+          "Treat a passed online quiz as authorization for specialist operations",
+          "Support command from a safe assigned role and request qualified resources",
+          "Proceed with the available equipment because time is limited"
+        ],
+        "a": 2
+      },
+      {
+        "q": "The scenario ended successfully despite a missed report about hazardous pressure vessel. What should the debrief address?",
+        "o": [
+          "Only the elapsed rescue time",
+          "Only equipment returned to the station",
+          "How the missed report affected decisions and how to improve it",
+          "Only the successful patient outcome"
+        ],
+        "a": 2
+      }
+    ]
+  },
+  {
+    "id": "spec_swiftwater",
+    "category": "Special Operations",
+    "title": "Swiftwater Rescue",
+    "certName": "Swift Water Rescue Awareness (Roleplay)",
+    "desc": "Intermediate rescue awareness: A swimmer is reported in fast-moving water. Complete the required narrated or read-through slideshow, then pass the assessment. In-game training only.",
+    "sources": [
+      "https://www.usfa.fema.gov/nfa/courses/"
+    ],
+    "passPct": 80,
+    "requiredLesson": true,
+    "lesson": {
+      "video": [
+        "Further reference (not a required video)",
+        "https://www.usfa.fema.gov/nfa/courses/"
+      ],
+      "sections": [
+        [
+          "Current",
+          "Moving water can exert force even when it looks shallow."
+        ],
+        [
+          "Strainers",
+          "A strainer lets water pass while trapping people or objects."
+        ],
+        [
+          "Visibility",
+          "Surface appearance does not reveal all submerged hazards."
+        ],
+        [
+          "Location",
+          "Useful witness reports include last known position and direction of movement."
+        ],
+        [
+          "Downstream",
+          "Moving water can carry a victim beyond the initial report location."
+        ],
+        [
+          "Specialist equipment",
+          "Water rescue requires appropriate flotation, thermal protection and trained personnel."
+        ],
+        [
+          "Initial size-up",
+          "At a roleplay incident involving a swimmer is reported in fast-moving water, report observed conditions, missing information and specialist needs."
+        ],
+        [
+          "Changing conditions",
+          "If moving-water hazard changes or worsens, the assigned team reports it and waits for a reassessed plan rather than continuing on assumptions."
+        ],
+        [
+          "Team readiness",
+          "An awareness-level roleplay qualification does not authorize specialist operations. Personnel, equipment and the plan must be appropriate to the hazard."
+        ],
+        [
+          "Review",
+          "Document the moving-water hazard, decisions, coordination and near misses during a debrief; identify improvements for supervised in-game drills."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "q": "What makes shallow fast water hazardous?",
+        "o": [
+          "Depth alone",
+          "Water color alone",
+          "The apparent distance to shore",
+          "Current force and loss of footing"
+        ],
+        "a": 3
+      },
+      {
+        "q": "Which feature is a strainer hazard?",
+        "o": [
+          "An unobstructed pool",
+          "A dry staging area",
+          "A submerged tree that catches debris",
+          "A clear open section of shore"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Clear-looking water has unknown bottom conditions. What is appropriate?",
+        "o": [
+          "Assume only visible obstacles matter",
+          "Treat submerged hazards as unconfirmed",
+          "Assume the bottom is clear",
+          "Use water color to certify safety"
+        ],
+        "a": 1
+      },
+      {
+        "q": "What information most helps rescuers locate a missing swimmer?",
+        "o": [
+          "The person's clothing brand alone",
+          "Last known location and observed direction",
+          "The witness's preferred rescue tool",
+          "Only the responding unit name"
+        ],
+        "a": 1
+      },
+      {
+        "q": "A victim is no longer visible at the initial location. What should be reported?",
+        "o": [
+          "Last known location and likely movement",
+          "A confirmed recovery",
+          "The original location as guaranteed current",
+          "A guessed final destination"
+        ],
+        "a": 0
+      },
+      {
+        "q": "Does ordinary structural firefighting gear qualify someone for water entry?",
+        "o": [
+          "Yes, if a helmet is worn",
+          "Yes, if a radio is present",
+          "Yes, if the water looks shallow",
+          "No; water rescue has distinct equipment and training"
+        ],
+        "a": 3
+      },
+      {
+        "q": "In this incident, which initial report best helps command?",
+        "o": [
+          "Only the initial dispatch description",
+          "Only the number of arriving units",
+          "A confirmed rescue plan before assessing hazards",
+          "Observed moving-water hazard, victim information and resource needs"
+        ],
+        "a": 3
+      },
+      {
+        "q": "The moving-water hazard changes during the assignment. Which decision best supports safety?",
+        "o": [
+          "Update the report after the victim transfer",
+          "Ask another crew to proceed without a briefing",
+          "Report the change and request reassessment",
+          "Continue until the original task is complete"
+        ],
+        "a": 2
+      },
+      {
+        "q": "The team has awareness training but lacks specialist capability for the moving-water hazard. What is the best assignment decision?",
+        "o": [
+          "Treat a passed online quiz as authorization for specialist operations",
+          "Support command from a safe assigned role and request qualified resources",
+          "Proceed with the available equipment because time is limited",
+          "Assign the most experienced awareness learner to lead specialist work"
+        ],
+        "a": 1
+      },
+      {
+        "q": "The scenario ended successfully despite a missed report about moving-water hazard. What should the debrief address?",
+        "o": [
+          "Only equipment returned to the station",
+          "How the missed report affected decisions and how to improve it",
+          "Only the successful patient outcome",
+          "Only the elapsed rescue time"
+        ],
+        "a": 1
+      }
+    ]
+  },
+  {
+    "id": "spec_icewater",
+    "category": "Special Operations",
+    "title": "Ice & Cold Water Rescue",
+    "certName": "Ice Water Rescue Awareness (Roleplay)",
+    "desc": "Intermediate rescue awareness: A person is reported through ice on a pond. Complete the required narrated or read-through slideshow, then pass the assessment. In-game training only.",
+    "sources": [
+      "https://www.usfa.fema.gov/nfa/courses/"
+    ],
+    "passPct": 80,
+    "requiredLesson": true,
+    "lesson": {
+      "video": [
+        "Further reference (not a required video)",
+        "https://www.usfa.fema.gov/nfa/courses/"
+      ],
+      "sections": [
+        [
+          "Ice variation",
+          "Ice strength varies with currents, temperature and local conditions."
+        ],
+        [
+          "Cold shock",
+          "Sudden cold-water exposure can disrupt breathing and movement."
+        ],
+        [
+          "Hypothermia",
+          "Cold exposure can lower body temperature and impair coordination."
+        ],
+        [
+          "Witnesses",
+          "Witnesses can help establish the last visible location and time."
+        ],
+        [
+          "Secondary risk",
+          "An unplanned rescue attempt may create additional victims on unstable ice."
+        ],
+        [
+          "Recovery",
+          "Rescue and medical personnel must coordinate transfer after cold exposure."
+        ],
+        [
+          "Initial size-up",
+          "At a roleplay incident involving a person is reported through ice on a pond, report observed conditions, missing information and specialist needs."
+        ],
+        [
+          "Changing conditions",
+          "If unstable ice and cold exposure changes or worsens, the assigned team reports it and waits for a reassessed plan rather than continuing on assumptions."
+        ],
+        [
+          "Team readiness",
+          "An awareness-level roleplay qualification does not authorize specialist operations. Personnel, equipment and the plan must be appropriate to the hazard."
+        ],
+        [
+          "Review",
+          "Document the unstable ice and cold exposure, decisions, coordination and near misses during a debrief; identify improvements for supervised in-game drills."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "q": "A nearby section held a person earlier. What does that establish?",
+        "o": [
+          "The ice can support rescue equipment",
+          "Current conditions need no review",
+          "It does not establish the entire surface is safe",
+          "All adjacent ice has equal strength"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Which concern may occur immediately after immersion?",
+        "o": [
+          "Only delayed skin irritation",
+          "Cold shock",
+          "Only gradual fatigue",
+          "Guaranteed acclimation"
+        ],
+        "a": 1
+      },
+      {
+        "q": "A recovered simulated patient becomes less coordinated. What should EMS know?",
+        "o": [
+          "The change and cold exposure history",
+          "Only their location on shore",
+          "That recovery rules out cold injury",
+          "A confirmed diagnosis without assessment"
+        ],
+        "a": 0
+      },
+      {
+        "q": "Which report supports rescue planning?",
+        "o": [
+          "Where and when the person was last seen",
+          "Only the pond name",
+          "A guessed ice thickness",
+          "An unconfirmed exit location"
+        ],
+        "a": 0
+      },
+      {
+        "q": "A bystander proposes following the victim's route. What is the concern?",
+        "o": [
+          "Guaranteed safe access",
+          "Only a delay in paperwork",
+          "Improved ice strength",
+          "Additional exposure to unstable ice"
+        ],
+        "a": 3
+      },
+      {
+        "q": "Which handoff detail is important?",
+        "o": [
+          "A guessed body temperature",
+          "Only apparatus location",
+          "Immersion duration if known and observed changes",
+          "Only the patient's game rank"
+        ],
+        "a": 2
+      },
+      {
+        "q": "In this incident, which initial report best helps command?",
+        "o": [
+          "Only the number of arriving units",
+          "A confirmed rescue plan before assessing hazards",
+          "Observed unstable ice and cold exposure, victim information and resource needs",
+          "Only the initial dispatch description"
+        ],
+        "a": 2
+      },
+      {
+        "q": "The unstable ice and cold exposure changes during the assignment. Which decision best supports safety?",
+        "o": [
+          "Ask another crew to proceed without a briefing",
+          "Report the change and request reassessment",
+          "Continue until the original task is complete",
+          "Update the report after the victim transfer"
+        ],
+        "a": 1
+      },
+      {
+        "q": "The team has awareness training but lacks specialist capability for the unstable ice and cold exposure. What is the best assignment decision?",
+        "o": [
+          "Support command from a safe assigned role and request qualified resources",
+          "Proceed with the available equipment because time is limited",
+          "Assign the most experienced awareness learner to lead specialist work",
+          "Treat a passed online quiz as authorization for specialist operations"
+        ],
+        "a": 0
+      },
+      {
+        "q": "The scenario ended successfully despite a missed report about unstable ice and cold exposure. What should the debrief address?",
+        "o": [
+          "How the missed report affected decisions and how to improve it",
+          "Only the successful patient outcome",
+          "Only the elapsed rescue time",
+          "Only equipment returned to the station"
+        ],
+        "a": 0
+      }
+    ]
+  },
+  {
+    "id": "spec_highangle",
+    "category": "Special Operations",
+    "title": "High-Angle Rescue",
+    "certName": "High Angle Rescue Awareness (Roleplay)",
+    "desc": "Intermediate rescue awareness: A worker is suspended above a lower level. Complete the required narrated or read-through slideshow, then pass the assessment. In-game training only.",
+    "sources": [
+      "https://www.usfa.fema.gov/nfa/courses/"
+    ],
+    "passPct": 80,
+    "requiredLesson": true,
+    "lesson": {
+      "video": [
+        "Further reference (not a required video)",
+        "https://www.usfa.fema.gov/nfa/courses/"
+      ],
+      "sections": [
+        [
+          "Terrain",
+          "High-angle situations involve substantial fall exposure and reliance on specialized systems."
+        ],
+        [
+          "Edges",
+          "An edge can expose people and equipment to fall or abrasion hazards."
+        ],
+        [
+          "Anchors",
+          "Anchor suitability requires qualified assessment of the structure and intended loading."
+        ],
+        [
+          "Suspension",
+          "A suspended victim may have time-sensitive medical and rescue needs."
+        ],
+        [
+          "System changes",
+          "Changing a rescue system can alter loads and safety margins."
+        ],
+        [
+          "Fall zone",
+          "Objects can endanger people below a rescue scene."
+        ],
+        [
+          "Initial size-up",
+          "At a roleplay incident involving a worker is suspended above a lower level, report observed conditions, missing information and specialist needs."
+        ],
+        [
+          "Changing conditions",
+          "If fall and suspension hazards changes or worsens, the assigned team reports it and waits for a reassessed plan rather than continuing on assumptions."
+        ],
+        [
+          "Team readiness",
+          "An awareness-level roleplay qualification does not authorize specialist operations. Personnel, equipment and the plan must be appropriate to the hazard."
+        ],
+        [
+          "Review",
+          "Document the fall and suspension hazards, decisions, coordination and near misses during a debrief; identify improvements for supervised in-game drills."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "q": "Which feature distinguishes high-angle rescue?",
+        "o": [
+          "A routine road hazard",
+          "Significant fall exposure requiring specialized support",
+          "Only a longer walking distance",
+          "A level patient transfer"
+        ],
+        "a": 1
+      },
+      {
+        "q": "A rope approaches a sharp edge. What should be reported?",
+        "o": [
+          "Potential edge damage and fall exposure",
+          "Only excess rope length",
+          "A confirmed safe path",
+          "An ordinary storage issue"
+        ],
+        "a": 0
+      },
+      {
+        "q": "A railing looks sturdy. What can a trainee conclude?",
+        "o": [
+          "It is automatically an approved anchor",
+          "Visual appearance establishes capacity",
+          "It is safe for any loading direction",
+          "Its suitability is unverified"
+        ],
+        "a": 3
+      },
+      {
+        "q": "A suspended worker becomes less responsive. What is appropriate?",
+        "o": [
+          "Wait until the final transfer",
+          "Assume the rope prevents medical risk",
+          "Choose a diagnosis without assessment",
+          "Report the change to rescue command and EMS"
+        ],
+        "a": 3
+      },
+      {
+        "q": "A teammate proposes moving an attachment during an evolution. What is required?",
+        "o": [
+          "Approval from any spectator",
+          "No review if the victim is stationary",
+          "Qualified reassessment and authorization",
+          "Independent adjustment if it looks convenient"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Tools are being handled above a lower walkway. What should be considered?",
+        "o": [
+          "No hazard unless a tool has already fallen",
+          "Falling-object exposure and access control",
+          "Only the rope color",
+          "Only the victim's location"
+        ],
+        "a": 1
+      },
+      {
+        "q": "In this incident, which initial report best helps command?",
+        "o": [
+          "A confirmed rescue plan before assessing hazards",
+          "Observed fall and suspension hazards, victim information and resource needs",
+          "Only the initial dispatch description",
+          "Only the number of arriving units"
+        ],
+        "a": 1
+      },
+      {
+        "q": "The fall and suspension hazards changes during the assignment. Which decision best supports safety?",
+        "o": [
+          "Report the change and request reassessment",
+          "Continue until the original task is complete",
+          "Update the report after the victim transfer",
+          "Ask another crew to proceed without a briefing"
+        ],
+        "a": 0
+      },
+      {
+        "q": "The team has awareness training but lacks specialist capability for the fall and suspension hazards. What is the best assignment decision?",
+        "o": [
+          "Proceed with the available equipment because time is limited",
+          "Assign the most experienced awareness learner to lead specialist work",
+          "Treat a passed online quiz as authorization for specialist operations",
+          "Support command from a safe assigned role and request qualified resources"
+        ],
+        "a": 3
+      },
+      {
+        "q": "The scenario ended successfully despite a missed report about fall and suspension hazards. What should the debrief address?",
+        "o": [
+          "Only the successful patient outcome",
+          "Only the elapsed rescue time",
+          "Only equipment returned to the station",
+          "How the missed report affected decisions and how to improve it"
+        ],
+        "a": 3
+      }
+    ]
+  },
+  {
+    "id": "spec_lowangle",
+    "category": "Special Operations",
+    "title": "Low-Angle Rescue",
+    "certName": "Low Angle Rescue Awareness (Roleplay)",
+    "desc": "Intermediate rescue awareness: A patient is located on a sloped embankment. Complete the required narrated or read-through slideshow, then pass the assessment. In-game training only.",
+    "sources": [
+      "https://www.usfa.fema.gov/nfa/courses/"
+    ],
+    "passPct": 80,
+    "requiredLesson": true,
+    "lesson": {
+      "video": [
+        "Further reference (not a required video)",
+        "https://www.usfa.fema.gov/nfa/courses/"
+      ],
+      "sections": [
+        [
+          "Terrain",
+          "Low-angle rescues generally allow more ground-supported movement than high-angle rescues but still have fall exposure."
+        ],
+        [
+          "Footing",
+          "Loose or wet ground can make an otherwise moderate slope hazardous."
+        ],
+        [
+          "Route",
+          "Route planning considers obstacles, surface conditions and patient movement."
+        ],
+        [
+          "Changes",
+          "A slope can change during an operation through erosion or displaced material."
+        ],
+        [
+          "Patient movement",
+          "Patient handling should be coordinated through trained rescue personnel and EMS."
+        ],
+        [
+          "Exposure",
+          "A low-angle scene can contain localized high-angle edges."
+        ],
+        [
+          "Initial size-up",
+          "At a roleplay incident involving a patient is located on a sloped embankment, report observed conditions, missing information and specialist needs."
+        ],
+        [
+          "Changing conditions",
+          "If slope movement and unstable footing changes or worsens, the assigned team reports it and waits for a reassessed plan rather than continuing on assumptions."
+        ],
+        [
+          "Team readiness",
+          "An awareness-level roleplay qualification does not authorize specialist operations. Personnel, equipment and the plan must be appropriate to the hazard."
+        ],
+        [
+          "Review",
+          "Document the slope movement and unstable footing, decisions, coordination and near misses during a debrief; identify improvements for supervised in-game drills."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "q": "What distinguishes a low-angle scene?",
+        "o": [
+          "Greater ground support with remaining slope hazards",
+          "No need for risk assessment",
+          "Only vertical suspension",
+          "Guaranteed safe walking conditions"
+        ],
+        "a": 0
+      },
+      {
+        "q": "Rain makes the embankment slippery. What should be updated?",
+        "o": [
+          "Only the radio channel",
+          "The original plan is automatically valid",
+          "Only the patient's paperwork",
+          "The footing and access assessment"
+        ],
+        "a": 3
+      },
+      {
+        "q": "Which factor matters when selecting a simulated evacuation route?",
+        "o": [
+          "Apparatus color",
+          "The route used last month",
+          "Terrain and safe patient movement",
+          "Shortest straight line alone"
+        ],
+        "a": 2
+      },
+      {
+        "q": "A section of ground begins moving. What should the crew report?",
+        "o": [
+          "That the slope remains unchanged",
+          "A guaranteed alternative route",
+          "New slope instability",
+          "Only the distance traveled"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Two teams propose conflicting movement directions. What helps?",
+        "o": [
+          "A decision by the nearest bystander",
+          "A coordinated movement plan",
+          "Independent actions at both ends",
+          "A faster uncoordinated transfer"
+        ],
+        "a": 1
+      },
+      {
+        "q": "A shallow slope ends at a steep drop. What is appropriate?",
+        "o": [
+          "Reassess the localized fall exposure",
+          "Classify the entire scene as low risk",
+          "Ignore the drop because most terrain is shallow",
+          "Assume the original equipment plan fits every area"
+        ],
+        "a": 0
+      },
+      {
+        "q": "In this incident, which initial report best helps command?",
+        "o": [
+          "Observed slope movement and unstable footing, victim information and resource needs",
+          "Only the initial dispatch description",
+          "Only the number of arriving units",
+          "A confirmed rescue plan before assessing hazards"
+        ],
+        "a": 0
+      },
+      {
+        "q": "The slope movement and unstable footing changes during the assignment. Which decision best supports safety?",
+        "o": [
+          "Continue until the original task is complete",
+          "Update the report after the victim transfer",
+          "Ask another crew to proceed without a briefing",
+          "Report the change and request reassessment"
+        ],
+        "a": 3
+      },
+      {
+        "q": "The team has awareness training but lacks specialist capability for the slope movement and unstable footing. What is the best assignment decision?",
+        "o": [
+          "Assign the most experienced awareness learner to lead specialist work",
+          "Treat a passed online quiz as authorization for specialist operations",
+          "Support command from a safe assigned role and request qualified resources",
+          "Proceed with the available equipment because time is limited"
+        ],
+        "a": 2
+      },
+      {
+        "q": "The scenario ended successfully despite a missed report about slope movement and unstable footing. What should the debrief address?",
+        "o": [
+          "Only the elapsed rescue time",
+          "Only equipment returned to the station",
+          "How the missed report affected decisions and how to improve it",
+          "Only the successful patient outcome"
+        ],
+        "a": 2
+      }
+    ]
+  },
+  {
+    "id": "spec_rope",
+    "category": "Special Operations",
+    "title": "Technical Rope Rescue",
+    "certName": "Rope Rescue Awareness (Roleplay)",
+    "desc": "Intermediate rescue awareness: A rescue crew is preparing a rope system. Complete the required narrated or read-through slideshow, then pass the assessment. In-game training only.",
+    "sources": [
+      "https://www.usfa.fema.gov/nfa/courses/"
+    ],
+    "passPct": 80,
+    "requiredLesson": true,
+    "lesson": {
+      "video": [
+        "Further reference (not a required video)",
+        "https://www.usfa.fema.gov/nfa/courses/"
+      ],
+      "sections": [
+        [
+          "Inspection",
+          "Rescue ropes and hardware require inspection and documented suitability."
+        ],
+        [
+          "Load",
+          "System loads depend on direction, geometry and movement."
+        ],
+        [
+          "Compatibility",
+          "Components must be compatible with the intended system."
+        ],
+        [
+          "Redundancy",
+          "Backup provisions reduce consequences of certain failures."
+        ],
+        [
+          "Communication",
+          "Clear commands and a designated supervisor coordinate rope movement."
+        ],
+        [
+          "Documentation",
+          "Retiring suspect equipment prevents uncertain gear from returning to service."
+        ],
+        [
+          "Initial size-up",
+          "At a roleplay incident involving a rescue crew is preparing a rope system, report observed conditions, missing information and specialist needs."
+        ],
+        [
+          "Changing conditions",
+          "If unverified rope-system integrity changes or worsens, the assigned team reports it and waits for a reassessed plan rather than continuing on assumptions."
+        ],
+        [
+          "Team readiness",
+          "An awareness-level roleplay qualification does not authorize specialist operations. Personnel, equipment and the plan must be appropriate to the hazard."
+        ],
+        [
+          "Review",
+          "Document the unverified rope-system integrity, decisions, coordination and near misses during a debrief; identify improvements for supervised in-game drills."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "q": "A rope has unknown service history. What is appropriate?",
+        "o": [
+          "Assume it is serviceable because it looks clean",
+          "Treat its color as proof of rating",
+          "Use it if it was stored indoors",
+          "Flag it for qualified inspection"
+        ],
+        "a": 3
+      },
+      {
+        "q": "A system is reconfigured. Why must it be reviewed?",
+        "o": [
+          "Every attachment carries identical force",
+          "Geometry has no effect",
+          "Loads and safety margins may change",
+          "Rope strength always increases"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Two connectors fit together physically. What is still unknown?",
+        "o": [
+          "Whether the crew has a radio",
+          "Whether they are approved and compatible for use",
+          "Whether their colors match",
+          "Whether the rope is long enough"
+        ],
+        "a": 1
+      },
+      {
+        "q": "What is the purpose of a rescue-system backup?",
+        "o": [
+          "Eliminate the need for a rescue plan",
+          "Reduce consequences if a primary component fails",
+          "Increase speed regardless of risk",
+          "Replace inspection"
+        ],
+        "a": 1
+      },
+      {
+        "q": "Two rescuers issue conflicting movement commands. What is appropriate?",
+        "o": [
+          "Stop and clarify through the designated supervisor",
+          "Choose the louder command",
+          "Move independently",
+          "Average the two instructions"
+        ],
+        "a": 0
+      },
+      {
+        "q": "A component is suspected of damage. What should happen?",
+        "o": [
+          "Return it to general storage",
+          "Use it only on shorter rescues",
+          "Wait until damage becomes visible",
+          "Identify and remove it from use according to policy"
+        ],
+        "a": 3
+      },
+      {
+        "q": "In this incident, which initial report best helps command?",
+        "o": [
+          "Only the initial dispatch description",
+          "Only the number of arriving units",
+          "A confirmed rescue plan before assessing hazards",
+          "Observed unverified rope-system integrity, victim information and resource needs"
+        ],
+        "a": 3
+      },
+      {
+        "q": "The unverified rope-system integrity changes during the assignment. Which decision best supports safety?",
+        "o": [
+          "Update the report after the victim transfer",
+          "Ask another crew to proceed without a briefing",
+          "Report the change and request reassessment",
+          "Continue until the original task is complete"
+        ],
+        "a": 2
+      },
+      {
+        "q": "The team has awareness training but lacks specialist capability for the unverified rope-system integrity. What is the best assignment decision?",
+        "o": [
+          "Treat a passed online quiz as authorization for specialist operations",
+          "Support command from a safe assigned role and request qualified resources",
+          "Proceed with the available equipment because time is limited",
+          "Assign the most experienced awareness learner to lead specialist work"
+        ],
+        "a": 1
+      },
+      {
+        "q": "The scenario ended successfully despite a missed report about unverified rope-system integrity. What should the debrief address?",
+        "o": [
+          "Only equipment returned to the station",
+          "How the missed report affected decisions and how to improve it",
+          "Only the successful patient outcome",
+          "Only the elapsed rescue time"
+        ],
+        "a": 1
+      }
+    ]
+  },
+  {
+    "id": "spec_stabilization",
+    "category": "Special Operations",
+    "title": "Vehicle & Load Stabilization",
+    "certName": "Vehicle Stabilization Awareness (Roleplay)",
+    "desc": "Intermediate rescue awareness: A damaged vehicle rests in an unstable position. Complete the required narrated or read-through slideshow, then pass the assessment. In-game training only.",
+    "sources": [
+      "https://www.osha.gov/emergency-preparedness/guides/structural-collapse"
+    ],
+    "passPct": 80,
+    "requiredLesson": true,
+    "lesson": {
+      "video": [
+        "Further reference (not a required video)",
+        "https://www.osha.gov/emergency-preparedness/guides/structural-collapse"
+      ],
+      "sections": [
+        [
+          "Stability",
+          "Stability means resistance to unwanted movement, not simply being stationary."
+        ],
+        [
+          "Load path",
+          "Loads are transferred through supporting components and surfaces."
+        ],
+        [
+          "Changes",
+          "Removing or moving material can change the balance of a load."
+        ],
+        [
+          "Ground",
+          "Soft or uneven ground affects the reliability of supports."
+        ],
+        [
+          "Stored energy",
+          "Damaged vehicles and machinery may contain stored mechanical or electrical energy."
+        ],
+        [
+          "Monitoring",
+          "Stabilization is monitored as rescue conditions change."
+        ],
+        [
+          "Initial size-up",
+          "At a roleplay incident involving a damaged vehicle rests in an unstable position, report observed conditions, missing information and specialist needs."
+        ],
+        [
+          "Changing conditions",
+          "If unexpected load movement changes or worsens, the assigned team reports it and waits for a reassessed plan rather than continuing on assumptions."
+        ],
+        [
+          "Team readiness",
+          "An awareness-level roleplay qualification does not authorize specialist operations. Personnel, equipment and the plan must be appropriate to the hazard."
+        ],
+        [
+          "Review",
+          "Document the unexpected load movement, decisions, coordination and near misses during a debrief; identify improvements for supervised in-game drills."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "q": "A damaged vehicle is motionless on uneven ground. What remains unknown?",
+        "o": [
+          "Whether the crew can see it",
+          "Whether its paint is damaged",
+          "Whether it is stable under changing loads",
+          "Whether it has stopped moving at this moment"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Why can damaged support surfaces affect stabilization?",
+        "o": [
+          "They only change equipment color",
+          "They can change how loads are transferred",
+          "They guarantee a lighter load",
+          "They remove all movement hazards"
+        ],
+        "a": 1
+      },
+      {
+        "q": "A crew proposes changing a vehicle component. What is appropriate?",
+        "o": [
+          "Reevaluate stability through the rescue supervisor",
+          "Assume the balance remains unchanged",
+          "Remove supports without review",
+          "Treat the original assessment as permanent"
+        ],
+        "a": 0
+      },
+      {
+        "q": "A support begins settling into soft soil. What should be reported?",
+        "o": [
+          "Changing support and ground conditions",
+          "Only the brand of the support",
+          "A confirmed stable condition",
+          "No issue if the vehicle is still"
+        ],
+        "a": 0
+      },
+      {
+        "q": "A vehicle is turned off. What does this establish?",
+        "o": [
+          "All energy sources are isolated",
+          "Every component is safe to move",
+          "Stability is guaranteed",
+          "Some energy hazards may still remain"
+        ],
+        "a": 3
+      },
+      {
+        "q": "When is stabilization reassessment appropriate?",
+        "o": [
+          "Only before the first action",
+          "Only when an injury occurs",
+          "Whenever loads or support conditions change",
+          "Only at the end of the incident"
+        ],
+        "a": 2
+      },
+      {
+        "q": "In this incident, which initial report best helps command?",
+        "o": [
+          "Only the number of arriving units",
+          "A confirmed rescue plan before assessing hazards",
+          "Observed unexpected load movement, victim information and resource needs",
+          "Only the initial dispatch description"
+        ],
+        "a": 2
+      },
+      {
+        "q": "The unexpected load movement changes during the assignment. Which decision best supports safety?",
+        "o": [
+          "Ask another crew to proceed without a briefing",
+          "Report the change and request reassessment",
+          "Continue until the original task is complete",
+          "Update the report after the victim transfer"
+        ],
+        "a": 1
+      },
+      {
+        "q": "The team has awareness training but lacks specialist capability for the unexpected load movement. What is the best assignment decision?",
+        "o": [
+          "Support command from a safe assigned role and request qualified resources",
+          "Proceed with the available equipment because time is limited",
+          "Assign the most experienced awareness learner to lead specialist work",
+          "Treat a passed online quiz as authorization for specialist operations"
+        ],
+        "a": 0
+      },
+      {
+        "q": "The scenario ended successfully despite a missed report about unexpected load movement. What should the debrief address?",
+        "o": [
+          "How the missed report affected decisions and how to improve it",
+          "Only the successful patient outcome",
+          "Only the elapsed rescue time",
+          "Only equipment returned to the station"
+        ],
+        "a": 0
+      }
+    ]
+  },
+  {
+    "id": "spec_collapse",
+    "category": "Special Operations",
+    "title": "Building Collapse Rescue",
+    "certName": "Structural Collapse Awareness (Roleplay)",
+    "desc": "Intermediate rescue awareness: A damaged structure contains a reported trapped occupant. Complete the required narrated or read-through slideshow, then pass the assessment. In-game training only.",
+    "sources": [
+      "https://www.osha.gov/emergency-preparedness/guides/structural-collapse"
+    ],
+    "passPct": 80,
+    "requiredLesson": true,
+    "lesson": {
+      "video": [
+        "Further reference (not a required video)",
+        "https://www.osha.gov/emergency-preparedness/guides/structural-collapse"
+      ],
+      "sections": [
+        [
+          "Secondary collapse",
+          "An initially damaged structure may fail further."
+        ],
+        [
+          "Void",
+          "A void is a space within debris where a victim might be located."
+        ],
+        [
+          "Utilities",
+          "Damaged buildings may contain gas, electrical and other utility hazards."
+        ],
+        [
+          "Debris",
+          "Moving debris may change support relationships and cause further movement."
+        ],
+        [
+          "Specialists",
+          "Structural specialists assess damage and inform rescue plans."
+        ],
+        [
+          "Accountability",
+          "Tracking search areas and personnel prevents gaps and duplication."
+        ],
+        [
+          "Initial size-up",
+          "At a roleplay incident involving a damaged structure contains a reported trapped occupant, report observed conditions, missing information and specialist needs."
+        ],
+        [
+          "Changing conditions",
+          "If secondary collapse changes or worsens, the assigned team reports it and waits for a reassessed plan rather than continuing on assumptions."
+        ],
+        [
+          "Team readiness",
+          "An awareness-level roleplay qualification does not authorize specialist operations. Personnel, equipment and the plan must be appropriate to the hazard."
+        ],
+        [
+          "Review",
+          "Document the secondary collapse, decisions, coordination and near misses during a debrief; identify improvements for supervised in-game drills."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "q": "A partially collapsed building remains standing. What is the key concern?",
+        "o": [
+          "No risk if dust settles",
+          "Potential secondary collapse",
+          "Guaranteed structural integrity",
+          "Only a cosmetic issue"
+        ],
+        "a": 1
+      },
+      {
+        "q": "What does a reported survivable void indicate?",
+        "o": [
+          "A possible space requiring specialist assessment",
+          "A guaranteed safe access route",
+          "A confirmed victim location",
+          "An approved structural support"
+        ],
+        "a": 0
+      },
+      {
+        "q": "A utility line is damaged. What should be reported?",
+        "o": [
+          "That all utilities are off",
+          "Only the building address",
+          "That debris makes utilities harmless",
+          "The observed hazard and uncertainty about isolation"
+        ],
+        "a": 3
+      },
+      {
+        "q": "A visible object appears to block access. What is required before moving it?",
+        "o": [
+          "Independent removal because it is visible",
+          "Only a tool inventory",
+          "Assume it is not supporting anything",
+          "Qualified assessment of effects on stability"
+        ],
+        "a": 3
+      },
+      {
+        "q": "Who should evaluate the structural integrity of a complex collapse?",
+        "o": [
+          "The first witness",
+          "Only the apparatus driver",
+          "Qualified structural and rescue specialists",
+          "Any arriving recruit"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Several teams search separate areas. What helps command?",
+        "o": [
+          "A guessed list of cleared areas",
+          "Accurate location and search-status records",
+          "Independent undocumented searches",
+          "Only a total headcount"
+        ],
+        "a": 1
+      },
+      {
+        "q": "In this incident, which initial report best helps command?",
+        "o": [
+          "A confirmed rescue plan before assessing hazards",
+          "Observed secondary collapse, victim information and resource needs",
+          "Only the initial dispatch description",
+          "Only the number of arriving units"
+        ],
+        "a": 1
+      },
+      {
+        "q": "The secondary collapse changes during the assignment. Which decision best supports safety?",
+        "o": [
+          "Report the change and request reassessment",
+          "Continue until the original task is complete",
+          "Update the report after the victim transfer",
+          "Ask another crew to proceed without a briefing"
+        ],
+        "a": 0
+      },
+      {
+        "q": "The team has awareness training but lacks specialist capability for the secondary collapse. What is the best assignment decision?",
+        "o": [
+          "Proceed with the available equipment because time is limited",
+          "Assign the most experienced awareness learner to lead specialist work",
+          "Treat a passed online quiz as authorization for specialist operations",
+          "Support command from a safe assigned role and request qualified resources"
+        ],
+        "a": 3
+      },
+      {
+        "q": "The scenario ended successfully despite a missed report about secondary collapse. What should the debrief address?",
+        "o": [
+          "Only the successful patient outcome",
+          "Only the elapsed rescue time",
+          "Only equipment returned to the station",
+          "How the missed report affected decisions and how to improve it"
+        ],
+        "a": 3
+      }
+    ]
+  },
+  {
+    "id": "spec_mciadvanced",
+    "category": "Special Operations",
+    "title": "MCI Incident Coordination",
+    "certName": "MCI Incident Coordination Awareness (Roleplay)",
+    "desc": "Intermediate rescue awareness: Patient demand exceeds the available rescue and EMS resources. Complete the required narrated or read-through slideshow, then pass the assessment. In-game training only.",
+    "sources": [
+      "https://www.ems.gov/projects/ems-education-standards.html"
+    ],
+    "passPct": 80,
+    "requiredLesson": true,
+    "lesson": {
+      "video": [
+        "Further reference (not a required video)",
+        "https://www.ems.gov/projects/ems-education-standards.html"
+      ],
+      "sections": [
+        [
+          "Capacity",
+          "MCI status depends on demand compared with available resources."
+        ],
+        [
+          "Triage",
+          "Triage prioritizes patients using an approved system."
+        ],
+        [
+          "Changes",
+          "Patient priority can change as findings change."
+        ],
+        [
+          "Transport",
+          "Transport coordination distributes patients according to needs and receiving capability."
+        ],
+        [
+          "Tracking",
+          "Unique patient tracking connects triage, treatment and transport records."
+        ],
+        [
+          "Resources",
+          "Command needs updated demand and resource information."
+        ],
+        [
+          "Initial size-up",
+          "At a roleplay incident involving patient demand exceeds the available rescue and ems resources, report observed conditions, missing information and specialist needs."
+        ],
+        [
+          "Changing conditions",
+          "If resource shortage and patient tracking changes or worsens, the assigned team reports it and waits for a reassessed plan rather than continuing on assumptions."
+        ],
+        [
+          "Team readiness",
+          "An awareness-level roleplay qualification does not authorize specialist operations. Personnel, equipment and the plan must be appropriate to the hazard."
+        ],
+        [
+          "Review",
+          "Document the resource shortage and patient tracking, decisions, coordination and near misses during a debrief; identify improvements for supervised in-game drills."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "q": "Four critical patients exceed the local crew's capacity. What matters?",
+        "o": [
+          "Resource demand relative to capacity",
+          "A universal fixed patient number",
+          "The size of the parking lot",
+          "The number of dispatch tones"
+        ],
+        "a": 0
+      },
+      {
+        "q": "Why should teams use the same triage system?",
+        "o": [
+          "Identical care for every patient",
+          "Elimination of reassessment",
+          "Automatic transport destination selection",
+          "Consistent prioritization across crews"
+        ],
+        "a": 3
+      },
+      {
+        "q": "A categorized patient deteriorates. What should happen?",
+        "o": [
+          "Remove the patient from records",
+          "Wait for the incident to close",
+          "Reassess and notify the coordinator",
+          "Keep the initial priority regardless"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Several ambulances plan the same destination. What should be checked?",
+        "o": [
+          "Only crew preference",
+          "Only ambulance type",
+          "Transport coordination and receiving capacity",
+          "Only the shortest route"
+        ],
+        "a": 2
+      },
+      {
+        "q": "A patient leaves treatment for transport. What must be updated?",
+        "o": [
+          "The roster of all department members",
+          "Patient identity and movement record",
+          "Only the apparatus inventory",
+          "The patient's initial symptoms alone"
+        ],
+        "a": 1
+      },
+      {
+        "q": "The initial patient estimate doubles. What is appropriate?",
+        "o": [
+          "Update command with the new estimate and needs",
+          "Keep the original estimate",
+          "Wait for all patients to leave",
+          "Assume incoming resources already know"
+        ],
+        "a": 0
+      },
+      {
+        "q": "In this incident, which initial report best helps command?",
+        "o": [
+          "Observed resource shortage and patient tracking, victim information and resource needs",
+          "Only the initial dispatch description",
+          "Only the number of arriving units",
+          "A confirmed rescue plan before assessing hazards"
+        ],
+        "a": 0
+      },
+      {
+        "q": "The resource shortage and patient tracking changes during the assignment. Which decision best supports safety?",
+        "o": [
+          "Continue until the original task is complete",
+          "Update the report after the victim transfer",
+          "Ask another crew to proceed without a briefing",
+          "Report the change and request reassessment"
+        ],
+        "a": 3
+      },
+      {
+        "q": "The team has awareness training but lacks specialist capability for the resource shortage and patient tracking. What is the best assignment decision?",
+        "o": [
+          "Assign the most experienced awareness learner to lead specialist work",
+          "Treat a passed online quiz as authorization for specialist operations",
+          "Support command from a safe assigned role and request qualified resources",
+          "Proceed with the available equipment because time is limited"
+        ],
+        "a": 2
+      },
+      {
+        "q": "The scenario ended successfully despite a missed report about resource shortage and patient tracking. What should the debrief address?",
+        "o": [
+          "Only the elapsed rescue time",
+          "Only equipment returned to the station",
+          "How the missed report affected decisions and how to improve it",
+          "Only the successful patient outcome"
+        ],
+        "a": 2
+      }
+    ]
+  },
+  {
+    "id": "spec_confined",
+    "category": "Special Operations",
+    "title": "Confined Space Rescue",
+    "certName": "Confined Space Rescue Awareness (Roleplay)",
+    "desc": "Intermediate rescue awareness: A worker is unresponsive inside a tank. Complete the required narrated or read-through slideshow, then pass the assessment. In-game training only.",
+    "sources": [
+      "https://www.osha.gov/confined-spaces/"
+    ],
+    "passPct": 80,
+    "requiredLesson": true,
+    "lesson": {
+      "video": [
+        "Further reference (not a required video)",
+        "https://www.osha.gov/confined-spaces/"
+      ],
+      "sections": [
+        [
+          "Recognition",
+          "Confined spaces have limited access and are not designed for continuous occupancy."
+        ],
+        [
+          "Atmosphere",
+          "A hazardous atmosphere may exist without a visible or detectable odor."
+        ],
+        [
+          "Engulfment",
+          "Flowing or loose materials may trap or engulf an entrant."
+        ],
+        [
+          "Attendant",
+          "An outside attendant supports entrant accountability under authorized procedures."
+        ],
+        [
+          "Energy",
+          "Pipes and machinery may introduce hazardous energy or materials into a space."
+        ],
+        [
+          "Unplanned rescue",
+          "Untrained entry may create additional victims."
+        ],
+        [
+          "Initial size-up",
+          "At a roleplay incident involving a worker is unresponsive inside a tank, report observed conditions, missing information and specialist needs."
+        ],
+        [
+          "Changing conditions",
+          "If restricted access and possible hazardous atmosphere changes or worsens, the assigned team reports it and waits for a reassessed plan rather than continuing on assumptions."
+        ],
+        [
+          "Team readiness",
+          "An awareness-level roleplay qualification does not authorize specialist operations. Personnel, equipment and the plan must be appropriate to the hazard."
+        ],
+        [
+          "Review",
+          "Document the restricted access and possible hazardous atmosphere, decisions, coordination and near misses during a debrief; identify improvements for supervised in-game drills."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "q": "Which feature commonly identifies a confined space?",
+        "o": [
+          "Any room with a closed door",
+          "Any outdoor worksite",
+          "An ordinary open parking area",
+          "Restricted entry and exit"
+        ],
+        "a": 3
+      },
+      {
+        "q": "A tank appears clear and odorless. What does that establish?",
+        "o": [
+          "No toxic gases are present",
+          "It is safe for any responder",
+          "Atmospheric safety remains unverified",
+          "Oxygen is definitely normal"
+        ],
+        "a": 2
+      },
+      {
+        "q": "A worker is trapped near loose grain. What hazard should be reported?",
+        "o": [
+          "Only a restricted doorway",
+          "Engulfment",
+          "Only fall exposure",
+          "Only a noise hazard"
+        ],
+        "a": 1
+      },
+      {
+        "q": "Why is the outside attendant important?",
+        "o": [
+          "Performs unrelated apparatus maintenance",
+          "Tracks entrants and communicates changes",
+          "Replaces the rescue team",
+          "Certifies the atmosphere by observation"
+        ],
+        "a": 1
+      },
+      {
+        "q": "A connected machine is switched off. What still needs verification?",
+        "o": [
+          "Isolation of all relevant energy and material sources",
+          "Only whether its indicator light is off",
+          "Only its operating history",
+          "Whether the tank is painted"
+        ],
+        "a": 0
+      },
+      {
+        "q": "A coworker wants to enter immediately to help. What is the concern?",
+        "o": [
+          "The second person eliminates the hazard",
+          "A familiar worker is automatically qualified",
+          "A short entry is inherently safe",
+          "They may encounter the same hazard"
+        ],
+        "a": 3
+      },
+      {
+        "q": "In this incident, which initial report best helps command?",
+        "o": [
+          "Only the initial dispatch description",
+          "Only the number of arriving units",
+          "A confirmed rescue plan before assessing hazards",
+          "Observed restricted access and possible hazardous atmosphere, victim information and resource needs"
+        ],
+        "a": 3
+      },
+      {
+        "q": "The restricted access and possible hazardous atmosphere changes during the assignment. Which decision best supports safety?",
+        "o": [
+          "Update the report after the victim transfer",
+          "Ask another crew to proceed without a briefing",
+          "Report the change and request reassessment",
+          "Continue until the original task is complete"
+        ],
+        "a": 2
+      },
+      {
+        "q": "The team has awareness training but lacks specialist capability for the restricted access and possible hazardous atmosphere. What is the best assignment decision?",
+        "o": [
+          "Treat a passed online quiz as authorization for specialist operations",
+          "Support command from a safe assigned role and request qualified resources",
+          "Proceed with the available equipment because time is limited",
+          "Assign the most experienced awareness learner to lead specialist work"
+        ],
+        "a": 1
+      },
+      {
+        "q": "The scenario ended successfully despite a missed report about restricted access and possible hazardous atmosphere. What should the debrief address?",
+        "o": [
+          "Only equipment returned to the station",
+          "How the missed report affected decisions and how to improve it",
+          "Only the successful patient outcome",
+          "Only the elapsed rescue time"
+        ],
+        "a": 1
+      }
+    ]
+  },
+  {
+    "id": "spec_heavyextrication",
+    "category": "Special Operations",
+    "title": "Heavy Vehicle Extrication",
+    "certName": "Heavy Vehicle Rescue Awareness (Roleplay)",
+    "desc": "Intermediate rescue awareness: A commercial truck is involved in a simulated entrapment. Complete the required narrated or read-through slideshow, then pass the assessment. In-game training only.",
+    "sources": [
+      "https://www.osha.gov/emergency-preparedness/guides/structural-collapse"
+    ],
+    "passPct": 80,
+    "requiredLesson": true,
+    "lesson": {
+      "video": [
+        "Further reference (not a required video)",
+        "https://www.osha.gov/emergency-preparedness/guides/structural-collapse"
+      ],
+      "sections": [
+        [
+          "Scale",
+          "Commercial vehicles may have larger loads, higher centers of gravity and unfamiliar construction."
+        ],
+        [
+          "Cargo",
+          "Cargo can shift and introduce additional hazards."
+        ],
+        [
+          "Suspension",
+          "Heavy vehicles can retain energy in suspension and other systems."
+        ],
+        [
+          "Access",
+          "Large vehicle geometry can complicate patient access and transfer."
+        ],
+        [
+          "Support",
+          "Heavy loads require equipment and support appropriate to the assessed load."
+        ],
+        [
+          "Resources",
+          "Complex heavy rescue can require specialized towing, lifting and rescue resources."
+        ],
+        [
+          "Initial size-up",
+          "At a roleplay incident involving a commercial truck is involved in a simulated entrapment, report observed conditions, missing information and specialist needs."
+        ],
+        [
+          "Changing conditions",
+          "If large loads and stored energy changes or worsens, the assigned team reports it and waits for a reassessed plan rather than continuing on assumptions."
+        ],
+        [
+          "Team readiness",
+          "An awareness-level roleplay qualification does not authorize specialist operations. Personnel, equipment and the plan must be appropriate to the hazard."
+        ],
+        [
+          "Review",
+          "Document the large loads and stored energy, decisions, coordination and near misses during a debrief; identify improvements for supervised in-game drills."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "q": "What makes a heavy vehicle different from a small passenger car?",
+        "o": [
+          "Its registration category alone",
+          "Only the number of seats",
+          "Load size and vehicle construction",
+          "Only its exterior color"
+        ],
+        "a": 2
+      },
+      {
+        "q": "A trailer's cargo is unidentified. What should command know?",
+        "o": [
+          "That cargo cannot shift",
+          "The cargo type and stability are unconfirmed",
+          "That the cargo is harmless",
+          "That no additional resources are needed"
+        ],
+        "a": 1
+      },
+      {
+        "q": "A truck engine is off. What is still a concern?",
+        "o": [
+          "Stored energy and unexpected movement",
+          "Guaranteed isolation of every system",
+          "Only a lack of engine noise",
+          "Automatic suspension stability"
+        ],
+        "a": 0
+      },
+      {
+        "q": "A patient's compartment is elevated and damaged. What is appropriate?",
+        "o": [
+          "Coordinate access with specialist rescue and EMS teams",
+          "Use ordinary access assumptions",
+          "Select a route without assessment",
+          "Assume elevation does not matter"
+        ],
+        "a": 0
+      },
+      {
+        "q": "A support tool's capacity is unknown. What is appropriate?",
+        "o": [
+          "Use it if it physically fits",
+          "Assume capacity based on size",
+          "Use two unknown tools without review",
+          "Have qualified personnel verify suitability"
+        ],
+        "a": 3
+      },
+      {
+        "q": "The load exceeds available rescue equipment capability. What should command do?",
+        "o": [
+          "Continue with the initial plan",
+          "Treat the load as a passenger vehicle",
+          "Request appropriate specialist resources",
+          "Assume additional personnel replace rated equipment"
+        ],
+        "a": 2
+      },
+      {
+        "q": "In this incident, which initial report best helps command?",
+        "o": [
+          "Only the number of arriving units",
+          "A confirmed rescue plan before assessing hazards",
+          "Observed large loads and stored energy, victim information and resource needs",
+          "Only the initial dispatch description"
+        ],
+        "a": 2
+      },
+      {
+        "q": "The large loads and stored energy changes during the assignment. Which decision best supports safety?",
+        "o": [
+          "Ask another crew to proceed without a briefing",
+          "Report the change and request reassessment",
+          "Continue until the original task is complete",
+          "Update the report after the victim transfer"
+        ],
+        "a": 1
+      },
+      {
+        "q": "The team has awareness training but lacks specialist capability for the large loads and stored energy. What is the best assignment decision?",
+        "o": [
+          "Support command from a safe assigned role and request qualified resources",
+          "Proceed with the available equipment because time is limited",
+          "Assign the most experienced awareness learner to lead specialist work",
+          "Treat a passed online quiz as authorization for specialist operations"
+        ],
+        "a": 0
+      },
+      {
+        "q": "The scenario ended successfully despite a missed report about large loads and stored energy. What should the debrief address?",
+        "o": [
+          "How the missed report affected decisions and how to improve it",
+          "Only the successful patient outcome",
+          "Only the elapsed rescue time",
+          "Only equipment returned to the station"
+        ],
+        "a": 0
+      }
+    ]
+  },
+  {
+    "id": "spec_machine",
+    "category": "Special Operations",
+    "title": "Machinery & Industrial Rescue",
+    "certName": "Machinery Rescue Awareness (Roleplay)",
+    "desc": "Intermediate rescue awareness: A worker is trapped in industrial machinery. Complete the required narrated or read-through slideshow, then pass the assessment. In-game training only.",
+    "sources": [
+      "https://www.osha.gov/control-hazardous-energy"
+    ],
+    "passPct": 80,
+    "requiredLesson": true,
+    "lesson": {
+      "video": [
+        "Further reference (not a required video)",
+        "https://www.osha.gov/control-hazardous-energy"
+      ],
+      "sections": [
+        [
+          "Energy",
+          "Hazardous energy includes electrical, mechanical, hydraulic, pneumatic and other sources."
+        ],
+        [
+          "Isolation",
+          "Authorized lockout/tagout prevents unexpected startup or energy release."
+        ],
+        [
+          "Verification",
+          "An off switch alone does not establish verified energy isolation."
+        ],
+        [
+          "Expertise",
+          "Facility personnel can provide equipment-specific information."
+        ],
+        [
+          "Movement",
+          "Reversing or moving machinery can create new injuries or energy hazards."
+        ],
+        [
+          "Medical coordination",
+          "Entrapment duration and observed injuries matter to EMS."
+        ],
+        [
+          "Initial size-up",
+          "At a roleplay incident involving a worker is trapped in industrial machinery, report observed conditions, missing information and specialist needs."
+        ],
+        [
+          "Changing conditions",
+          "If stored hazardous energy changes or worsens, the assigned team reports it and waits for a reassessed plan rather than continuing on assumptions."
+        ],
+        [
+          "Team readiness",
+          "An awareness-level roleplay qualification does not authorize specialist operations. Personnel, equipment and the plan must be appropriate to the hazard."
+        ],
+        [
+          "Review",
+          "Document the stored hazardous energy, decisions, coordination and near misses during a debrief; identify improvements for supervised in-game drills."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "q": "A machine is silent after shutdown. What is still unknown?",
+        "o": [
+          "Whether the machine has a power switch",
+          "Whether stored energy is controlled",
+          "Whether it is currently making noise",
+          "Whether the operator saw it stop"
+        ],
+        "a": 1
+      },
+      {
+        "q": "What is the purpose of lockout/tagout?",
+        "o": [
+          "Control hazardous energy during authorized work",
+          "Label equipment ownership",
+          "Record maintenance cost",
+          "Replace a rescue assessment"
+        ],
+        "a": 0
+      },
+      {
+        "q": "The control panel says off. What is the appropriate conclusion?",
+        "o": [
+          "All moving parts are safe",
+          "Stored energy is automatically discharged",
+          "The machine cannot move",
+          "Energy isolation still requires authorized verification"
+        ],
+        "a": 3
+      },
+      {
+        "q": "A machine has unfamiliar controls. Who can help identify systems?",
+        "o": [
+          "A bystander familiar with the building",
+          "Any recruit with a similar tool",
+          "Only the patient",
+          "Qualified facility personnel and rescue specialists"
+        ],
+        "a": 3
+      },
+      {
+        "q": "Someone suggests restarting a machine to free a patient. What is appropriate?",
+        "o": [
+          "Assume slow motion is safe",
+          "Use the original operating procedure without review",
+          "Require qualified evaluation and an authorized rescue plan",
+          "Restart because reverse is available"
+        ],
+        "a": 2
+      },
+      {
+        "q": "Which information supports medical handoff?",
+        "o": [
+          "Only the shutdown time",
+          "Known entrapment duration and observed patient changes",
+          "Only the machine model",
+          "A guessed injury diagnosis"
+        ],
+        "a": 1
+      },
+      {
+        "q": "In this incident, which initial report best helps command?",
+        "o": [
+          "A confirmed rescue plan before assessing hazards",
+          "Observed stored hazardous energy, victim information and resource needs",
+          "Only the initial dispatch description",
+          "Only the number of arriving units"
+        ],
+        "a": 1
+      },
+      {
+        "q": "The stored hazardous energy changes during the assignment. Which decision best supports safety?",
+        "o": [
+          "Report the change and request reassessment",
+          "Continue until the original task is complete",
+          "Update the report after the victim transfer",
+          "Ask another crew to proceed without a briefing"
+        ],
+        "a": 0
+      },
+      {
+        "q": "The team has awareness training but lacks specialist capability for the stored hazardous energy. What is the best assignment decision?",
+        "o": [
+          "Proceed with the available equipment because time is limited",
+          "Assign the most experienced awareness learner to lead specialist work",
+          "Treat a passed online quiz as authorization for specialist operations",
+          "Support command from a safe assigned role and request qualified resources"
+        ],
+        "a": 3
+      },
+      {
+        "q": "The scenario ended successfully despite a missed report about stored hazardous energy. What should the debrief address?",
+        "o": [
+          "Only the successful patient outcome",
+          "Only the elapsed rescue time",
+          "Only equipment returned to the station",
+          "How the missed report affected decisions and how to improve it"
+        ],
+        "a": 3
+      }
+    ]
   }
 ]
