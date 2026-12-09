@@ -4,7 +4,11 @@ const call=async(p,data,cookie='',status=200)=>{const r=await fetch(base+p,{meth
 const account=async(n)=>{const {v,cookie}=await call('/api/register',{email:n+'@example.test',password:'example-password-123',age13:true,invite:'test-code'});await call('/api/write',{k:'profiles',id:v.uid,op:'set',v:{roblox:n,robloxId:'123'}},cookie);return {u:v.uid,c:cookie}};
 await call('/api/register',{email:'young@example.test',password:'example-password-123',age13:false,invite:'test-code'},'',400);const a=await account('TestOwner'),b=await account('TestMember'),d=crypto.randomUUID(),q=crypto.randomUUID();const write=(a,k,id,v,op='set',status=200)=>call('/api/write',{k,id,op,v},a.c,status);const perms=['view_all_results','send_trainings','create_quizzes','grant_certs','add_profile_certs','edit_calendar','edit_sops','manage_inventory','manage_fleet','resolve_requests','assign_roles','manage_members','manage_roles'];
 await write(a,'depts',d,{name:'Test Department',tag:'TEST',desc:'Roleplay',ownerId:a.u,roles:[{id:'owner',name:'Owner',locked:true,perms},{id:'member',name:'Member',perms:[]},{id:'probie',name:'Probie',perms:[]}]});await write(a,'quizzes',q,{deptId:d,title:'Training',certName:'RP qualification',passPct:80,questions:Array.from({length:10},()=>({q:'Question?',o:['A','B','C','D'],a:1}))});
-let state=(await call('/api/state',undefined,b.c)).v;assert.ok(state.depts[d]);assert.equal(state.quizzes[q],undefined);await write(b,'members',d+'_'+b.u,{deptId:d,uid:b.u,roleId:'owner'},'set',403);await write(b,'members',d+'_'+b.u,{deptId:d,uid:b.u,roleId:'probie'});state=(await call('/api/state',undefined,b.c)).v;assert.ok(state.quizzes[q]);assert.equal(state.quizzes[q].questions[0].a,undefined);assert.ok(!JSON.stringify(state).includes('@example.test'));await write(b,'members',d+'_'+b.u,{roleId:'owner'},'update',403);await write(b,'results',crypto.randomUUID(),{uid:b.u,deptId:d,passed:true},'set',403);await write(b,'inventory',crypto.randomUUID(),{deptId:d,name:'Item',qty:1,where:'Station',cond:'Good'},'set',403);await write(b,'certs',crypto.randomUUID(),{uid:b.u,deptId:d,name:'fake',source:'quiz'},'set',403);
+let state=(await call('/api/state',undefined,b.c)).v;assert.ok(state.depts[d]);assert.equal(state.quizzes[q],undefined);await write(b,'members',d+'_'+b.u,{deptId:d,uid:b.u,roleId:'owner'},'set',403);await call('/api/join/request',{deptId:d},b.c);
+assert.equal((await call('/api/state',undefined,b.c)).v.depts[d].joinStatus,'pending');
+assert.equal((await call('/api/state',undefined,b.c)).v.quizzes[q],undefined);
+assert.equal((await call('/api/join/queue?dept='+d,undefined,a.c)).v.requests[0].uid,b.u);
+await call('/api/join/review',{deptId:d,uid:b.u,action:'approve'},a.c);state=(await call('/api/state',undefined,b.c)).v;assert.ok(state.quizzes[q]);assert.equal(state.quizzes[q].questions[0].a,undefined);assert.ok(!JSON.stringify(state).includes('@example.test'));await write(b,'members',d+'_'+b.u,{roleId:'owner'},'update',403);await write(b,'results',crypto.randomUUID(),{uid:b.u,deptId:d,passed:true},'set',403);await write(b,'inventory',crypto.randomUUID(),{deptId:d,name:'Item',qty:1,where:'Station',cond:'Good'},'set',403);await write(b,'certs',crypto.randomUUID(),{uid:b.u,deptId:d,name:'fake',source:'quiz'},'set',403);
 const result=(await call('/api/grade',{quizId:q,picks:Array(10).fill(1)},b.c)).v;assert.equal(result.passed,true);assert.equal(result.score,10);state=(await call('/api/state',undefined,a.c)).v;assert.equal(state.certs[b.u+'_'+q].source,'quiz');assert.ok(Object.values(state.results).some(r=>r.uid===b.u&&r.passed));for(const [k,v] of Object.entries({events:{title:'Drill',date:'2027-01-01',time:'',type:'Training',notes:''},sops:{kind:'SOP',title:'RP policy',body:'Roleplay only'},inventory:{name:'Hose',qty:2,where:'Engine',cond:'Good'},fleet:{name:'Engine 1',type:'Engine',status:'In service',notes:''},assignments:{quizId:q,to:'all',due:'',repeat:'monthly',dueDay:25}}))await write(a,k,crypto.randomUUID(),{deptId:d,...v});const req=crypto.randomUUID();await write(b,'requests',req,{deptId:d,target:'Engine',desc:'Broken light',priority:'Normal'});await write(a,'requests',req,{status:'Done'},'update');state=(await call('/api/state',undefined,b.c)).v;assert.equal(state.requests[req].status,'Done');assert.ok(Object.keys(state.events).length&&Object.keys(state.fleet).length&&Object.keys(state.assignments).length);
 // Verify the expanded library, independent roster roles and policy attachments.
 const library=(await call('/api/library',undefined,a.c)).v.courses;assert.equal(library.length,8);assert.ok(library.every(c=>c.count===10&&!c.questions&&c.sources.length));
@@ -27,4 +31,37 @@ await write(a,'members',d+'_'+b.u,{trainingRoleId:''},'update');
 await call('/api/library/import',{deptId:d,courses:['mfr']},b.c,403);
 await call('/api/policy/upload',{deptId:d,id:crypto.randomUUID(),kind:'SOP',title:'Blocked',fileName:'policy.pdf',data:pdf.toString('base64')},b.c,403);
 await write(a,'sops',policyId,undefined,'delete');await call('/api/policy/file/'+policyId,undefined,a.c,404);
+
+const gameConfig={deptId:d,placeId:'987654321'};
+await call('/api/shift/settings',gameConfig,b.c,403);
+const settings=(await call('/api/shift/settings',gameConfig,a.c)).v;
+assert.match(settings.token,/^[a-f0-9]{64}$/);
+const gameCall=async(route,payload,status=200,key=settings.token)=>{const res=await fetch(base+'/api/shift/game/'+route,{method:'POST',headers:{'content-type':'application/json','x-firehouse-key':key},body:JSON.stringify({...gameConfig,...payload})});const data=await res.json();assert.equal(res.status,status,JSON.stringify(data));return data};
+const heartbeat={jobId:'test-job',players:['123','999']};
+await gameCall('heartbeat',heartbeat,403,'0'.repeat(64));
+assert.equal((await gameCall('heartbeat',heartbeat)).accepted,0);
+const pairing=(await call('/api/shift/consent',{deptId:d,enabled:true},b.c)).v;
+assert.match(pairing.code,/^[a-f0-9]{24}$/);
+await gameCall('pair',{robloxId:'999',code:pairing.code},403);
+await gameCall('pair',{robloxId:'123',code:pairing.code});
+await gameCall('pair',{robloxId:'123',code:pairing.code},403);
+assert.equal((await gameCall('heartbeat',heartbeat)).accepted,1);
+const {DatabaseSync}=require('node:sqlite');const testDb=new DatabaseSync(path.join(dir,'academy.sqlite'));try{testDb.prepare('UPDATE shift_live SET last=? WHERE dept=? AND uid=?').run(Date.now()-30000,d,b.u)}finally{testDb.close()}
+await gameCall('heartbeat',heartbeat);
+let attendance=(await call('/api/shift/report?dept='+d,undefined,a.c)).v;assert.ok(attendance.rows.find(x=>x.uid===b.u)?.seconds>=29);
+assert.equal((await call('/api/shift/report?dept='+d,undefined,b.c)).v.rows.length,1);
+await call('/api/shift/report?dept='+d,undefined,outsider.c,403);
+await gameCall('heartbeat',{jobId:'test-job',players:[]});
+await call('/api/shift/consent',{deptId:d,enabled:false},b.c);
+assert.equal((await call('/api/shift/report?dept='+d,undefined,a.c)).v.rows.length,0);
+assert.equal((await gameCall('heartbeat',heartbeat)).accepted,0);
+const image=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=','base64');
+await call('/api/logo',{deptId:d,data:image.toString('base64')},b.c,403);
+await call('/api/logo',{deptId:d,data:image.toString('base64')},a.c);
+assert.equal((await call('/api/state',undefined,a.c)).v.depts[d].logo,true);
+const logo=await fetch(base+'/api/logo/'+d,{headers:{cookie:b.c}});assert.equal(logo.status,200);assert.equal(logo.headers.get('content-type'),'image/png');assert.deepEqual(Buffer.from(await logo.arrayBuffer()),image);
+await call('/api/logo',{deptId:d,remove:true},a.c);
+await call('/api/logo/'+d,undefined,b.c,404);
+const ordered=(await call('/api/state',undefined,a.c)).v.depts[d].roles;const reordered=[ordered[0],...ordered.slice(1).reverse()];await write(a,'depts',d,{roles:reordered},'update');assert.deepEqual((await call('/api/state',undefined,a.c)).v.depts[d].roles.map(x=>x.id),reordered.map(x=>x.id));await write(b,'depts',d,{roles:ordered},'update',403);
+for(const p of ['/shift-setup','/shift-client']){const response=await fetch(base+p);assert.equal(response.status,200);assert.ok((await response.text()).includes('Firehouse'))}
 await call('/api/delete-account',{password:'example-password-123'},b.c);state=(await call('/api/state',undefined,a.c)).v;assert.equal(state.profiles[b.u],undefined);assert.equal(state.certs[b.u+'_'+q],undefined);console.log('Shared database and authorization checks passed.');}finally{child.kill();await new Promise(r=>child.once('exit',r));fs.rmSync(dir,{recursive:true,force:true})}});

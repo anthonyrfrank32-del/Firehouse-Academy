@@ -182,6 +182,8 @@ input[type=email],input[type=password],input[type=text],input[type=date],input[t
 .scene,.scene .opt{background:#fff;color:var(--ink);border-color:var(--line)}.scene .lbl{color:var(--brand)}.scene .opt:hover{border-color:var(--brand)}
 #toast{background:#25313e;color:#fff}.side-btn:focus-visible{outline-offset:-3px}
 @media(max-width:1000px){.workspace{grid-template-columns:200px minmax(0,1fr)}}@media(max-width:700px){.workspace{display:block}.side{padding:8px}.side-inner{top:auto}.side select{width:150px;margin:4px}.workspace>.wrap{padding:16px}.hdr-in{padding:8px 12px}.side-btn{padding:8px 12px}}
+.role-layout{display:grid;grid-template-columns:minmax(240px,1fr) minmax(280px,1.5fr);gap:16px;align-items:start}.role-row{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--surface)}.role-row.chosen{border-color:var(--brand);background:#fcf4f4}.role-grip{font-size:23px;cursor:grab;color:var(--muted);touch-action:none}.role-name{background:none;border:0;text-align:left;flex:1;min-width:0;cursor:pointer;display:flex;flex-direction:column;gap:3px;font-weight:600;overflow-wrap:anywhere}.role-perm-group{border:1px solid var(--line);border-radius:5px;padding:8px 12px;min-width:0}.role-perm-group legend{font-weight:650;color:var(--muted);font-size:.85rem}.role-perm{display:flex;align-items:center;gap:10px;padding:8px 0}.role-perm input{width:17px;height:17px;accent-color:var(--brand)}@media(max-width:850px){.role-layout{grid-template-columns:1fr}}
+.lesson-slide{min-height:260px;background:#f1f5f9;border:1px solid var(--line);border-left:5px solid var(--brand);border-radius:6px;display:flex;flex-direction:column;justify-content:center;padding:clamp(20px,5vw,48px);gap:14px}.lesson-slide h2{font-size:clamp(1.45rem,4vw,2.2rem)}.lesson-slide p{font-size:clamp(1.05rem,2.5vw,1.4rem);line-height:1.55;margin:0}
 </style>
 <div id="app"><div class="center">Loading…</div></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
@@ -369,8 +371,8 @@ const fd=f=>Object.fromEntries(new FormData(f).entries());
 let rq=0,pending=false;
 function queueRender(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;const a=document.activeElement;if(a&&a.closest&&a.closest('#app')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pending=true;return}render()})}
 document.addEventListener('focusout',()=>{if(pending)setTimeout(()=>{const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){pending=false;render()}},60)});
-function go(view,extra){Object.assign(ui,{view,quiz:null},extra||{});render();scrollTo(0,0)}
-function openDept(id,tab){go('dept',{deptId:id,tab:tab||'overview'})}
+function go(view,extra){stopLessonVoice();Object.assign(ui,{view,quiz:null,study:null},extra||{});render();scrollTo(0,0)}
+function openDept(id,tab){if(tab==='roster')delete joinQueues[id];go('dept',{deptId:id,tab:tab||'overview'})}
 function openProfile(u){go('profile',{profileId:u})}
 
 
@@ -389,7 +391,7 @@ function sidebar(){
  item('My certifications','cert',()=>openProfile(uid),ui.view==='profile'),
  h('div',{class:'side-label'},'Department tools'),
  mine.length?sel('active-department',mine.map(m=>[m.deptId,S.depts[m.deptId].name]),d,{'aria-label':'Active department',onchange:e=>{ui.deptId=e.target.value;openDept(ui.deptId,'overview')}}):null,
- ...[['Training','training','training'],['Calendar','calendar','calendar'],['SOPs & SOGs','sops','sops'],['Inventory','inventory','inventory'],['Fleet','fleet','fleet'],['Maintenance','requests','requests'],['Roster','members','roster'],['Roles & permissions','shield','roles']].map(([name,key,tab])=>item(name,key,()=>openModule(tab),ui.view==='dept'&&ui.tab===tab)),
+ ...[['Shift logger','calendar','shifts'],['Training','training','training'],['Calendar','calendar','calendar'],['SOPs & SOGs','sops','sops'],['Inventory','inventory','inventory'],['Fleet','fleet','fleet'],['Maintenance','requests','requests'],['Roster'+(S.depts[d]?.pendingJoins?' ('+S.depts[d].pendingJoins+')':''),'members','roster'],['Roles & permissions','shield','roles']].map(([name,key,tab])=>item(name,key,()=>openModule(tab),ui.view==='dept'&&ui.tab===tab)),
  h('div',{class:'side-label'},'Support & safety'),
  h('a',{class:'side-btn',href:'/moderation'},dashIcon('shield'),platformOwnerAccess?'Platform administration':'Report a concern')));
 }
@@ -412,6 +414,7 @@ function header(){
     safetyLink,h('span',{class:'me'},nameOf(uid)),btn('Sign out',async()=>{try{await api('/api/logout',{});location.reload()}catch(e){toast(e.message)}},'sm')))}
 
 function body(){
+  if(ui.study)return studyScreen(ui.study);
   if(ui.quiz)return quizScreen();
   if(ui.builder)return builderScreen();
   if(ui.sbuilder)return scenarioBuilder();
@@ -443,7 +446,7 @@ function homeView(){
  const certs=Object.values(S.certs).filter(c=>c.uid===uid).sort(byNew),repairs=Object.values(S.requests).filter(r=>ids.includes(r.deptId)&&r.status!=='Done');
  const kpi=(n,label,key)=>h('section',{class:'kpi'},h('div',{class:'kpi-top'},label,dashIcon(key)),h('strong',null,n));
  const panel=(title,content,extra)=>h('section',{class:'card'},h('div',{class:'dashboard-card-title'},h('h3',null,title),extra),content);
- const quick=[['Training center','training','training'],['Department calendar','calendar','calendar'],['SOPs & SOGs','sops','sops'],['Equipment inventory','inventory','inventory'],['Apparatus fleet','fleet','fleet'],['Maintenance requests','requests','requests']];
+ const quick=[['Shift logger','calendar','shifts'],['Training center','training','training'],['Department calendar','calendar','calendar'],['SOPs & SOGs','sops','sops'],['Equipment inventory','inventory','inventory'],['Apparatus fleet','fleet','fleet'],['Maintenance requests','requests','requests']];
  return h('div',{class:'stack',style:'gap:18px'},
  h('div',{class:'dashboard-title'},h('div',null,h('div',{class:'small muted'},'PERSONNEL WORKSPACE'),h('h1',null,'Welcome back, '+nameOf(uid)),h('p',{class:'muted'},'Your training, qualifications and department activity in one place.')),h('div',{class:'row'},btn('Find department',()=>go('depts')),btn('Create department',()=>go('depts',{showCreate:true}),'primary'))),
  h('div',{class:'kpi-grid'},kpi(assigned.length,'Assigned training','training'),kpi(certs.length,'Certifications','cert'),kpi(mine.length,'Departments','departments'),kpi(repairs.length,'Open repairs','requests')),
@@ -462,17 +465,35 @@ function certCard(c){
   return h('div',{class:'cert'},h('b',null,c.name),h('div',{class:'small muted'},(D?D.name:'Former department')+' · '+fmt(c.at)),h('div',null,pill(how,c.source==='self'?'warn':'ok')))}
 
 /* ---------- departments ---------- */
+
+function joinButton(D){
+ if(D.joinStatus==='pending')return h('div',{class:'row'},pill('Approval pending','warn'),btn('Cancel request',async()=>{if(await w(()=>api('/api/join/cancel',{deptId:D.id}),'Request cancelled.')){await refresh();render()}},'sm'));
+ return btn(D.joinStatus==='declined'?'Request again':'Request to join',()=>joinDept(D),'primary sm')
+}
+function inviteForm(){const f=h('form',{class:'card form',onsubmit:async e=>{e.preventDefault();const code=fd(f).invite.trim().toUpperCase();try{const x=await api('/api/join/request',{code});await refresh();toast('Membership request submitted. Wait for approval.');openDept(x.deptId)}catch(err){toast(err.message)}}},h('h3',{class:'wide'},'Have a department invite code?'),field('Invite code',txt('invite','','16-character code',{required:true,maxlength:16,autocomplete:'off'})),h('button',{type:'submit',class:'btn primary'},'Request membership'),h('p',{class:'hint wide'},'An invite code identifies a department. An officer must still approve your request.'));return f}
+const joinQueues={},joinLoading=new Set(),joinErrors={};
+async function loadJoinQueue(D){if(joinLoading.has(D.id))return;joinLoading.add(D.id);try{joinQueues[D.id]=(await api('/api/join/queue?dept='+encodeURIComponent(D.id))).requests;delete joinErrors[D.id]}catch(e){joinErrors[D.id]=e.message}finally{joinLoading.delete(D.id);if(ui.view==='dept'&&ui.deptId===D.id&&ui.tab==='roster')render()}}
+function admissionPanel(D){
+ if(!can(D.id,'manage_members')&&D.ownerId!==uid)return null;
+ if(!Object.hasOwn(joinQueues,D.id)&&!joinLoading.has(D.id)&&!joinErrors[D.id])loadJoinQueue(D);
+ const rows=joinQueues[D.id]||[];
+ return h('section',{class:'card stack'},h('div',{class:'row between'},h('h3',null,'Membership requests'),pill(D.pendingJoins||0,'warn'),btn('Refresh',()=>loadJoinQueue(D),'sm')),
+ h('p',{class:'muted'},'Review requests from players who found your department or used an invite code. Approved players receive the default entry rank.'),
+ joinErrors[D.id]?h('p',{class:'safety'},joinErrors[D.id]):joinLoading.has(D.id)&&!rows.length?h('p',null,'Loading requests…'):rows.length?rows.map(r=>h('div',{class:'item'},h('div',{class:'grow'},h('b',null,r.name),h('div',{class:'small muted'},'Requested '+fmt(r.at))),btn('Approve',async()=>{if(await w(()=>api('/api/join/review',{deptId:D.id,uid:r.uid,action:'approve'}),'Member approved.')){await refresh();await loadJoinQueue(D)}},'primary sm'),btn('Decline',async()=>{if(!confirm('Decline this membership request?'))return;if(await w(()=>api('/api/join/review',{deptId:D.id,uid:r.uid,action:'decline'}),'Request declined.')){await refresh();await loadJoinQueue(D)}},'sm'))):empty('No pending membership requests.'),
+ h('div',{class:'row'},btn('Generate invite code',async()=>{try{const v=await api('/api/join/invite',{deptId:D.id});secretDialog('Department invite code',v.code,'Valid for seven days. Creating a new code replaces the old one. Applicants still need approval. Share only with intended members.')}catch(e){toast(e.message)}},'primary sm'),btn('Revoke invite code',async()=>{if(confirm('Invalidate the active department invite code?'))await w(()=>api('/api/join/revoke',{deptId:D.id}),'Invite revoked.')},'sm')))
+}
+
 function deptsView(){
   const list=Object.values(S.depts).sort((a,b)=>a.name.localeCompare(b.name));
   return h('div',{class:'stack'},
     h('div',{class:'row between'},h('h1',null,'Departments'),btn(ui.showCreate?'Close':'Start a department',()=>{ui.showCreate=!ui.showCreate;render()},'primary')),
-    ui.showCreate?createDeptForm():null,
+    ui.showCreate?createDeptForm():null,inviteForm(),h('input',{type:'search',placeholder:'Search departments by name or tag','aria-label':'Search departments',value:ui.deptSearch||'',oninput:e=>{ui.deptSearch=e.target.value;const q=e.target.value.trim().toLowerCase();document.querySelectorAll('[data-dept-search]').forEach(el=>el.hidden=!el.dataset.deptSearch.includes(q))}}),
     list.length?h('div',{class:'grid'},list.map(D=>{
       const n=Object.values(S.members).filter(m=>m.deptId===D.id).length,mem=memberOf(D.id);
-      return h('section',{class:'card stack'},h('div',{class:'row between'},h('h3',null,D.name),D.tag?pill(D.tag):null),
+      return h('section',{class:'card stack','data-dept-search':(D.name+' '+(D.tag||'')).toLowerCase(),hidden:!(D.name+' '+(D.tag||'')).toLowerCase().includes((ui.deptSearch||'').trim().toLowerCase())},h('div',{class:'row between'},h('div',{class:'row'},deptLogo(D),h('h3',null,D.name)),D.tag?pill(D.tag):null),
         h('p',{class:'muted small'},D.desc||'No description yet.'),
         h('div',{class:'small muted'},n+' member'+(n===1?'':'s')+' · Owner: '+nameOf(D.ownerId)),
-        h('div',{class:'row'},mem?btn('Open',()=>openDept(D.id),'primary sm'):btn('Join',()=>joinDept(D),'primary sm'),mem?pill(roleOf(D.id).name):null))})):empty('No departments yet. Start the first one!'))}
+        h('div',{class:'row'},mem?btn('Open',()=>openDept(D.id),'primary sm'):joinButton(D),mem?pill(roleOf(D.id).name):null))})):empty('No departments yet. Start the first one!'))}
 
 function createDeptForm(){
   const f=h('form',{class:'card form',onsubmit:async e=>{e.preventDefault();const v=fd(f),name=(v.name||'').trim();if(!name)return toast('Give the department a name.');
@@ -490,15 +511,46 @@ function createDeptForm(){
     h('div',{class:'wide row'},h('button',{class:'btn primary',type:'submit'},'Create department'),h('span',{class:'hint'},'You become the Owner. Starter fire quizzes are included. More Fire and EMS courses can be imported from the training library.')));
   return f}
 async function addStarterScenarios(deptId){for(const s of STARTER_SCENARIOS)await col('quizzes').doc().set({deptId,type:'scenario',title:s.title,desc:s.desc,certName:s.certName,passPct:s.passPct,scenario:s.scenario,createdBy:uid,at:Date.now()})}
-async function joinDept(D){await w(()=>db.collection('members').doc(D.id+'_'+uid).set({deptId:D.id,uid,roleId:deptRoles(D.id).some(r=>r.id==='probie')?'probie':'member',at:Date.now()}),'You joined '+D.name+'.')}
+async function joinDept(D){if(await w(()=>api('/api/join/request',{deptId:D.id}),'Membership request submitted. Wait for approval.')){await refresh();render()}}
 
-const TABS=[['overview','Overview'],['training','Training'],['calendar','Calendar'],['sops','SOPs and SOGs'],['inventory','Inventory'],['fleet','Fleet'],['requests','Repair requests'],['roster','Roster'],['roles','Roles']];
+const TABS=[['overview','Overview'],['shifts','Shift logger'],['training','Training'],['calendar','Calendar'],['sops','SOPs and SOGs'],['inventory','Inventory'],['fleet','Fleet'],['requests','Repair requests'],['roster','Roster'],['roles','Roles']];
+
+function deptLogo(D,size=48){return D.logo?h('img',{src:'/api/logo/'+encodeURIComponent(D.id)+'?v='+(logoVersion[D.id]||0),alt:D.name+' logo',width:size,height:size,style:'object-fit:contain;border-radius:6px;background:#fff;flex:none'}):h('div',{class:'av',style:'width:'+size+'px;height:'+size+'px'},(D.tag||D.name||'FD').slice(0,2).toUpperCase())}
+const logoVersion={};
+function logoEditor(D){if(D.ownerId!==uid)return null;const f=h('form',{class:'card stack',onsubmit:async e=>{e.preventDefault();const file=f.querySelector('input[type=file]').files[0];if(!file||file.size>512000||!['image/png','image/jpeg'].includes(file.type))return toast('Choose a PNG or JPEG under 500 KiB.');const b=f.querySelector('button[type=submit]');b.disabled=true;try{const bitmap=await createImageBitmap(file);const scale=Math.min(1,512/Math.max(bitmap.width,bitmap.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close();const data=c.toDataURL(file.type==='image/png'?'image/png':'image/jpeg',.85).split(',')[1];await api('/api/logo',{deptId:D.id,data});logoVersion[D.id]=Date.now();await refresh();toast('Logo updated.');render()}catch(err){toast(err.message||'Logo upload failed');b.disabled=false}}},
+ h('h3',null,'Department branding'),deptLogo(D,80),h('p',{class:'muted small'},'Use an authorized department logo. PNG or JPEG, up to 500 KiB. Images are resized before upload.'),
+ h('input',{type:'file',accept:'image/png,image/jpeg',required:true,'aria-label':'Department logo'}),
+ h('div',{class:'row'},h('button',{type:'submit',class:'btn primary'},'Upload logo'),D.logo?delBtn('Remove logo',()=>w(async()=>{await api('/api/logo',{deptId:D.id,remove:true});await refresh()},'Logo removed.')):null));return f}
+const shiftCache={},shiftLoading=new Set(),shiftErrors={};
+function shiftMonday(){const t=new Date();t.setUTCHours(0,0,0,0);t.setUTCDate(t.getUTCDate()-(t.getUTCDay()+6)%7);return t.toISOString().slice(0,10)}
+function shiftWeek(){return ui.shiftWeek||shiftMonday()}
+async function loadShift(D){const k=D.id+':'+shiftWeek();if(shiftLoading.has(k))return;shiftLoading.add(k);try{shiftCache[k]=await api('/api/shift/report?dept='+encodeURIComponent(D.id)+'&week='+encodeURIComponent(shiftWeek()));delete shiftErrors[k]}catch(e){shiftErrors[k]=e.message}finally{shiftLoading.delete(k);if(ui.view==='dept'&&ui.deptId===D.id&&ui.tab==='shifts')render()}}
+function fmtShift(sec){return Math.floor(sec/3600)+'h '+Math.floor(sec%3600/60)+'m'}
+function shiftCSV(D,r){const quote=v=>'"'+String(v).replace(/"/g,'""')+'"';const text='Week UTC,Roblox username,Minutes\r\n'+r.rows.map(x=>[r.week,x.name,Math.floor(x.seconds/60)].map(quote).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='shift-report-'+r.week+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function secretDialog(title,value,note){const d=h('dialog',{class:'card stack',style:'width:min(500px,90vw);padding:24px'},h('h2',null,title),h('p',null,note),h('input',{type:'text',readonly:true,value,'aria-label':title}),btn('Copy',async()=>{try{await navigator.clipboard.writeText(value);toast('Copied.')}catch{toast('Select and copy the value.')}},'primary'),btn('Close',()=>d.close()));d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()}
+function tabShifts(D){
+ const week=shiftWeek(),k=D.id+':'+week,r=shiftCache[k];
+ if(!r&&!shiftLoading.has(k)&&!shiftErrors[k])loadShift(D);
+ const goWeek=n=>{const d=new Date(week+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+7*n);ui.shiftWeek=d.toISOString().slice(0,10);render();loadShift(D)};
+ const config=r?.owner?h('form',{class:'card stack',onsubmit:async e=>{e.preventDefault();const f=e.currentTarget,placeId=fd(f).place.trim();if(r.placeId&&!confirm('Rotate the connection key? Existing game scripts will need the new key.'))return;try{const x=await api('/api/shift/settings',{deptId:D.id,placeId});secretDialog('Game connection key',x.token,'Save this once in Roblox Creator Hub as a secret named FIREHOUSE_SHIFT_KEY. Never put it in a LocalScript or public chat.');await loadShift(D)}catch(err){toast(err.message)}}},
+ h('h3',null,'Connect a Roblox game'),h('p',{class:'muted'},'A game developer must install the server and client scripts. Only one place is connected per department.'),
+ field('Roblox place ID',txt('place',r.placeId,'Numeric place ID',{required:true})),h('button',{type:'submit',class:'btn primary'},r.placeId?'Rotate connection key':'Generate connection key'),
+ h('p',{class:'small'},'Department ID: '+D.id),h('div',{class:'row'},h('a',{href:'/shift-setup'},'Download server script'),h('a',{href:'/shift-client'},'Download client script')),h('p',{class:'small muted'},'Set DEPARTMENT_ID in the server script. Install in ServerScriptService and StarterPlayerScripts respectively. Enable HTTP requests in Experience Settings.')):null;
+ return h('div',{class:'stack'},h('h2',null,'Shift logger'),h('p',{class:'muted'},'Weekly game attendance totals, Monday through Sunday (UTC). Only consenting, verified members of the connected game are counted. Time is approximate and does not certify active duty.'),
+ h('section',{class:'card stack'},h('div',{class:'row between'},h('h3',null,'My shift logging'),r?.verified?pill('Linked','ok'):r?.consent?pill('Pairing pending','warn'):pill('Not enabled')),
+ h('p',null,'Your weekly time is visible to authorized department staff. You can turn logging off and erase your recorded shift time at any time. No unrelated game activity is recorded.'),
+ r?.placeId?h('div',{class:'row'},btn(r.verified?'Re-link my account':'Enable and link',async()=>{if(!confirm('Allow this department to record your weekly time in its linked Roblox game?'))return;try{const x=await api('/api/shift/consent',{deptId:D.id,enabled:true});secretDialog('Your private pairing code',x.code,'Enter this code in the shift logger inside the connected game within 10 minutes. Do not send it in chat.');await loadShift(D)}catch(e){toast(e.message)}},'primary'),r.consent?btn('Disable & erase my shift times',async()=>{if(!confirm('Stop logging and erase all recorded shift times for this department?'))return;try{await api('/api/shift/consent',{deptId:D.id,enabled:false});await loadShift(D)}catch(e){toast(e.message)}},'danger'):null):h('p',{class:'muted'},'The department owner has not connected a game.')),
+ h('section',{class:'card stack'},h('div',{class:'row between'},h('h3',null,'Weekly attendance'),h('div',{class:'row'},btn('Previous week',()=>goWeek(-1),'sm'),pill(week),btn('Next week',()=>goWeek(1),'sm'),btn('Refresh',()=>loadShift(D),'sm'))),
+ shiftErrors[k]?h('p',{class:'safety'},shiftErrors[k]):!r?h('p',null,'Loading…'):r.rows.length?h('div',{class:'table-wrap'},h('table',null,h('thead',null,h('tr',null,h('th',null,'Member'),h('th',null,'Time'))),h('tbody',null,r.rows.map(x=>h('tr',null,h('td',null,x.name),h('td',null,fmtShift(x.seconds))))))):empty('No shift time recorded this week.'),
+ r?.officer&&r.rows.length?btn('Export weekly CSV',()=>shiftCSV(D,r)):null),config)
+}
+
 function deptView(D){
   const mem=memberOf(D.id),tab=mem?ui.tab:'overview';
   return h('div',{class:'stack'},
-    h('div',{class:'row between'},h('div',{class:'stack',style:'gap:4px'},h('h1',null,D.name),h('div',{class:'row'},D.tag?pill(D.tag):null,mem?pill('You: '+roleOf(D.id).name,'ok'):pill('Not a member','warn'))),btn('All departments',()=>go('depts'),'sm')),
+    h('div',{class:'row between'},h('div',{class:'stack',style:'gap:4px'},h('div',{class:'row'},deptLogo(D,54),h('h1',null,D.name)),h('div',{class:'row'},D.tag?pill(D.tag):null,mem?pill('You: '+roleOf(D.id).name,'ok'):pill('Not a member','warn'))),btn('All departments',()=>go('depts'),'sm')),
     mem?h('div',{class:'tabs',role:'tablist'},TABS.map(([k,l])=>h('button',{type:'button',role:'tab','aria-current':String(tab===k),onclick:()=>{ui.tab=k;render()}},l))):null,
-    ({overview:tabOverview,training:tabTraining,calendar:tabCalendar,sops:tabSops,inventory:tabInventory,fleet:tabFleet,requests:tabRequests,roster:tabRoster,roles:tabRoles}[tab]||tabOverview)(D))}
+    ({overview:tabOverview,shifts:tabShifts,training:tabTraining,calendar:tabCalendar,sops:tabSops,inventory:tabInventory,fleet:tabFleet,requests:tabRequests,roster:tabRoster,roles:tabRoles}[tab]||tabOverview)(D))}
 
 function tabOverview(D){
   const mem=memberOf(D.id),members=Object.values(S.members).filter(m=>m.deptId===D.id);
@@ -507,15 +559,17 @@ function tabOverview(D){
   const leaders=members.filter(m=>!RANK_ONLY.includes(m.roleId)).sort((a,b)=>deptRoles(D.id).findIndex(r=>r.id===a.roleId)-deptRoles(D.id).findIndex(r=>r.id===b.roleId));
   const r=roleOf(D.id);
   return h('div',{class:'grid'},
-    h('section',{class:'card stack'},h('h3',null,'About'),h('p',null,D.desc||'No description yet.'),
+    logoEditor(D),h('section',{class:'card stack'},h('h3',null,'About'),h('p',null,D.desc||'No description yet.'),
       h('div',{class:'row'},pill(members.length+' members'),pill(qn+' quizzes'),pill(open+' open repairs',open?'warn':'')),
-      !mem?btn('Join this department',()=>joinDept(D),'primary'):D.ownerId!==uid?delBtn('Leave department',async()=>{await w(()=>db.collection('members').doc(D.id+'_'+uid).delete(),'You left the department.');go('depts')}):null),
+      !mem?joinButton(D):D.ownerId!==uid?delBtn('Leave department',async()=>{await w(()=>db.collection('members').doc(D.id+'_'+uid).delete(),'You left the department.');go('depts')}):null),
     h('section',{class:'card'},h('h3',null,'Leadership'),leaders.length?h('div',{class:'list'},leaders.map(m=>h('div',{class:'item'},h('div',{class:'row'},avatar(nameOf(m.uid)),h('a',{href:'#',onclick:e=>{e.preventDefault();openProfile(m.uid)}},nameOf(m.uid))),pill(roleOf(D.id,m.uid).name)))):h('p',{class:'muted'},'No officers yet.')),
     mem&&r?h('section',{class:'card'},h('h3',null,'What you can do'),r.perms.length?h('div',{class:'row'},r.perms.map(p=>pill(permLabel[p]||p,'ok'))):h('p',{class:'muted'},'Take quizzes, view the calendar, read SOPs and send repair requests.')):null)}
 
 /* ---------- training ---------- */
 function bestScore(u,qid){const rs=Object.values(S.results).filter(r=>r.uid===u&&r.quizId===qid);return rs.length?Math.max(...rs.map(r=>Math.round(r.score/r.total*100))):null}
-function startQuiz(q){
+const ACADEMY_LESSONS={"ff1":{"video":["Firefighter protective equipment — FSRI animation","https://training.fsri.org/resources/125/firefighter-personal-protective-equipment"],"sections":[["Equipment","SCBA gives firefighters breathing air; gloves protect their hands. A handline is a hose operated by a crew, and a hydrant provides access to water."],["Working as a crew","Incident command gives assignments. Accountability tracks crew locations and status. Ask your supervising officer when an assignment is unclear."],["Learning safely","An SOP is a written operational procedure. Report damaged equipment, and use a drill debrief to identify improvements."]]},"ff2":{"video":["Firefighter safety lesson videos — FSRI","https://training.fsri.org/resources/folder/5/prerequisites-for-live-fire-training-participants-instructor-resources"],"sections":[["Command","Size-up means assessing incident conditions. A preincident plan gathers information before a response. Mutual aid is assistance between agencies."],["Coordinating resources","Staging is a designated place for available resources. Companies coordinate their assignments and use plain language. Report changes to command and ask for the next assignment when finished."],["Safety","An incident safety officer monitors hazards. Rehabilitation supports rest and recovery."]]},"equipment":{"video":["Protective equipment video — FSRI","https://training.fsri.org/resources/125/firefighter-personal-protective-equipment"],"sections":[["Breathing equipment","An SCBA cylinder holds compressed breathing air; its facepiece is the breathing interface. A PASS alarm helps signal a firefighter in distress."],["Tools","A Halligan is a forcible-entry tool; a nozzle controls a hose stream; a ladder rung is a horizontal climbing step."],["Inspections","Check assigned gear, remove damaged ladders from service, and get a qualified instructor's approval before unfamiliar equipment practice."]]},"mfr":{"video":["EMR/EMT examination overview and webinar — NREMT","https://www.nremt.org/Pages/Examinations/EMR-and-EMT-Certification-Examinations"],"sections":[["First response","EMS means Emergency Medical Services. Consider hazards before approaching, and use PPE to reduce exposure."],["Patient care awareness","A primary assessment identifies immediate life threats. Consent means permission for care. Reassessment identifies changes; request qualified assistance beyond your scope."],["Communication","Give factual findings and care information to the receiving team. Roleplay training is not a real EMS license."]]},"emt":{"video":["EMR and EMT exam overview and webinar — NREMT","https://www.nremt.org/Pages/Examinations/EMR-and-EMT-Certification-Examinations"],"sections":[["Assessment language","The chief complaint is the main reason for seeking help. A secondary assessment collects more findings and history. SAMPLE is a structured patient history mnemonic; a vital-sign trend shows changes over time."],["Transport","Protocols and patient needs guide destination decisions. Notify the receiving team to support continuity of care."],["Professional conduct","A PCR records patient assessment and care. Distinguish observations from statements. Infection control reduces transmission; seek qualified support beyond your scope."]]},"bls":{"video":["Hands-Only CPR training video — American Heart Association","https://cpr.heart.org/en/cpr-courses-and-kits/hands-only-cpr/"],"sections":[["Vocabulary","BLS means Basic Life Support. CPR means cardiopulmonary resuscitation. An AED is an automated external defibrillator that analyzes heart rhythm; a BVM is a bag-valve-mask device."],["Teamwork","A team leader coordinates care priorities and assignments. Report changes so the team can reassess."],["Real-world limits","Follow current approved training and protocols in real care. This quiz does not award an AHA card."]]},"als":{"video":["Advanced EMS clinical judgment video and webinar — NREMT","https://www.nremt.org/Pages/Examinations/AEMT-and-Paramedic-Certification-Examinations"],"sections":[["Advanced equipment","ALS means Advanced Life Support. ECG records the heart's electrical activity; capnography measures exhaled carbon dioxide; IV means intravenous access."],["Decision-making","Medical direction provides clinical oversight. A differential diagnosis lists possible explanations. Medication history and reassessment inform decisions."],["Scope","Approved protocols and authorized scope guide advanced interventions. Only appropriately trained, authorized clinicians perform invasive care."]]},"paramedic":{"video":["Clinical judgment video and webinar — NREMT","https://www.nremt.org/Pages/Examinations/AEMT-and-Paramedic-Certification-Examinations"],"sections":[["Thinking through a case","Clinical judgment means interpreting findings to choose appropriate actions. Consider multiple causes, clarify conflicting information, and reassess."],["Leading a team","Closed-loop communication confirms understanding. Structured handoffs convey relevant care information. Request resources when a case exceeds capability."],["Accountability","Scope defines permitted activities. Document interventions and responses. Quality improvement reviews care to identify improvements. This is not paramedic licensure."]]}};
+function startQuiz(q){stopLessonVoice();ui.lessonSlide=0;if(q.type==='scenario'){beginQuiz(q);return}ui.quiz=null;ui.study=q;render();scrollTo(0,0)}
+function beginQuiz(q){stopLessonVoice();ui.study=null;
   if(q.type==='scenario'){ui.quiz={q,scenario:true,log:[],fb:null,done:false};enterNode(ui.quiz,q.scenario.start)}
   else ui.quiz={q,i:0,picks:[],sel:null,done:false};
   render();scrollTo(0,0)}
@@ -582,6 +636,31 @@ function assignForm(D,qs,members){
     h('div',{class:'wide'},h('button',{class:'btn primary',type:'submit'},'Send training')));
   return f}
 
+
+let lessonSpeechRun=0,lessonSpeaking=false;
+function stopLessonVoice(){lessonSpeechRun++;lessonSpeaking=false;if('speechSynthesis' in window)window.speechSynthesis.cancel()}
+function lessonSlides(q,lesson){
+ const slides=[{title:q.title,body:'Welcome to your Firehouse Academy lesson. Learn the key terms, review the examples, and then take the assessment. This is Roblox roleplay training.'}];
+ for(const [title,body] of lesson.sections){const sentences=body.match(/[^.!?]+[.!?]*/g)||[body];for(const sentence of sentences){if(sentence.trim())slides.push({title,body:sentence.trim()})}}
+ slides.push({title:'Ready for the assessment?',body:'Review any slide again. You will answer ten questions and need '+q.passPct+' percent to pass.'});return slides.slice(0,100)
+}
+function narratedLesson(q,lesson){
+ const slides=lessonSlides(q,lesson),idx=Math.min(slides.length-1,Math.max(0,ui.lessonSlide||0)),slide=slides[idx],supported='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+ const move=n=>{stopLessonVoice();ui.lessonSlide=Math.max(0,Math.min(slides.length-1,n));render()};
+ function play(){
+  if(!supported)return toast('Voice narration is unavailable in this browser. You can read each slide instead.');
+  stopLessonVoice();lessonSpeaking=true;const run=lessonSpeechRun;
+  const speakAt=i=>{if(run!==lessonSpeechRun||ui.study?.id!==q.id)return;ui.lessonSlide=i;render();const speech=new SpeechSynthesisUtterance(slides[i].title+'. '+slides[i].body);speech.lang='en-US';speech.rate=.95;speech.onend=()=>{if(run!==lessonSpeechRun)return;if(i+1<slides.length)speakAt(i+1);else{lessonSpeaking=false;render()}};speech.onerror=()=>{if(run===lessonSpeechRun){lessonSpeaking=false;render()}};window.speechSynthesis.speak(speech)};
+  speakAt(idx)
+ }
+ return h('section',{class:'card stack'},h('div',{class:'row between'},h('h3',null,'Narrated academy lesson'),pill('Slide '+(idx+1)+' of '+slides.length)),
+ h('div',{class:'lesson-slide'},h('span',{class:'small muted'},'FIREHOUSE ACADEMY · '+(q.category||'TRAINING')),h('h2',null,slide.title),h('p',null,slide.body)),
+ h('progress',{value:idx+1,max:slides.length,'aria-label':'Slide progress',style:'width:100%;accent-color:var(--brand)'}),
+ h('div',{class:'row between'},h('div',{class:'row'},btn('Previous',()=>move(idx-1),'sm',{disabled:idx===0}),btn('Next',()=>move(idx+1),'sm',{disabled:idx===slides.length-1})),btn(lessonSpeaking?'Stop narration':'Play narrated lesson',()=>{if(lessonSpeaking){stopLessonVoice();render()}else play()},'primary sm',{disabled:!supported})),
+ h('div',{class:'row'},field('Jump to slide',sel('lesson-jump',slides.map((v,i)=>[String(i),String(i+1)+' — '+v.title]),String(idx),{onchange:e=>move(Number(e.target.value))}))),
+ h('p',{class:'muted small'},'Original AI-assisted lesson text with optional browser text-to-speech. Not a prerecorded video. You can read every slide without sound.'))
+}
+function studyScreen(q){const key=q.libraryId||(/firefighter i —/i.test(q.title)?'ff1':/firefighter ii —/i.test(q.title)?'ff2':null),lesson=ACADEMY_LESSONS[key];return h('div',{class:'stack',style:'max-width:850px'},h('div',{class:'row between'},h('h1',null,q.title),btn('Back',()=>{stopLessonVoice();ui.study=null;render()},'sm')),h('div',{class:'row'},pill('Lesson 1 · Study'),pill('Lesson 2 · Assessment'),pill(q.passPct+'% to pass')),h('section',{class:'card stack'},h('h3',null,'Learning objectives'),h('p',null,q.desc||'Review your department training material and key terms before the assessment.'),h('p',{class:'muted small'},'For Roblox roleplay only. Real emergency care and firefighting require approved training and supervision.')),lesson?narratedLesson(q,lesson):null,lesson?h('section',{class:'card stack'},h('h3',null,'Watch & learn'),h('p',null,lesson.video[0]),h('a',{class:'btn',href:lesson.video[1],target:'_blank',rel:'noopener noreferrer'},'Open training resource / video'),h('p',{class:'small muted'},'Opens the original provider in a new tab. Return here after watching or reviewing.')):null,lesson?h('section',{class:'card stack'},h('h3',null,'Study guide'),lesson.sections.map(([title,body])=>h('div',{class:'stack'},h('b',null,title),h('p',null,body)))):h('section',{class:'card stack'},h('h3',null,'Review before the quiz'),h('p',null,'Ask your training officer for the lesson or video associated with this custom quiz. No official video is attached to this course.')),q.sources?.length?h('section',{class:'card stack'},h('h3',null,'Further reading'),q.sources.map((url,i)=>h('a',{href:url,target:'_blank',rel:'noopener noreferrer'},'Reference '+(i+1)+' — '+new URL(url).hostname))):null,h('section',{class:'card row between'},h('div',null,h('h3',null,'Ready for your assessment?'),h('p',{class:'muted small'},'10 questions · '+q.passPct+'% passing score · Roleplay qualification')),btn('Start quiz',()=>beginQuiz(q),'primary')))}
 function quizScreen(){if(ui.quiz.saving)return h('section',{class:'card'},'Submitting your training record…');if(ui.quiz.scenario)return scenarioScreen();
   const z=ui.quiz,Q=z.q,n=Q.questions.length;
   if(z.done){
@@ -784,7 +863,7 @@ function transferCard(D,ms){
 
 function tabRoster(D){
   const ms=Object.values(S.members).filter(m=>m.deptId===D.id&&S.profiles[m.uid]).sort((a,b)=>nameOf(a.uid).localeCompare(nameOf(b.uid))),roles=deptRoles(D.id);
-  return h('div',{class:'stack'},h('section',{class:'card'},h('div',{class:'list'},ms.map(m=>{const isOwn=m.uid===D.ownerId,n=Object.values(S.certs).filter(c=>c.uid===m.uid&&c.deptId===D.id).length;
+  return h('div',{class:'stack'},admissionPanel(D),h('section',{class:'card'},h('div',{class:'list'},ms.map(m=>{const isOwn=m.uid===D.ownerId,n=Object.values(S.certs).filter(c=>c.uid===m.uid&&c.deptId===D.id).length;
     return h('div',{class:'item',style:'align-items:flex-start'},h('div',{class:'row grow'},avatar(nameOf(m.uid)),h('div',null,h('a',{href:'#',onclick:e=>{e.preventDefault();openProfile(m.uid)}},nameOf(m.uid)),h('div',{class:'small muted'},n+' certification'+(n===1?'':'s')+' here'))),
       h('div',{class:'row'},roleSelect(D,m,roles),
         can(D.id,'grant_certs')?btn('Give cert',()=>{ui.grantFor=ui.grantFor===m.uid?null:m.uid;render()},'sm'):null,
@@ -793,19 +872,33 @@ function tabRoster(D){
         const ok=await w(()=>col('certs').doc().set({uid:m.uid,deptId:D.id,name:v.cert.trim()+(v.cert.trim().endsWith(' (Roleplay)')?'':' (Roleplay)'),source:'issued',issuedBy:uid,at:Date.now()}),'Certification given.');if(ok){ui.grantFor=null;render()}}},certInput('cert'),h('button',{class:'btn primary sm',type:'submit'},'Give'));return f})():null)}))),transferCard(D,ms))}
 
 /* ---------- roles ---------- */
+
+const roleGroups=[['Training and certifications',['view_all_results','send_trainings','create_quizzes','grant_certs','add_profile_certs']],['Department operations',['edit_calendar','edit_sops','manage_inventory','manage_fleet','resolve_requests']],['Personnel administration',['assign_roles','manage_members','manage_roles']]];
+let roleDrag=null,roleBusy=false;
 function tabRoles(D){
-  const ed=D.ownerId===uid,roles=deptRoles(D.id);
-  const save=(nr,msg)=>w(()=>col('depts').doc(D.id).update({roles:nr}),msg);
-  return h('div',{class:'stack'},
-    !ed?h('p',{class:'muted'},'Only the department owner can edit role permissions.'):null,
-    [...roles].sort((a,b)=>Number(trainingGroup(a))-Number(trainingGroup(b))).map(r=>h('section',{class:'card stack'},h('div',{class:'row between'},pill(trainingGroup(r)?'Training role':'Department rank'),ed&&!r.locked?txt('rn-'+r.id,r.name,'Role name',{style:'max-width:260px;font-weight:700','aria-label':'Role name',onchange:e=>{const v=e.target.value.trim();if(v)save(roles.map(x=>x.id===r.id?Object.assign({},x,{name:v}):x),'Role renamed.')}}):h('h3',null,r.name),r.locked?pill('Always has every permission','ok'):ed&&r.id!=='member'?delBtn('Delete role',async()=>{
-        const mems=Object.values(S.members).filter(m=>m.deptId===D.id&&(m.roleId===r.id||m.trainingRoleId===r.id));
-        await w(async()=>{for(const m of mems)await db.collection('members').doc(m.deptId+'_'+m.uid).update({roleId:m.roleId===r.id?'member':m.roleId,trainingRoleId:m.trainingRoleId===r.id?'':(m.trainingRoleId||'')});await col('depts').doc(D.id).update({roles:roles.filter(x=>x.id!==r.id)})},'Role deleted.')}):null),
-      h('div',{class:'perm-grid'},PERMS.map(([k,l])=>h('label',null,h('input',{type:'checkbox',id:'p-'+r.id+'-'+k,checked:r.perms.includes(k),disabled:!ed||r.locked,onchange:e=>{const nr=roles.map(x=>x.id===r.id?Object.assign({},x,{perms:e.target.checked?x.perms.concat(k):x.perms.filter(p=>p!==k)}):x);save(nr)}}),l))))),
-    ed&&ROLE_TEMPLATES.some(t=>!roles.some(r=>r.id===t.id))?h('div',{class:'card row between'},h('span',{class:'muted'},'Add the standard ranks and training roles: Chief, Deputy Chief, Captain, Lieutenant, Firefighter, Probie and more.'),btn('Add standard roles',()=>save(roles.concat(ROLE_TEMPLATES.filter(t=>!roles.some(r=>r.id===t.id))),'Standard roles added.'),'primary')):null,
-    ed?(()=>{const f=h('form',{class:'card row',onsubmit:async e=>{e.preventDefault();const v=fd(f),name=(v.name||'').trim();if(!name)return toast('Name the role.');
-      if(await save(roles.concat([{id:'r'+Date.now().toString(36),name,group:v.group,perms:[]}]),'Role added. Tick its permissions above.'))f.reset()}},
-      txt('name','','New role, like Probationary Member',{style:'flex:1;min-width:200px'}),sel('group',[['department','Department rank'],['training','Training role']],'department'),h('button',{class:'btn primary',type:'submit'},'Add role'));return f})():null)}
+ const ed=D.ownerId===uid,roles=deptRoles(D.id),selected=roles.find(r=>r.id===ui.editRole)||roles.find(r=>!r.locked)||roles[0];
+ const save=async(nr,msg)=>{if(roleBusy)return false;roleBusy=true;try{return await w(()=>col('depts').doc(D.id).update({roles:nr}),msg)}finally{roleBusy=false;render()}};
+ const groupOf=r=>trainingGroup(r)?'training':'department';
+ const sorted=g=>roles.filter(r=>groupOf(r)===g).sort((a,b)=>Number(b.locked||false)-Number(a.locked||false));
+ function move(from,to,after=false){const a=roles.find(r=>r.id===from),b=roles.find(r=>r.id===to);if(!ed||!a||!b||a.locked||b.locked||a.id===b.id||groupOf(a)!==groupOf(b))return;const list=roles.filter(r=>r.id!==from);list.splice(list.findIndex(r=>r.id===to)+(after?1:0),0,a);save(list,'Role order saved.')}
+ function roleRow(r,list,i){return h('div',{class:'role-row'+(selected?.id===r.id?' chosen':''),ondragover:e=>{if(ed&&!r.locked){e.preventDefault();e.dataTransfer.dropEffect='move'}},ondrop:e=>{e.preventDefault();const from=roleDrag;roleDrag=null;move(from,r.id,e.clientY>e.currentTarget.getBoundingClientRect().top+e.currentTarget.offsetHeight/2)}},
+ ed&&!r.locked?h('span',{class:'role-grip',draggable:'true',title:'Drag to reorder',ondragstart:e=>{roleDrag=r.id;e.dataTransfer.setData('text/plain',r.id);e.dataTransfer.effectAllowed='move'},ondragend:()=>{roleDrag=null}},'⠿'):h('span',{class:'role-grip muted'},'—'),
+ h('button',{type:'button',class:'role-name',onclick:()=>{ui.editRole=r.id;render()}},r.name,h('span',{class:'small muted'},r.locked?'Owner · all permissions':r.perms.length+' permissions')),
+ ed&&!r.locked?h('div',{class:'row'},btn('↑',()=>move(r.id,list[i-1]?.id), 'sm',{'aria-label':'Move '+r.name+' up',disabled:i===0||list[i-1]?.locked||roleBusy}),btn('↓',()=>move(r.id,list[i+1]?.id,true),'sm',{'aria-label':'Move '+r.name+' down',disabled:i===list.length-1||roleBusy})):null)}
+ const creation=ed?h('form',{class:'card form',onsubmit:async e=>{e.preventDefault();const v=fd(e.currentTarget),name=v.name.trim();if(!name||name.length>80)return toast('Enter a role name (1–80 characters).');if(roles.length>=40)return toast('Maximum 40 roles.');const id='r'+crypto.randomUUID();const t=ROLE_TEMPLATES.find(x=>x.id===v.template);const perms=t&&groupOf(t)===v.group?[...t.perms]:[];ui.editRole=id;await save(roles.concat({id,name,group:v.group,perms}),'Role created.');}},
+ h('h3',{class:'wide'},'Create a role'),field('Role name',txt('name','','e.g. Battalion Chief',{required:true,maxlength:80})),field('Role type',sel('group',[['department','Department rank'],['training','Training role']],'department')),field('Copy permissions from',sel('template',[['','Start with no permissions'],...ROLE_TEMPLATES.map(t=>[t.id,t.name])],'')),h('div',{class:'wide'},h('button',{type:'submit',class:'btn primary',disabled:roleBusy},'Create role'))):null;
+ let editor=null;
+ if(selected){const r=selected;const editable=ed&&!r.locked;const f=h('form',{class:'card stack',onsubmit:async e=>{e.preventDefault();if(!editable)return;const v=fd(f),name=v.name.trim();if(!name||name.length>80)return toast('Enter a role name.');const perms=[...f.querySelectorAll('input[data-perm]:checked')].map(x=>x.value);await save(roles.map(x=>x.id===r.id?{...x,name,perms}:x),'Role permissions saved.');}},
+ h('div',{class:'row between'},h('h3',null,'Edit '+r.name),pill(groupOf(r)==='training'?'Training role':'Department rank')),
+ field('Role name',txt('name',r.name,'Role name',{disabled:!editable,required:true,maxlength:80})),
+ h('p',{class:'muted small'},r.locked?'Owner permissions are locked.':'Choose permissions, then save all changes together. Role order is visual only; access is determined by permissions.'),
+ editable?h('div',{class:'row'},btn('Select all',()=>f.querySelectorAll('input[data-perm]').forEach(x=>x.checked=true),'sm'),btn('Clear all',()=>f.querySelectorAll('input[data-perm]').forEach(x=>x.checked=false),'sm')):null,
+ roleGroups.map(([label,keys])=>h('fieldset',{class:'role-perm-group'},h('legend',null,label),keys.map(k=>h('label',{class:'role-perm'},h('input',{type:'checkbox','data-perm':'1',name:'perm',value:k,checked:r.perms.includes(k),disabled:!editable}),permLabel[k])))),
+ editable?h('div',{class:'row'},h('button',{type:'submit',class:'btn primary',disabled:roleBusy},'Save permissions'),r.id!=='member'?delBtn('Delete role',async()=>{if(roleBusy)return;const mems=Object.values(S.members).filter(m=>m.deptId===D.id&&(m.roleId===r.id||m.trainingRoleId===r.id));roleBusy=true;try{await w(async()=>{for(const m of mems)await db.collection('members').doc(m.deptId+'_'+m.uid).update({roleId:m.roleId===r.id?'member':m.roleId,trainingRoleId:m.trainingRoleId===r.id?'':(m.trainingRoleId||'')});await col('depts').doc(D.id).update({roles:roles.filter(x=>x.id!==r.id)})},'Role deleted.');ui.editRole=null}finally{roleBusy=false;render()}}):null):null);
+ editor=f}
+ return h('div',{class:'stack'},h('h2',null,'Roles & permissions'),h('p',{class:'muted'},ed?'Drag a role up or down within its section, or use the arrow buttons. Select a role to edit its permissions.':'Only the department owner can change roles and permissions.'),
+ creation,h('div',{class:'role-layout'},h('section',{class:'card stack'},...['department','training'].map(g=>{const list=sorted(g);return h('div',{class:'stack'},h('h3',null,g==='department'?'Department ranks':'Training roles'),list.length?list.map((r,i)=>roleRow(r,list,i)):empty('No roles in this section.'))}),ed&&ROLE_TEMPLATES.some(t=>!roles.some(r=>r.id===t.id))?btn('Add missing standard roles',()=>{const missing=ROLE_TEMPLATES.filter(t=>!roles.some(r=>r.id===t.id));if(roles.length+missing.length>40)return toast('Maximum 40 roles.');save(roles.concat(missing),'Standard roles added.')},'sm'):null),editor))
+}
 
 /* ---------- members & profiles ---------- */
 function membersView(){
