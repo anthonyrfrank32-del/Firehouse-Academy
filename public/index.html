@@ -372,7 +372,7 @@ let rq=0,pending=false;
 function queueRender(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;const a=document.activeElement;if(a&&a.closest&&a.closest('#app')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pending=true;return}render()})}
 document.addEventListener('focusout',()=>{if(pending)setTimeout(()=>{const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){pending=false;render()}},60)});
 function go(view,extra){stopLessonVoice();Object.assign(ui,{view,quiz:null,study:null},extra||{});render();scrollTo(0,0)}
-function openDept(id,tab){go('dept',{deptId:id,tab:tab||'overview'})}
+function openDept(id,tab){if(tab==='roster')delete joinQueues[id];go('dept',{deptId:id,tab:tab||'overview'})}
 function openProfile(u){go('profile',{profileId:u})}
 
 
@@ -391,7 +391,7 @@ function sidebar(){
  item('My certifications','cert',()=>openProfile(uid),ui.view==='profile'),
  h('div',{class:'side-label'},'Department tools'),
  mine.length?sel('active-department',mine.map(m=>[m.deptId,S.depts[m.deptId].name]),d,{'aria-label':'Active department',onchange:e=>{ui.deptId=e.target.value;openDept(ui.deptId,'overview')}}):null,
- ...[['Shift logger','calendar','shifts'],['Training','training','training'],['Calendar','calendar','calendar'],['SOPs & SOGs','sops','sops'],['Inventory','inventory','inventory'],['Fleet','fleet','fleet'],['Maintenance','requests','requests'],['Roster','members','roster'],['Roles & permissions','shield','roles']].map(([name,key,tab])=>item(name,key,()=>openModule(tab),ui.view==='dept'&&ui.tab===tab)),
+ ...[['Shift logger','calendar','shifts'],['Training','training','training'],['Calendar','calendar','calendar'],['SOPs & SOGs','sops','sops'],['Inventory','inventory','inventory'],['Fleet','fleet','fleet'],['Maintenance','requests','requests'],['Roster'+(S.depts[d]?.pendingJoins?' ('+S.depts[d].pendingJoins+')':''),'members','roster'],['Roles & permissions','shield','roles']].map(([name,key,tab])=>item(name,key,()=>openModule(tab),ui.view==='dept'&&ui.tab===tab)),
  h('div',{class:'side-label'},'Support & safety'),
  h('a',{class:'side-btn',href:'/moderation'},dashIcon('shield'),platformOwnerAccess?'Platform administration':'Report a concern')));
 }
@@ -465,17 +465,35 @@ function certCard(c){
   return h('div',{class:'cert'},h('b',null,c.name),h('div',{class:'small muted'},(D?D.name:'Former department')+' · '+fmt(c.at)),h('div',null,pill(how,c.source==='self'?'warn':'ok')))}
 
 /* ---------- departments ---------- */
+
+function joinButton(D){
+ if(D.joinStatus==='pending')return h('div',{class:'row'},pill('Approval pending','warn'),btn('Cancel request',async()=>{if(await w(()=>api('/api/join/cancel',{deptId:D.id}),'Request cancelled.')){await refresh();render()}},'sm'));
+ return btn(D.joinStatus==='declined'?'Request again':'Request to join',()=>joinDept(D),'primary sm')
+}
+function inviteForm(){const f=h('form',{class:'card form',onsubmit:async e=>{e.preventDefault();const code=fd(f).invite.trim().toUpperCase();try{const x=await api('/api/join/request',{code});await refresh();toast('Membership request submitted. Wait for approval.');openDept(x.deptId)}catch(err){toast(err.message)}}},h('h3',{class:'wide'},'Have a department invite code?'),field('Invite code',txt('invite','','16-character code',{required:true,maxlength:16,autocomplete:'off'})),h('button',{type:'submit',class:'btn primary'},'Request membership'),h('p',{class:'hint wide'},'An invite code identifies a department. An officer must still approve your request.'));return f}
+const joinQueues={},joinLoading=new Set(),joinErrors={};
+async function loadJoinQueue(D){if(joinLoading.has(D.id))return;joinLoading.add(D.id);try{joinQueues[D.id]=(await api('/api/join/queue?dept='+encodeURIComponent(D.id))).requests;delete joinErrors[D.id]}catch(e){joinErrors[D.id]=e.message}finally{joinLoading.delete(D.id);if(ui.view==='dept'&&ui.deptId===D.id&&ui.tab==='roster')render()}}
+function admissionPanel(D){
+ if(!can(D.id,'manage_members')&&D.ownerId!==uid)return null;
+ if(!Object.hasOwn(joinQueues,D.id)&&!joinLoading.has(D.id)&&!joinErrors[D.id])loadJoinQueue(D);
+ const rows=joinQueues[D.id]||[];
+ return h('section',{class:'card stack'},h('div',{class:'row between'},h('h3',null,'Membership requests'),pill(D.pendingJoins||0,'warn'),btn('Refresh',()=>loadJoinQueue(D),'sm')),
+ h('p',{class:'muted'},'Review requests from players who found your department or used an invite code. Approved players receive the default entry rank.'),
+ joinErrors[D.id]?h('p',{class:'safety'},joinErrors[D.id]):joinLoading.has(D.id)&&!rows.length?h('p',null,'Loading requests…'):rows.length?rows.map(r=>h('div',{class:'item'},h('div',{class:'grow'},h('b',null,r.name),h('div',{class:'small muted'},'Requested '+fmt(r.at))),btn('Approve',async()=>{if(await w(()=>api('/api/join/review',{deptId:D.id,uid:r.uid,action:'approve'}),'Member approved.')){await refresh();await loadJoinQueue(D)}},'primary sm'),btn('Decline',async()=>{if(!confirm('Decline this membership request?'))return;if(await w(()=>api('/api/join/review',{deptId:D.id,uid:r.uid,action:'decline'}),'Request declined.')){await refresh();await loadJoinQueue(D)}},'sm'))):empty('No pending membership requests.'),
+ h('div',{class:'row'},btn('Generate invite code',async()=>{try{const v=await api('/api/join/invite',{deptId:D.id});secretDialog('Department invite code',v.code,'Valid for seven days. Creating a new code replaces the old one. Applicants still need approval. Share only with intended members.')}catch(e){toast(e.message)}},'primary sm'),btn('Revoke invite code',async()=>{if(confirm('Invalidate the active department invite code?'))await w(()=>api('/api/join/revoke',{deptId:D.id}),'Invite revoked.')},'sm')))
+}
+
 function deptsView(){
   const list=Object.values(S.depts).sort((a,b)=>a.name.localeCompare(b.name));
   return h('div',{class:'stack'},
     h('div',{class:'row between'},h('h1',null,'Departments'),btn(ui.showCreate?'Close':'Start a department',()=>{ui.showCreate=!ui.showCreate;render()},'primary')),
-    ui.showCreate?createDeptForm():null,
+    ui.showCreate?createDeptForm():null,inviteForm(),h('input',{type:'search',placeholder:'Search departments by name or tag','aria-label':'Search departments',value:ui.deptSearch||'',oninput:e=>{ui.deptSearch=e.target.value;const q=e.target.value.trim().toLowerCase();document.querySelectorAll('[data-dept-search]').forEach(el=>el.hidden=!el.dataset.deptSearch.includes(q))}}),
     list.length?h('div',{class:'grid'},list.map(D=>{
       const n=Object.values(S.members).filter(m=>m.deptId===D.id).length,mem=memberOf(D.id);
-      return h('section',{class:'card stack'},h('div',{class:'row between'},h('div',{class:'row'},deptLogo(D),h('h3',null,D.name)),D.tag?pill(D.tag):null),
+      return h('section',{class:'card stack','data-dept-search':(D.name+' '+(D.tag||'')).toLowerCase(),hidden:!(D.name+' '+(D.tag||'')).toLowerCase().includes((ui.deptSearch||'').trim().toLowerCase())},h('div',{class:'row between'},h('div',{class:'row'},deptLogo(D),h('h3',null,D.name)),D.tag?pill(D.tag):null),
         h('p',{class:'muted small'},D.desc||'No description yet.'),
         h('div',{class:'small muted'},n+' member'+(n===1?'':'s')+' · Owner: '+nameOf(D.ownerId)),
-        h('div',{class:'row'},mem?btn('Open',()=>openDept(D.id),'primary sm'):btn('Join',()=>joinDept(D),'primary sm'),mem?pill(roleOf(D.id).name):null))})):empty('No departments yet. Start the first one!'))}
+        h('div',{class:'row'},mem?btn('Open',()=>openDept(D.id),'primary sm'):joinButton(D),mem?pill(roleOf(D.id).name):null))})):empty('No departments yet. Start the first one!'))}
 
 function createDeptForm(){
   const f=h('form',{class:'card form',onsubmit:async e=>{e.preventDefault();const v=fd(f),name=(v.name||'').trim();if(!name)return toast('Give the department a name.');
@@ -493,7 +511,7 @@ function createDeptForm(){
     h('div',{class:'wide row'},h('button',{class:'btn primary',type:'submit'},'Create department'),h('span',{class:'hint'},'You become the Owner. Starter fire quizzes are included. More Fire and EMS courses can be imported from the training library.')));
   return f}
 async function addStarterScenarios(deptId){for(const s of STARTER_SCENARIOS)await col('quizzes').doc().set({deptId,type:'scenario',title:s.title,desc:s.desc,certName:s.certName,passPct:s.passPct,scenario:s.scenario,createdBy:uid,at:Date.now()})}
-async function joinDept(D){await w(()=>db.collection('members').doc(D.id+'_'+uid).set({deptId:D.id,uid,roleId:deptRoles(D.id).some(r=>r.id==='probie')?'probie':'member',at:Date.now()}),'You joined '+D.name+'.')}
+async function joinDept(D){if(await w(()=>api('/api/join/request',{deptId:D.id}),'Membership request submitted. Wait for approval.')){await refresh();render()}}
 
 const TABS=[['overview','Overview'],['shifts','Shift logger'],['training','Training'],['calendar','Calendar'],['sops','SOPs and SOGs'],['inventory','Inventory'],['fleet','Fleet'],['requests','Repair requests'],['roster','Roster'],['roles','Roles']];
 
@@ -543,7 +561,7 @@ function tabOverview(D){
   return h('div',{class:'grid'},
     logoEditor(D),h('section',{class:'card stack'},h('h3',null,'About'),h('p',null,D.desc||'No description yet.'),
       h('div',{class:'row'},pill(members.length+' members'),pill(qn+' quizzes'),pill(open+' open repairs',open?'warn':'')),
-      !mem?btn('Join this department',()=>joinDept(D),'primary'):D.ownerId!==uid?delBtn('Leave department',async()=>{await w(()=>db.collection('members').doc(D.id+'_'+uid).delete(),'You left the department.');go('depts')}):null),
+      !mem?joinButton(D):D.ownerId!==uid?delBtn('Leave department',async()=>{await w(()=>db.collection('members').doc(D.id+'_'+uid).delete(),'You left the department.');go('depts')}):null),
     h('section',{class:'card'},h('h3',null,'Leadership'),leaders.length?h('div',{class:'list'},leaders.map(m=>h('div',{class:'item'},h('div',{class:'row'},avatar(nameOf(m.uid)),h('a',{href:'#',onclick:e=>{e.preventDefault();openProfile(m.uid)}},nameOf(m.uid))),pill(roleOf(D.id,m.uid).name)))):h('p',{class:'muted'},'No officers yet.')),
     mem&&r?h('section',{class:'card'},h('h3',null,'What you can do'),r.perms.length?h('div',{class:'row'},r.perms.map(p=>pill(permLabel[p]||p,'ok'))):h('p',{class:'muted'},'Take quizzes, view the calendar, read SOPs and send repair requests.')):null)}
 
@@ -845,7 +863,7 @@ function transferCard(D,ms){
 
 function tabRoster(D){
   const ms=Object.values(S.members).filter(m=>m.deptId===D.id&&S.profiles[m.uid]).sort((a,b)=>nameOf(a.uid).localeCompare(nameOf(b.uid))),roles=deptRoles(D.id);
-  return h('div',{class:'stack'},h('section',{class:'card'},h('div',{class:'list'},ms.map(m=>{const isOwn=m.uid===D.ownerId,n=Object.values(S.certs).filter(c=>c.uid===m.uid&&c.deptId===D.id).length;
+  return h('div',{class:'stack'},admissionPanel(D),h('section',{class:'card'},h('div',{class:'list'},ms.map(m=>{const isOwn=m.uid===D.ownerId,n=Object.values(S.certs).filter(c=>c.uid===m.uid&&c.deptId===D.id).length;
     return h('div',{class:'item',style:'align-items:flex-start'},h('div',{class:'row grow'},avatar(nameOf(m.uid)),h('div',null,h('a',{href:'#',onclick:e=>{e.preventDefault();openProfile(m.uid)}},nameOf(m.uid)),h('div',{class:'small muted'},n+' certification'+(n===1?'':'s')+' here'))),
       h('div',{class:'row'},roleSelect(D,m,roles),
         can(D.id,'grant_certs')?btn('Give cert',()=>{ui.grantFor=ui.grantFor===m.uid?null:m.uid;render()},'sm'):null,
