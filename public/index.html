@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}#app.classic-dept{--brand:#842923;--muted:#65584c;--line:#c0ac90;--surface:#fffaf0;color:#30251f;background:#e6dcc8;min-height:100vh}#app.classic-dept .hdr{background:#78231e;color:#fff6dc;border-bottom:4px double #c8a45d}#app.classic-dept .hdr button,#app.classic-dept .hdr a{color:#fff6dc}#app.classic-dept .side{background:#e9dfcb;border-right:1px solid #bba889}#app.classic-dept .card,#app.classic-dept .kpi,#app.classic-dept .role-row{background:#fffaf0;border:1px solid #bba889;border-radius:2px;box-shadow:2px 2px 0 #cfc2aa}#app.classic-dept h1,#app.classic-dept h2,#app.classic-dept h3{font-family:Georgia,'Times New Roman',serif;letter-spacing:.02em}#app.classic-dept .tabs{border-bottom:3px double #aa9270}#app.classic-dept .btn,#app.classic-dept .tabs button,#app.classic-dept input,#app.classic-dept select{border-radius:2px}#app.classic-dept .lesson-slide{background:#f2e7d0;border-color:#a98356}#app.classic-dept .side-btn.active{background:#d9c4a0;color:#552019}#app.classic-dept .btn.primary{background:#842923;color:#fffaf0}#app.classic-dept .wrap{background:#f3e9d6}
+</style></head><body>
 <title>Firehouse Academy</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -397,7 +398,7 @@ function sidebar(){
 }
 
 function render(){
-  const app=$('#app'),y=scrollY;app.replaceChildren();
+  const app=$('#app'),y=scrollY;app.replaceChildren();const themeDept=S.depts?.[ui.study?.deptId||ui.quiz?.q?.deptId||(ui.view==='dept'?ui.deptId:'')];app.classList.toggle('classic-dept',themeDept?.appearance?.style==='classic');
   if(!db||!uid){app.append(loginScreen());return}
   const ready=confirmed.profiles&&Object.keys(COLS).every(k=>loaded[k]);
   if(!ready){app.append(h('div',{class:'center'},stale?'Saved data cannot be reached yet. Keep this page open; it loads when the connection returns.':'Loading…'));return}
@@ -548,9 +549,21 @@ function tabShifts(D){
 function deptView(D){
   const mem=memberOf(D.id),tab=mem?ui.tab:'overview';
   return h('div',{class:'stack'},
-    h('div',{class:'row between'},h('div',{class:'stack',style:'gap:4px'},h('div',{class:'row'},deptLogo(D,54),h('h1',null,D.name)),h('div',{class:'row'},D.tag?pill(D.tag):null,mem?pill('You: '+roleOf(D.id).name,'ok'):pill('Not a member','warn'))),btn('All departments',()=>go('depts'),'sm')),
+    h('div',{class:'row between'},h('div',{class:'stack',style:'gap:4px'},h('div',{class:'row'},deptLogo(D,54),h('h1',null,D.name)),h('div',{class:'row'},D.tag?pill(D.tag):null,D.appearance?.year?pill('Era: '+D.appearance.year):null,mem?pill('You: '+roleOf(D.id).name,'ok'):pill('Not a member','warn'))),btn('All departments',()=>go('depts'),'sm')),
     mem?h('div',{class:'tabs',role:'tablist'},TABS.map(([k,l])=>h('button',{type:'button',role:'tab','aria-current':String(tab===k),onclick:()=>{ui.tab=k;render()}},l))):null,
     ({overview:tabOverview,shifts:tabShifts,training:tabTraining,certifications:tabCertifications,calendar:tabCalendar,sops:tabSops,inventory:tabInventory,fleet:tabFleet,requests:tabRequests,roster:tabRoster,roles:tabRoles}[tab]||tabOverview)(D))}
+
+
+function appearanceEditor(D){
+ if(D.ownerId!==uid)return null;
+ const appearance=D.appearance||{style:'modern',year:null};
+ const form=h('form',{class:'card stack',onsubmit:async e=>{e.preventDefault();const v=fd(form);const year=v.year.trim()?Number(v.year):null;if(year!==null&&(!Number.isInteger(year)||year<1900||year>2100))return toast('Enter a year from 1900 to 2100.');await w(()=>col('depts').doc(D.id).update({appearance:{style:v.style,year}}),'Department appearance saved.');render()}},
+ h('h3',null,'Department website appearance'),h('p',{class:'small muted'},'Set your department’s roleplay era and website design. Training standards and permissions stay the same.'),
+ field('Website style',sel('style',[['modern','Modern — clean dashboard'],['classic','Old school — traditional firehouse']],appearance.style)),
+ field('Roleplay year (optional)',h('input',{name:'year',type:'number',min:1900,max:2100,step:1,value:appearance.year??'',placeholder:'e.g. 1995'})),
+ h('div',{class:'row'},h('button',{type:'submit',class:'btn primary'},'Save appearance')));
+ return form
+}
 
 function tabOverview(D){
   const mem=memberOf(D.id),members=Object.values(S.members).filter(m=>m.deptId===D.id);
@@ -559,7 +572,7 @@ function tabOverview(D){
   const leaders=members.filter(m=>!RANK_ONLY.includes(m.roleId)).sort((a,b)=>deptRoles(D.id).findIndex(r=>r.id===a.roleId)-deptRoles(D.id).findIndex(r=>r.id===b.roleId));
   const r=roleOf(D.id);
   return h('div',{class:'grid'},
-    logoEditor(D),h('section',{class:'card stack'},h('h3',null,'About'),h('p',null,D.desc||'No description yet.'),
+    logoEditor(D),appearanceEditor(D),h('section',{class:'card stack'},h('h3',null,'About'),h('p',null,D.desc||'No description yet.'),
       h('div',{class:'row'},pill(members.length+' members'),pill(qn+' quizzes'),pill(open+' open repairs',open?'warn':'')),
       !mem?joinButton(D):D.ownerId!==uid?delBtn('Leave department',async()=>{await w(()=>db.collection('members').doc(D.id+'_'+uid).delete(),'You left the department.');go('depts')}):null),
     h('section',{class:'card'},h('h3',null,'Leadership'),leaders.length?h('div',{class:'list'},leaders.map(m=>h('div',{class:'item'},h('div',{class:'row'},avatar(nameOf(m.uid)),h('a',{href:'#',onclick:e=>{e.preventDefault();openProfile(m.uid)}},nameOf(m.uid))),pill(roleOf(D.id,m.uid).name)))):h('p',{class:'muted'},'No officers yet.')),
@@ -660,7 +673,7 @@ function narratedLesson(q,lesson){
  h('div',{class:'row'},field('Jump to slide',sel('lesson-jump',slides.map((v,i)=>[String(i),String(i+1)+' — '+v.title]),String(idx),{onchange:e=>move(Number(e.target.value))}))),
  h('p',{class:'muted small'},'Original AI-assisted lesson text with optional browser text-to-speech. Not a prerecorded video. You can read every slide without sound.'))
 }
-function studyScreen(q){const key=q.libraryId||(/firefighter i —/i.test(q.title)?'ff1':/firefighter ii —/i.test(q.title)?'ff2':null),lesson=ACADEMY_LESSONS[key];return h('div',{class:'stack',style:'max-width:850px'},h('div',{class:'row between'},h('h1',null,q.title),btn('Back',()=>{stopLessonVoice();ui.study=null;render()},'sm')),h('div',{class:'row'},pill('Lesson 1 · Study'),pill('Lesson 2 · Assessment'),pill(q.passPct+'% to pass')),h('section',{class:'card stack'},h('h3',null,'Learning objectives'),h('p',null,q.desc||'Review your department training material and key terms before the assessment.'),h('p',{class:'muted small'},'For Roblox roleplay only. Real emergency care and firefighting require approved training and supervision.')),lesson?narratedLesson(q,lesson):null,lesson?h('section',{class:'card stack'},h('h3',null,'Watch & learn'),h('p',null,lesson.video[0]),h('a',{class:'btn',href:lesson.video[1],target:'_blank',rel:'noopener noreferrer'},'Open training resource / video'),h('p',{class:'small muted'},'Opens the original provider in a new tab. Return here after watching or reviewing.')):null,lesson?h('section',{class:'card stack'},h('h3',null,'Study guide'),lesson.sections.map(([title,body])=>h('div',{class:'stack'},h('b',null,title),h('p',null,body)))):h('section',{class:'card stack'},h('h3',null,'Review before the quiz'),h('p',null,'Ask your training officer for the lesson or video associated with this custom quiz. No official video is attached to this course.')),q.sources?.length?h('section',{class:'card stack'},h('h3',null,'Further reading'),q.sources.map((url,i)=>h('a',{href:url,target:'_blank',rel:'noopener noreferrer'},'Reference '+(i+1)+' — '+new URL(url).hostname))):null,h('section',{class:'card row between'},h('div',null,h('h3',null,'Ready for your assessment?'),h('p',{class:'muted small'},'10 questions · '+q.passPct+'% passing score · Roleplay qualification')),btn('Start quiz',()=>beginQuiz(q),'primary')))}
+function studyScreen(q){const key=q.libraryId||(/firefighter i —/i.test(q.title)?'ff1':/firefighter ii —/i.test(q.title)?'ff2':null),lesson=q.lesson||ACADEMY_LESSONS[key];return h('div',{class:'stack',style:'max-width:850px'},h('div',{class:'row between'},h('h1',null,q.title),btn('Back',()=>{stopLessonVoice();ui.study=null;render()},'sm')),h('div',{class:'row'},pill('Lesson 1 · Study'),pill('Lesson 2 · Assessment'),pill(q.passPct+'% to pass')),h('section',{class:'card stack'},h('h3',null,'Learning objectives'),h('p',null,q.desc||'Review your department training material and key terms before the assessment.'),h('p',{class:'muted small'},'For Roblox roleplay only. Real emergency care and firefighting require approved training and supervision.')),lesson?narratedLesson(q,lesson):null,lesson?h('section',{class:'card stack'},h('h3',null,'Watch & learn'),h('p',null,lesson.video[0]),h('a',{class:'btn',href:lesson.video[1],target:'_blank',rel:'noopener noreferrer'},'Open training resource / video'),h('p',{class:'small muted'},'Opens the original provider in a new tab. Return here after watching or reviewing.')):null,lesson?h('section',{class:'card stack'},h('h3',null,'Study guide'),lesson.sections.map(([title,body])=>h('div',{class:'stack'},h('b',null,title),h('p',null,body)))):h('section',{class:'card stack'},h('h3',null,'Review before the quiz'),h('p',null,'Ask your training officer for the lesson or video associated with this custom quiz. No official video is attached to this course.')),q.sources?.length?h('section',{class:'card stack'},h('h3',null,'Further reading'),q.sources.map((url,i)=>h('a',{href:url,target:'_blank',rel:'noopener noreferrer'},'Reference '+(i+1)+' — '+new URL(url).hostname))):null,h('section',{class:'card row between'},h('div',null,h('h3',null,'Ready for your assessment?'),h('p',{class:'muted small'},'10 questions · '+q.passPct+'% passing score · Roleplay qualification')),btn('Start quiz',()=>beginQuiz(q),'primary')))}
 function quizScreen(){if(ui.quiz.saving)return h('section',{class:'card'},'Submitting your training record…');if(ui.quiz.scenario)return scenarioScreen();
   const z=ui.quiz,Q=z.q,n=Q.questions.length;
   if(z.done){
