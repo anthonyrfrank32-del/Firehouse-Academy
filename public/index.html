@@ -341,7 +341,7 @@ const memberOf=(d,u)=>S.members[d+'_'+(u||uid)];
 const deptRoles=d=>S.depts[d]?S.depts[d].roles||[]:[];
 const roleOf=(d,u)=>{const m=memberOf(d,u);return m?deptRoles(d).find(r=>r.id===m.roleId)||{id:'member',name:'Member',perms:[]}:null};
 function can(d,p){const D=S.depts[d];if(!D)return false;if(D.ownerId===uid)return true;const r=roleOf(d);return !!(r?.perms.includes(p)||trainingRoleOf(d,uid)?.perms.includes(p))}
-const passedQuiz=(u,qid)=>!!S.certs[u+'_'+qid];
+const passedQuiz=(u,qid)=>Object.values(S.results).some(r=>r.uid===u&&r.quizId===qid&&r.passed)||Object.values(S.certs).some(c=>c.uid===u&&c.quizId===qid&&c.source==='quiz');
 const monthStart=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1).getTime()};
 const monthDue=day=>{const d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(Math.min(day||25,last))};
 function doneFor(u,a){
@@ -667,7 +667,7 @@ function quizScreen(){if(ui.quiz.saving)return h('section',{class:'card'},'Submi
     const pct=Math.round(z.score/n*100);
     return h('div',{class:'stack'},h('section',{class:'card stack'},h('h1',null,z.passed?'You passed!':'Not quite yet'),
       h('p',null,'You got '+z.score+' of '+n+' ('+pct+'%). Passing is '+Q.passPct+'%.'),
-      z.passed?h('div',{class:'cert'},h('b',null,Q.certName),h('div',{class:'small muted'},'Added to your profile')):h('p',{class:'muted'},'Review the answers below and try again.'),
+      z.passed?h('div',{class:'cert'},h('b',null,Q.certName),h('div',{class:'small muted'},z.certificate==='existing'?'Already on your profile — training result saved':z.certificate==='upgraded'?'Self-reported certification upgraded':z.certificate==='restricted'?'Training result saved; certification restricted':'Added to your profile')):h('p',{class:'muted'},'Review the answers below and try again.'),
       h('div',{class:'row'},btn('Retake',()=>startQuiz(Q),'primary'),btn('Back to training',()=>{ui.quiz=null;render()}))),
       h('section',{class:'card'},h('h3',null,'Review'),h('div',{class:'list'},Q.questions.map((x,i)=>{const a=z.review[i],ok=z.picks[i]===a;return h('div',{class:'item'},h('div',{class:'grow'},h('b',null,(i+1)+'. '+x.q),h('div',{class:'small'},'Your answer: '+x.o[z.picks[i]]),ok?null:h('div',{class:'small',style:'color:var(--ok)'},'Correct answer: '+x.o[a])),pill(ok?'Correct':'Missed',ok?'ok':'bad'))}))))}
   const x=Q.questions[z.i],last=z.i===n-1;
@@ -709,7 +709,7 @@ function scenarioScreen(){
       h('section',{class:'card stack'},h('h1',null,z.passed?'Scenario complete!':z.won?'Finished, but too many risky calls':'Scenario failed'),
         h('p',null,node.text),
         h('p',{class:'muted'},z.score+' of '+z.total+' decisions were good ('+pct+'%). To pass you need '+Q.passPct+'% and a safe finish.'),
-        z.passed?h('div',{class:'cert'},h('b',null,Q.certName),h('div',{class:'small muted'},'Added to your profile')):h('p',{class:'muted'},'Look over your decisions below, then try again.'),
+        z.passed?h('div',{class:'cert'},h('b',null,Q.certName),h('div',{class:'small muted'},z.certificate==='existing'?'Already on your profile — training result saved':z.certificate==='upgraded'?'Self-reported certification upgraded':z.certificate==='restricted'?'Training result saved; certification restricted':'Added to your profile')):h('p',{class:'muted'},'Look over your decisions below, then try again.'),
         h('div',{class:'row'},btn('Play again',()=>startQuiz(Q),'primary'),btn('Back to training',()=>{ui.quiz=null;render()}))),
       h('section',{class:'card'},h('h3',null,'Your decisions'),h('div',{class:'list'},z.log.map((l,i)=>h('div',{class:'item'},h('div',{class:'grow'},h('b',null,(i+1)+'. '+l.t)),pill(l.ok?'Good call':'Risky',l.ok?'ok':'bad'))))))}
   if(z.fb){
