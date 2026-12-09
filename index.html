@@ -1,0 +1,729 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Firehouse Academy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: station-board look. Navy header with a reflective yellow stripe like turnout gear, light work surface, apparatus red for actions. */
+:root{
+  --bg:#f1f4f8; --surface:#ffffff; --ink:#14202e; --muted:#58677a; --line:#d8e0e9;
+  --brand:#b3261e; --brand-ink:#ffffff; --stripe:#e3b505; --hdr:#10243b; --hdr-ink:#f4f7fb;
+  --ok:#1b7a45; --ok-bg:#dff3e7; --warn:#8f5200; --warn-bg:#fcefd2; --bad:#a82019; --bad-bg:#fbe0dd; --soft:#e8edf4;
+  --f-head:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c151f; --surface:#142130; --ink:#e7edf4; --muted:#93a3b6; --line:#25364a;
+  --brand:#e5594b; --brand-ink:#120805; --stripe:#f0c419; --hdr:#08111a; --hdr-ink:#f4f7fb;
+  --ok:#52cc89; --ok-bg:#173a29; --warn:#f0b24a; --warn-bg:#3d2d10; --bad:#ff8b80; --bad-bg:#43201d; --soft:#1c2d41; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0c151f; --surface:#142130; --ink:#e7edf4; --muted:#93a3b6; --line:#25364a;
+  --brand:#e5594b; --brand-ink:#120805; --stripe:#f0c419; --hdr:#08111a; --hdr-ink:#f4f7fb;
+  --ok:#52cc89; --ok-bg:#173a29; --warn:#f0b24a; --warn-bg:#3d2d10; --bad:#ff8b80; --bad-bg:#43201d; --soft:#1c2d41; color-scheme:dark;}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--hdr);z-index:30}
+h1,h2,h3{font-family:var(--f-head);font-weight:700;letter-spacing:.01em;margin:0;text-wrap:balance;line-height:1.1}
+h1{font-size:2rem} h2{font-size:1.45rem} h3{font-size:1.15rem}
+a{color:var(--brand)}
+button,input,select,textarea{font:inherit;color:inherit}
+.hdr{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--hdr);color:var(--hdr-ink);border-bottom:4px solid var(--stripe)}
+.hdr-in{max-width:1100px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--f-head);font-weight:700;font-size:1.35rem;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;background:none;border:0;color:inherit;padding:0}
+.mark{width:32px;height:32px;background:var(--stripe);color:#10243b;display:grid;place-items:center;font-size:1.05rem;clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%)}
+.nav{display:flex;gap:2px;overflow-x:auto;min-width:0;flex:1}
+.nav button{background:none;border:0;color:var(--hdr-ink);opacity:.78;padding:8px 12px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.nav button[aria-current="page"]{opacity:1;border-bottom-color:var(--stripe)}
+.nav button:hover{opacity:1}
+.me{font-size:.85rem;opacity:.85;white-space:nowrap}
+.wrap{max-width:1100px;margin:0 auto;padding-block:22px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+.center{padding:60px 16px;text-align:center;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px;min-width:0}
+.card>h3,.card>h2{margin-bottom:10px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-width:0}
+.row.between{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:10px;min-width:0}
+.muted{color:var(--muted)} .small{font-size:.85rem} .mono{font-family:var(--f-mono);font-size:.85rem}
+.btn{border:1px solid var(--line);background:var(--surface);padding:7px 14px;border-radius:4px;font-weight:600;cursor:pointer;line-height:1.2}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.sm{padding:4px 9px;font-size:.85rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--stripe);outline-offset:2px}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.78rem;font-weight:600;background:var(--soft);color:var(--ink);white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.bad{background:var(--bad-bg);color:var(--bad)}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.lbl{font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.hint{font-size:.8rem;color:var(--muted)}
+input[type=email],input[type=password],input[type=text],input[type=date],input[type=time],input[type=number],select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);min-width:0}
+textarea{min-height:90px;resize:vertical}
+.form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));align-items:end}
+.form .wide{grid-column:1/-1}
+.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;padding:9px 14px;font-weight:600;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button[aria-current="true"]{color:var(--ink);border-bottom-color:var(--brand)}
+.list{display:flex;flex-direction:column}
+.item{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item>.grow{flex:1;min-width:180px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--hdr);color:var(--stripe);display:grid;place-items:center;font-family:var(--f-head);font-weight:700;font-size:1.1rem;flex:none}
+.av.lg{width:68px;height:68px;font-size:2rem}
+.empty{border:2px dashed var(--line);border-radius:6px;padding:22px;text-align:center;color:var(--muted)}
+.cert{border:1px solid var(--line);border-left:5px solid var(--stripe);border-radius:4px;padding:10px 12px;background:var(--surface)}
+.cert b{font-family:var(--f-head);font-size:1.1rem}
+.perm-grid{display:grid;gap:4px 14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.perm-grid label{display:flex;gap:7px;align-items:center;font-size:.88rem}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.cal .dh{background:var(--soft);font-size:.72rem;font-weight:600;text-align:center;padding:4px 0;text-transform:uppercase;letter-spacing:.05em}
+.cal .day{background:var(--surface);min-height:70px;padding:3px;font-size:.75rem;overflow:hidden;cursor:pointer;text-align:left;border:0;display:block;width:100%}
+.cal .day.off{background:var(--bg);color:var(--muted)}
+.cal .day.today .n{background:var(--brand);color:var(--brand-ink);border-radius:50%;display:inline-block;min-width:18px;text-align:center}
+.cal .day.sel{outline:2px solid var(--stripe);outline-offset:-2px}
+.ev{display:block;background:var(--soft);border-left:3px solid var(--brand);margin-top:2px;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.7rem}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;border:2px solid var(--line);background:var(--surface);border-radius:6px;cursor:pointer;font-weight:500}
+.opt:hover{border-color:var(--muted)}
+.opt[aria-pressed="true"]{border-color:var(--brand);background:var(--soft)}
+.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--brand)}
+.q-block{border:1px solid var(--line);border-radius:6px;padding:12px;display:grid;gap:8px;background:var(--bg)}
+.opt-row{display:flex;gap:8px;align-items:center}
+.opt-row input[type=radio]{flex:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--hdr);color:var(--hdr-ink);padding:10px 16px;border-radius:6px;z-index:50;max-width:92vw;border-left:5px solid var(--stripe)}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:480px}
+th,td{text-align:left;padding:8px 10px;border-top:1px solid var(--line);vertical-align:middle}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.safety{background:var(--warn-bg);color:var(--warn);border-radius:6px;padding:10px 12px;font-size:.9rem;font-weight:500}
+/* Look: apparatus-bay style. Hero and scenario screens are fixed dark panels in both themes, so their colors are literal on purpose. */
+:root{--flame:#e8731a}
+body{background-image:repeating-linear-gradient(135deg,transparent 0 14px,color-mix(in srgb,var(--ink) 3.5%,transparent) 14px 15px)}
+h1,h2,h3{text-transform:uppercase;letter-spacing:.035em}
+h1{font-size:2.3rem}
+.hdr{border-bottom:0}
+.hdr::after{content:"";display:block;height:7px;background:repeating-linear-gradient(135deg,var(--stripe) 0 12px,var(--hdr) 12px 24px)}
+.mark{background:linear-gradient(160deg,var(--flame),var(--brand));color:#fff;width:34px;height:36px;clip-path:polygon(0 0,100% 0,100% 68%,50% 100%,0 68%)}
+.mark svg{margin-top:-3px}
+.nav button,.tabs button{font-family:var(--f-head);text-transform:uppercase;letter-spacing:.07em;font-size:1.05rem}
+.btn{font-family:var(--f-head);text-transform:uppercase;letter-spacing:.07em;font-size:1.02rem;border-radius:2px}
+.btn.sm{font-size:.92rem;padding:4px 10px}
+.btn.primary{border:0;padding:9px 24px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);background:linear-gradient(180deg,var(--flame),var(--brand));color:#fff}
+.btn.primary.sm{padding:5px 18px;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+.btn.primary:focus-visible{clip-path:none}
+.card{border-radius:2px}
+.opt{border-radius:2px}
+.cert{position:relative;padding:12px 14px 12px 64px;border-left-width:1px}
+.cert::before{content:"\2605";position:absolute;left:14px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:var(--stripe);color:#10243b;display:grid;place-items:center;font-size:1.2rem;box-shadow:0 0 0 3px var(--hdr)}
+.hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#0a1a2c 0%,#12304f 58%,#2a1420 100%);color:#f4f7fb;border-bottom:7px solid #e3b505}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 130% at 100% 100%,rgba(232,115,26,.42),transparent 62%)}
+.hero-in{position:relative;z-index:1;padding:30px 24px 24px;display:grid;gap:14px}
+.hero h1{color:#fff;font-size:clamp(2.1rem,7vw,3.5rem)}
+.hero p{margin:0;max-width:46ch;color:#c4d0de;font-size:1.05rem}
+.eyebrow{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:#e3b505}
+.hero .btn:not(.primary){background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45)}
+.stats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.16)}
+.stat{padding:12px 16px;display:flex;flex-direction:column;border-left:1px solid rgba(255,255,255,.16)}
+.stat:first-child{border-left:0}
+.stat b{font-family:var(--f-head);font-size:2rem;color:#e3b505;line-height:1}
+.stat span{font-size:.7rem;text-transform:uppercase;letter-spacing:.09em;color:#c4d0de}
+.scene{background:#0a1a2c;color:#e8eef5;border:1px solid #1f3a5a;border-top:4px solid #e8731a}
+.scene .lbl{color:#e3b505}
+.scene .opt{background:#12304f;color:#fff;border-color:#2a4d75}
+.scene .opt:hover{border-color:#e3b505}
+@media (prefers-reduced-motion:no-preference){
+  .hero::after{animation:glow 4s ease-in-out infinite alternate}
+  @keyframes glow{from{opacity:.65}to{opacity:1}}
+}
+@media (prefers-reduced-motion:no-preference){.btn{transition:background .12s,filter .12s}}
+</style>
+<div id="app"><div class="center">Loading…</div></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+function h(tag,props,...kids){
+  const e=document.createElement(tag);props=props||{};
+  for(const k in props){const v=props[k];if(v==null||v===false||k==='value')continue;
+    if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);
+    else if(k==='checked'||k==='disabled'||k==='hidden'||k==='selected'){if(v)e[k]=true}
+    else e.setAttribute(k,v===true?'':v)}
+  for(const c of kids.flat(9)){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}
+  if('value' in props&&props.value!=null)e.value=props.value;
+  return e}
+const pad=n=>String(n).padStart(2,'0');
+const isoDate=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayISO=()=>isoDate(new Date());
+const fmt=t=>t?new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
+const fmtISO=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})};
+const byNew=(a,b)=>(b.at||0)-(a.at||0);
+
+/* ---------- permissions & roles ---------- */
+const PERMS=[
+ ['view_all_results','See everyone’s quiz results'],
+ ['send_trainings','Send trainings to members'],
+ ['create_quizzes','Create and delete quizzes'],
+ ['grant_certs','Give certifications to members'],
+ ['add_profile_certs','Add certifications to own profile'],
+ ['edit_calendar','Edit the calendar'],
+ ['edit_sops','Edit SOPs and SOGs'],
+ ['manage_inventory','Manage inventory'],
+ ['manage_fleet','Manage fleet'],
+ ['resolve_requests','Handle repair requests'],
+ ['assign_roles','Assign roles to members'],
+ ['manage_members','Remove members'],
+ ['manage_roles','Create and edit roles']];
+const ALL=PERMS.map(p=>p[0]);
+const permLabel=Object.fromEntries(PERMS);
+const ROLE_TEMPLATES=[
+ {id:'chief',name:'Chief',perms:ALL},
+ {id:'depchief',name:'Deputy Chief',perms:ALL.filter(p=>p!=='manage_roles')},
+ {id:'capt',name:'Captain',perms:['view_all_results','send_trainings','grant_certs','add_profile_certs','edit_calendar','edit_sops','manage_inventory','manage_fleet','resolve_requests','assign_roles']},
+ {id:'lt',name:'Lieutenant',perms:['view_all_results','send_trainings','add_profile_certs','edit_calendar','manage_inventory','resolve_requests']},
+ {id:'dirtr',name:'Director of Training',perms:ALL},
+ {id:'depdir',name:'Deputy Director',perms:ALL.filter(p=>p!=='manage_roles')},
+ {id:'tro',name:'Training Officer',perms:['view_all_results','send_trainings','create_quizzes','grant_certs','add_profile_certs','edit_calendar','edit_sops']},
+ {id:'sri',name:'Senior Instructor',perms:['view_all_results','send_trainings','grant_certs','add_profile_certs','edit_calendar']},
+ {id:'ins',name:'Instructor',perms:['view_all_results','send_trainings','add_profile_certs']},
+ {id:'ff',name:'Firefighter',perms:['add_profile_certs']},
+ {id:'probie',name:'Probie',perms:[]}];
+const RANK_ONLY=['member','ff','probie'];
+function defaultRoles(){return[{id:'owner',name:'Owner',locked:true,perms:ALL}].concat(ROLE_TEMPLATES,[{id:'member',name:'Member',perms:[]}])}
+
+/* ---------- starter content for new departments ---------- */
+const STARTER_QUIZZES=[
+{title:'Firefighter Basics and PPE',certName:'Firefighter Basics',desc:'Gear, safety rules and the basics every recruit needs.',questions:[
+ ['What does PPE stand for?',['Personal Protective Equipment','Public Protection Engine','Primary Pump Equipment','Personal Pump Entry'],0],
+ ['Which item protects your lungs inside a smoky building?',['Helmet','SCBA','Gloves','Boots'],1],
+ ['Fire needs heat, fuel and what else?',['Water','Oxygen','Wind','Foam'],1],
+ ['What do you do first when you arrive at a scene?',['Run inside','Size up the scene','Spray water','Park anywhere'],1],
+ ['What does PASS mean for fire extinguishers?',['Pull, Aim, Squeeze, Sweep','Push, Aim, Spray, Stop','Pull, Attack, Spray, Stand','Point, Alert, Squeeze, Step'],0],
+ ['Which class of fire burns wood and paper?',['Class A','Class B','Class C','Class D'],0],
+ ['Should you ever enter a burning building alone?',['Yes, if it is small','Yes, if you are fast','No, always work with a partner','Only at night'],2],
+ ['What number do you call for emergencies in the US?',['411','911','311','511'],1],
+ ['When should your full PPE be on?',['After the fire is out','Before you enter the danger area','Only for big fires','Whenever you feel like it'],1],
+ ['What does a fire helmet mainly protect from?',['Rain','Falling debris and heat','Loud noise','Bright light'],1]]},
+{title:'Fire Behavior and Water Supply',certName:'Fire Behavior I',desc:'How fire grows and how water gets to the fireground.',questions:[
+ ['Heat moving by direct touch is called what?',['Radiation','Conduction','Convection','Evaporation'],1],
+ ['What is flashover?',['A hose bursting','Everything in a room igniting from heat','A radio problem','A type of ladder'],1],
+ ['How does water mostly put out fire?',['Cooling it','Hiding it','Making it hotter','Blowing it away'],0],
+ ['Which tool opens a hydrant?',['Halligan','Hydrant wrench','Axe','Pike pole'],1],
+ ['What is a backdraft?',['A cold wind','A burst of fire when oxygen reaches a hot, starved space','A wet hose','A radio call'],1],
+ ['Class B fires burn what?',['Wood','Flammable liquids','Metals','Electrical wires only'],1],
+ ['Why stay low in smoke?',['Air near the floor is cooler and cleaner','It is quieter','Smoke is heavier than floors','It looks cool'],0],
+ ['What is a handline?',['A radio channel','A hose a firefighter carries to fight fire','A ladder rung','A type of knot'],1],
+ ['What does ventilation do?',['Adds more fuel','Lets heat and smoke out of the building','Turns off the power','Cools the truck'],1],
+ ['Where do you aim water on a fire?',['At the smoke','At the base of the fire','At the roof','At the sky'],1]]},
+{title:'Radio and Scene Safety',certName:'Radio and Scene Safety',desc:'Talk clearly and keep every crew member accounted for.',questions:[
+ ['Good radio traffic is...',['Long and loud','Short, clear and calm','Full of jokes','Only for officers'],1],
+ ['What does "Mayday" mean?',['Lunch time','A firefighter is lost, trapped or in trouble','The fire is out','Send more water'],1],
+ ['Who runs the scene?',['The newest member','The Incident Commander','Anyone nearby','The driver only'],1],
+ ['What does "Copy" mean on the radio?',['I did not hear you','I received and understood','Please repeat','Stop talking'],1],
+ ['Before you key the radio you should...',['Talk right away','Listen to make sure the channel is clear','Shout','Wait one hour'],1],
+ ['What is accountability on the fireground?',['Knowing where every crew member is','Counting hoses','Keeping score','Washing the truck'],0],
+ ['You spot a hazard. What now?',['Ignore it','Tell your officer right away','Post about it later','Fix it alone'],1],
+ ['What is an SOP?',['A radio code','Standard Operating Procedure, a written department rule','A hose size','A type of drill'],1],
+ ['Everyone riding the apparatus should...',['Stand up','Wear a seat belt','Hold the door','Sleep'],1],
+ ['What happens after a call to learn from it?',['A debrief','A party','Nothing','A new paint job'],0]]}];
+const STARTER_DOCS=[
+ {kind:'SOP',title:'Daily Apparatus Check',body:'1. Check fuel, oil and tires.\n2. Test lights, siren and radio.\n3. Count tools and hose against the equipment list.\n4. Check SCBA bottles are full.\n5. Report anything broken using a Repair Request.'},
+ {kind:'SOG',title:'Radio Etiquette',body:'Listen before you talk. Keep it short. Say who you are calling, then who you are. Use "Copy" to confirm. Keep the channel clear during an emergency.'}];
+
+/* Scenarios: nodes are story steps. A node with "choices" asks a question; a node with "end" finishes ('win' passes, 'lose' fails). */
+const STARTER_SCENARIOS=[
+{title:'Kitchen Fire Response',certName:'Scenario: House Fire Size-Up',desc:'You arrive first at a house fire. Every choice changes what happens next.',passPct:60,scenario:{start:'n0',nodes:{
+ n0:{text:'Dispatch: kitchen fire in a two-story home. Neighbors report smoke. You arrive first on the engine. What do you do first?',choices:[
+  {t:'Report your arrival and do a quick walk-around (size-up)',to:'n1',ok:true,fb:'Good. A size-up tells you what you are facing before anyone goes in.'},
+  {t:'Grab a hose and run inside right away',to:'x0',ok:false,fb:'Rushing in without looking puts you and your crew at risk.'}]},
+ x0:{end:'lose',text:'You ran in without knowing where the fire was or whether the floor was safe. Your officer pulled you out. Size up first next time.'},
+ n1:{text:'Size-up shows smoke from the first-floor windows and a person waving from an upstairs window. Another crew is assigned to the rescue. Your officer tells you to pull a handline to the kitchen. What gear do you put on?',choices:[
+  {t:'Full PPE and SCBA, mask on before going in',to:'n2',ok:true,fb:'Right. Smoke is toxic, so your air and gear stay on the whole time.'},
+  {t:'Just a helmet and gloves, because it is a small fire',to:'x1',ok:false,fb:'Even small fires make toxic smoke.'}]},
+ x1:{end:'lose',text:'Without your SCBA you breathed toxic smoke and had to be treated. Full PPE and air every time.'},
+ n2:{text:'You and your partner reach the kitchen door. Heat is heavy and smoke is banking down. How do you move in?',choices:[
+  {t:'Stay low and keep your partner within arm’s reach',to:'n3',ok:true,fb:'Yes. Low air is cooler and cleaner, and staying together keeps everyone accounted for.'},
+  {t:'Split up so you can cover the room faster',to:'x2',ok:false,fb:'Splitting up means nobody knows where you are.'}]},
+ x2:{end:'lose',text:'Your partner lost sight of you in the smoke and had to call for help. Always stay with your partner.'},
+ n3:{text:'You find fire on the stove spreading into the cabinets. Where do you aim the water?',choices:[
+  {t:'At the base of the flames',to:'n4',ok:true,fb:'Correct. Water at the base cools the fuel where it is burning.'},
+  {t:'Up at the smoke on the ceiling',to:'n3b',ok:false,fb:'The smoke is not the fire, and the flames keep growing.'}]},
+ n3b:{text:'The fire keeps spreading. Your officer radios: "Aim low, at the base!" What do you do?',choices:[
+  {t:'Aim at the base of the flames',to:'n4',ok:true,fb:'That works. The fire starts to shrink.'}]},
+ n4:{text:'The fire is knocked down, but your air alarm starts ringing. What do you do?',choices:[
+  {t:'Tell your officer and leave with your partner',to:'w',ok:true,fb:'Correct. A ringing air alarm means it is time to go.'},
+  {t:'Stay to finish cleaning up the room',to:'x4',ok:false,fb:'Your air is running low.'}]},
+ x4:{end:'lose',text:'You ran low on air inside and another crew had to help you out. When the alarm rings, you leave.'},
+ w:{end:'win',text:'Fire out and everyone safe. You made good calls at every step.'}}}},
+{title:'Mayday on the Fireground',certName:'Scenario: Mayday Procedures',desc:'Your partner is trapped. Do you know what to say and do?',passPct:60,scenario:{start:'m0',nodes:{
+ m0:{text:'You are crawling through a smoky hallway with your partner when the floor gives way under them and they are stuck. What do you do first?',choices:[
+  {t:'Call a Mayday on your radio',to:'m1',ok:true,fb:'Yes. A Mayday brings help fast.'},
+  {t:'Try to pull them out alone first',to:'m0b',ok:false,fb:'You cannot free them alone, and every second counts.'}]},
+ m0b:{text:'You tug and tug but your partner is still stuck. Time is passing. What now?',choices:[
+  {t:'Call a Mayday on your radio',to:'m1',ok:true,fb:'Right call, just a little late.'}]},
+ m1:{text:'Command answers: "Go ahead with your Mayday." What do you tell them?',choices:[
+  {t:'Who you are, where you are and what is wrong',to:'m2',ok:true,fb:'Perfect. Name, location and problem let rescue crews find you.'},
+  {t:'Just keep yelling "Help!"',to:'m1b',ok:false,fb:'Command cannot find you without details.'}]},
+ m1b:{text:'Command says: "Say again with your name and location." What do you say?',choices:[
+  {t:'Who you are, where you are and what is wrong',to:'m2',ok:true,fb:'Good. Now they can find you.'}]},
+ m2:{text:'A rescue crew is on the way. While you wait, what do you do?',choices:[
+  {t:'Stay with your partner, stay low and keep talking on the radio',to:'m3',ok:true,fb:'Yes. Staying together and talking helps the rescue crew.'},
+  {t:'Leave your partner and look for the exit alone',to:'xm2',ok:false,fb:'Leaving your partner is dangerous.'}]},
+ xm2:{end:'lose',text:'You got lost in the smoke, and the rescue crew now had two people to find. Never leave your partner.'},
+ m3:{text:'The rescue crew gets your partner out and everyone is safe. What happens after the call?',choices:[
+  {t:'Join the debrief and share what you learned',to:'mw',ok:true,fb:'Great. Debriefs make the whole department stronger.'},
+  {t:'Skip it and go home',to:'xm3',ok:false,fb:'Debriefs are how crews learn.'}]},
+ xm3:{end:'lose',text:'You missed the lessons, and the same mistake happened again the next month. Always join the debrief.'},
+ mw:{end:'win',text:'Everyone made it out and you helped your crew learn. Great work under pressure.'}}}}];
+
+/* ---------- state ---------- */
+const COLS={profiles:'profiles',depts:'depts',members:'members',quizzes:'quizzes',results:'results',certs:'certs',events:'events',sops:'sops',inventory:'inventory',fleet:'fleet',requests:'requests',assigns:'assignments'};
+const S={},loaded={},confirmed={};Object.keys(COLS).forEach(k=>S[k]={});
+const ui={view:'home',deptId:null,tab:'overview',profileId:null,quiz:null,builder:null,showCreate:false,cal:null,calSel:null,assignOpen:false,sopOpen:null,grantFor:null,roleNew:false};
+let db=null,user=null,uid=null,stale=false,canWrite=null;
+
+function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true},3500)}
+async function w(fn,ok){try{await fn();if(ok)toast(ok);return true}catch(e){toast(e&&e.code==='invalid_argument'?'Saving was refused.':(e.message||'Could not save. Check your connection and try again.'));return false}}
+const col=k=>db.collection(COLS[k]);
+
+const prof=u=>S.profiles[u];
+const nameOf=u=>(prof(u)&&prof(u).name)||'Unknown member';
+const myDepts=()=>Object.values(S.members).filter(m=>m.uid===uid&&S.depts[m.deptId]);
+const memberOf=(d,u)=>S.members[d+'_'+(u||uid)];
+const deptRoles=d=>S.depts[d]?S.depts[d].roles||[]:[];
+const roleOf=(d,u)=>{const m=memberOf(d,u);return m?deptRoles(d).find(r=>r.id===m.roleId)||{id:'member',name:'Member',perms:[]}:null};
+function can(d,p){const D=S.depts[d];if(!D)return false;if(D.ownerId===uid)return true;const r=roleOf(d);return !!(r&&r.perms.includes(p))}
+const passedQuiz=(u,qid)=>!!S.certs[u+'_'+qid];
+const monthStart=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1).getTime()};
+const monthDue=day=>{const d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(Math.min(day||25,last))};
+function doneFor(u,a){
+  if(a.repeat==='monthly'){const t=monthStart();return Object.values(S.results).some(r=>r.uid===u&&r.quizId===a.quizId&&r.passed&&r.at>=t)}
+  return passedQuiz(u,a.quizId)}
+const avatar=(n,big)=>h('div',{class:'av'+(big?' lg':''),'aria-hidden':'true'},(n||'?').trim().charAt(0).toUpperCase());
+const pill=(t,c)=>h('span',{class:'pill '+(c||'')},t);
+const empty=t=>h('div',{class:'empty'},t);
+const stat=(n,l)=>h('div',{class:'stat'},h('b',null,n),h('span',null,l));
+function flame(){const s=document.createElement('span');s.className='mark';s.setAttribute('aria-hidden','true');
+  s.innerHTML='<svg viewBox="0 0 24 28" width="18" height="22" aria-hidden="true"><path fill="currentColor" d="M12 1c1 4-2 6-2 9 0 1.500 1 2.500 2 2.500 0-2 2-3 3-5 3 3 5 6 5 10a8 8 0 0 1-16 0c0-3 1.500-5 3-7 0 2 1 3 2 3-1-4 1-9 3-12z"/></svg>';return s}
+function robloxLink(p){
+  if(!p||!p.roblox)return null;
+  const href=/^\d+$/.test(p.robloxId||'')?'https://www.roblox.com/users/'+p.robloxId+'/profile':'https://www.roblox.com/search/users?keyword='+encodeURIComponent(p.roblox);
+  return h('a',{href,target:'_blank',rel:'noopener noreferrer'},'@'+p.roblox)}
+const btn=(label,onclick,cls,attrs)=>h('button',Object.assign({type:'button',class:'btn '+(cls||''),onclick},attrs||{}),label);
+function delBtn(label,fn){
+  const b=h('button',{type:'button',class:'btn sm danger'},label||'Delete');let armed=false,t;
+  b.addEventListener('click',()=>{if(!armed){armed=true;b.textContent='Tap again to confirm';t=setTimeout(()=>{armed=false;b.textContent=label||'Delete'},3000)}else{clearTimeout(t);fn()}});
+  return b}
+const field=(label,input,hint)=>h('label',{class:'field'},h('span',{class:'lbl'},label),input,hint&&h('span',{class:'hint'},hint));
+const txt=(id,v,ph,extra)=>h('input',Object.assign({type:'text',id,name:id,value:v||'',placeholder:ph||'',autocomplete:'off'},extra||{}));
+function sel(id,opts,v,attrs){return h('select',Object.assign({id,name:id,value:v},attrs||{}),opts.map(o=>{const a=Array.isArray(o)?o:[o,o];return h('option',{value:a[0],selected:a[0]===v},a[1])}))}
+const fd=f=>Object.fromEntries(new FormData(f).entries());
+
+/* ---------- rendering ---------- */
+let rq=0,pending=false;
+function queueRender(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;const a=document.activeElement;if(a&&a.closest&&a.closest('#app')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pending=true;return}render()})}
+document.addEventListener('focusout',()=>{if(pending)setTimeout(()=>{const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){pending=false;render()}},60)});
+function go(view,extra){Object.assign(ui,{view,quiz:null},extra||{});render();scrollTo(0,0)}
+function openDept(id,tab){go('dept',{deptId:id,tab:tab||'overview'})}
+function openProfile(u){go('profile',{profileId:u})}
+
+function render(){
+  const app=$('#app'),y=scrollY;app.replaceChildren();
+  if(!db||!uid){app.append(loginScreen());return}
+  const ready=confirmed.profiles&&Object.keys(COLS).every(k=>loaded[k]);
+  if(!ready){app.append(h('div',{class:'center'},stale?'Saved data cannot be reached yet. Keep this page open; it loads when the connection returns.':'Loading…'));return}
+  if(!S.profiles[uid]){app.append(onboarding());return}
+  app.append(header(),h('main',{class:'wrap'},h('div',{class:'small muted'},'MULTIPLAYER BETA • Roblox roleplay only • Not real-world certification'),canWrite===false?h('div',{class:'safety'},'Read-only access.'):null,body()));
+  scrollTo(0,y)}
+
+function header(){
+  const items=[['home','Home'],['depts','Departments'],['members','Members'],['profile','My profile']];
+  return h('header',{class:'hdr'},h('div',{class:'hdr-in'},
+    h('button',{class:'brand',type:'button',onclick:()=>go('home')},flame(),'Firehouse Academy'),
+    h('nav',{class:'nav','aria-label':'Main'},items.map(([v,l])=>h('button',{type:'button','aria-current':(ui.view===v||(v==='profile'&&ui.view==='profile'&&ui.profileId===uid)||(v==='depts'&&ui.view==='dept'))?'page':null,onclick:()=>v==='profile'?openProfile(uid):go(v)},l))),
+    h('span',{class:'me'},nameOf(uid)),btn('Sign out',async()=>{try{await api('/api/logout',{});location.reload()}catch(e){toast(e.message)}},'sm')))}
+
+function body(){
+  if(ui.quiz)return quizScreen();
+  if(ui.builder)return builderScreen();
+  if(ui.sbuilder)return scenarioBuilder();
+  switch(ui.view){case'depts':return deptsView();case'dept':return S.depts[ui.deptId]?deptView(S.depts[ui.deptId]):deptsView();case'members':return membersView();case'profile':return profileView(ui.profileId||uid);default:return homeView()}}
+
+/* ---------- onboarding ---------- */
+function onboarding(){
+  const f=h('form',{class:'form',onsubmit:async e=>{e.preventDefault();const v=fd(f);const rb=(v.roblox||'').trim(),name=rb;
+      if(!name)return toast('Add a display name.');
+      if(!/^[A-Za-z0-9_]{3,20}$/.test(rb))return toast('Roblox usernames use 3 to 20 letters, numbers or underscores.');
+      if(v.robloxId&&!/^\d{1,15}$/.test(v.robloxId.trim()))return toast('The Roblox user ID is numbers only.');
+      if(!v.agree)return toast('Please tick the safety box.');
+      await w(()=>db.doc('profiles/'+uid).set({name,roblox:rb,robloxId:(v.robloxId||'').trim(),createdAt:Date.now()}),'Welcome to the academy!')}},
+    
+    field('Roblox username',txt('roblox','','Your Roblox name')),
+    field('Roblox user ID (optional)',txt('robloxId','','Digits from your profile link'),'Open your Roblox profile and copy the number in the link. It lets others open your real profile.'),
+    h('label',{class:'wide row'},h('input',{type:'checkbox',name:'agree',id:'agree'}),'I will not share my real name, address, school or phone number on this site.'),
+    h('div',{class:'wide'},h('button',{class:'btn primary',type:'submit'},'Create my account')));
+  return h('div',{class:'wrap'},h('div',{class:'card stack'},h('div',{class:'row'},flame(),h('h1',null,'Join Firehouse Academy')),
+    h('p',{class:'muted'},'Train for your Roblox fire department. Take 10-question quizzes, earn certifications and build a record other members can see.'),
+    h('div',{class:'safety'},'Use only your Roblox username. Never post personal information.'),f))}
+
+/* ---------- home ---------- */
+function homeView(){
+  const mine=myDepts(),ids=mine.map(m=>m.deptId);
+  const assigned=Object.values(S.assigns).filter(a=>ids.includes(a.deptId)&&(a.to==='all'||(Array.isArray(a.to)&&a.to.includes(uid)))&&S.quizzes[a.quizId]&&!doneFor(uid,a)).sort(byNew);
+  const today=todayISO();
+  const evs=Object.values(S.events).filter(e=>ids.includes(e.deptId)&&e.date>=today).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,6);
+  const certs=Object.values(S.certs).filter(c=>c.uid===uid).sort(byNew).slice(0,4);
+  return h('div',{class:'stack'},
+    h('section',{class:'hero'},h('div',{class:'hero-in'},h('div',{class:'eyebrow'},'Firehouse Academy'),h('h1',null,'Suit up, '+nameOf(uid)),
+      h('p',null,'Run your drills, earn your certifications and move up the ranks with your crew.'),
+      h('div',{class:'row'},btn('Find a department',()=>go('depts'),'primary'),btn('Start a department',()=>go('depts',{showCreate:true})))),
+      h('div',{class:'stats'},stat(Object.values(S.certs).filter(c=>c.uid===uid).length,'Certifications'),stat(assigned.length,'Trainings due'),stat(mine.length,'Departments'))),
+    mine.length?null:h('div',{class:'empty'},'You are not in a department yet. Join one or start your own.'),
+    h('div',{class:'grid'},
+      h('section',{class:'card'},h('h3',null,'Your departments'),mine.length?h('div',{class:'list'},mine.map(m=>{const D=S.depts[m.deptId];return h('div',{class:'item'},h('div',{class:'grow'},h('b',null,D.name),' ',pill(roleOf(D.id).name)),btn('Open',()=>openDept(D.id),'sm'))})):h('p',{class:'muted'},'Nothing yet.')),
+      h('section',{class:'card'},h('h3',null,'Assigned to you'),assigned.length?h('div',{class:'list'},assigned.map(a=>{const q=S.quizzes[a.quizId];return h('div',{class:'item'},h('div',{class:'grow'},h('b',null,q.title),h('div',{class:'small muted'},S.depts[a.deptId].name+(a.due?' · due '+fmtISO(a.due):''))),btn('Start',()=>startQuiz(q),'sm primary'))})):h('p',{class:'muted'},'No trainings waiting.')),
+      h('section',{class:'card'},h('h3',null,'Coming up'),evs.length?h('div',{class:'list'},evs.map(e=>h('div',{class:'item'},h('div',{class:'grow'},h('b',null,e.title),h('div',{class:'small muted'},fmtISO(e.date)+(e.time?' at '+e.time:'')+' · '+S.depts[e.deptId].name)),pill(e.type||'Event')))):h('p',{class:'muted'},'No events on the calendar.')),
+      h('section',{class:'card'},h('h3',null,'Latest certifications'),certs.length?h('div',{class:'stack'},certs.map(certCard)):h('p',{class:'muted'},'Pass a quiz to earn your first certification.'))))}
+
+function certCard(c){
+  const D=S.depts[c.deptId];
+  const how=c.source==='quiz'?'Earned in training':c.source==='issued'?'Issued by '+nameOf(c.issuedBy):'Self-reported';
+  return h('div',{class:'cert'},h('b',null,c.name),h('div',{class:'small muted'},(D?D.name:'Former department')+' · '+fmt(c.at)),h('div',null,pill(how,c.source==='self'?'warn':'ok')))}
+
+/* ---------- departments ---------- */
+function deptsView(){
+  const list=Object.values(S.depts).sort((a,b)=>a.name.localeCompare(b.name));
+  return h('div',{class:'stack'},
+    h('div',{class:'row between'},h('h1',null,'Departments'),btn(ui.showCreate?'Close':'Start a department',()=>{ui.showCreate=!ui.showCreate;render()},'primary')),
+    ui.showCreate?createDeptForm():null,
+    list.length?h('div',{class:'grid'},list.map(D=>{
+      const n=Object.values(S.members).filter(m=>m.deptId===D.id).length,mem=memberOf(D.id);
+      return h('section',{class:'card stack'},h('div',{class:'row between'},h('h3',null,D.name),D.tag?pill(D.tag):null),
+        h('p',{class:'muted small'},D.desc||'No description yet.'),
+        h('div',{class:'small muted'},n+' member'+(n===1?'':'s')+' · Owner: '+nameOf(D.ownerId)),
+        h('div',{class:'row'},mem?btn('Open',()=>openDept(D.id),'primary sm'):btn('Join',()=>joinDept(D),'primary sm'),mem?pill(roleOf(D.id).name):null))})):empty('No departments yet. Start the first one!'))}
+
+function createDeptForm(){
+  const f=h('form',{class:'card form',onsubmit:async e=>{e.preventDefault();const v=fd(f),name=(v.name||'').trim();if(!name)return toast('Give the department a name.');
+    const ref=col('depts').doc(),id=ref.id;
+    const ok=await w(async()=>{
+      await ref.set({name,tag:(v.tag||'').trim().toUpperCase(),desc:(v.desc||'').trim(),ownerId:uid,roles:defaultRoles(),createdAt:Date.now()});
+      await db.collection('members').doc(id+'_'+uid).set({deptId:id,uid,roleId:'owner',at:Date.now()});
+      for(const q of STARTER_QUIZZES)await col('quizzes').doc().set({deptId:id,title:q.title,desc:q.desc,certName:q.certName,passPct:80,questions:q.questions.map(a=>({q:a[0],o:a[1],a:a[2]})),createdBy:uid,at:Date.now()});
+      await addStarterScenarios(id);
+      for(const d of STARTER_DOCS)await col('sops').doc().set({deptId:id,kind:d.kind,title:d.title,body:d.body,by:uid,at:Date.now()})},'Department created. Starter quizzes are in the Training tab.');
+    if(ok){ui.showCreate=false;openDept(id)}}},
+    field('Department name',txt('name','','Lakeview Fire Department')),
+    field('Short tag',txt('tag','','LFD',{maxlength:'6'})),
+    h('div',{class:'wide'},field('What is it about?',h('textarea',{id:'desc',name:'desc',placeholder:'Our Roblox fire department trains new recruits every Saturday.'}))),
+    h('div',{class:'wide row'},h('button',{class:'btn primary',type:'submit'},'Create department'),h('span',{class:'hint'},'You become the Owner. Three starter quizzes are added for you.')));
+  return f}
+async function addStarterScenarios(deptId){for(const s of STARTER_SCENARIOS)await col('quizzes').doc().set({deptId,type:'scenario',title:s.title,desc:s.desc,certName:s.certName,passPct:s.passPct,scenario:s.scenario,createdBy:uid,at:Date.now()})}
+async function joinDept(D){await w(()=>db.collection('members').doc(D.id+'_'+uid).set({deptId:D.id,uid,roleId:deptRoles(D.id).some(r=>r.id==='probie')?'probie':'member',at:Date.now()}),'You joined '+D.name+'.')}
+
+const TABS=[['overview','Overview'],['training','Training'],['calendar','Calendar'],['sops','SOPs and SOGs'],['inventory','Inventory'],['fleet','Fleet'],['requests','Repair requests'],['roster','Roster'],['roles','Roles']];
+function deptView(D){
+  const mem=memberOf(D.id),tab=mem?ui.tab:'overview';
+  return h('div',{class:'stack'},
+    h('div',{class:'row between'},h('div',{class:'stack',style:'gap:4px'},h('h1',null,D.name),h('div',{class:'row'},D.tag?pill(D.tag):null,mem?pill('You: '+roleOf(D.id).name,'ok'):pill('Not a member','warn'))),btn('All departments',()=>go('depts'),'sm')),
+    mem?h('div',{class:'tabs',role:'tablist'},TABS.map(([k,l])=>h('button',{type:'button',role:'tab','aria-current':String(tab===k),onclick:()=>{ui.tab=k;render()}},l))):null,
+    ({overview:tabOverview,training:tabTraining,calendar:tabCalendar,sops:tabSops,inventory:tabInventory,fleet:tabFleet,requests:tabRequests,roster:tabRoster,roles:tabRoles}[tab]||tabOverview)(D))}
+
+function tabOverview(D){
+  const mem=memberOf(D.id),members=Object.values(S.members).filter(m=>m.deptId===D.id);
+  const qn=Object.values(S.quizzes).filter(q=>q.deptId===D.id).length;
+  const open=Object.values(S.requests).filter(r=>r.deptId===D.id&&r.status!=='Done').length;
+  const leaders=members.filter(m=>!RANK_ONLY.includes(m.roleId)).sort((a,b)=>deptRoles(D.id).findIndex(r=>r.id===a.roleId)-deptRoles(D.id).findIndex(r=>r.id===b.roleId));
+  const r=roleOf(D.id);
+  return h('div',{class:'grid'},
+    h('section',{class:'card stack'},h('h3',null,'About'),h('p',null,D.desc||'No description yet.'),
+      h('div',{class:'row'},pill(members.length+' members'),pill(qn+' quizzes'),pill(open+' open repairs',open?'warn':'')),
+      !mem?btn('Join this department',()=>joinDept(D),'primary'):D.ownerId!==uid?delBtn('Leave department',async()=>{await w(()=>db.collection('members').doc(D.id+'_'+uid).delete(),'You left the department.');go('depts')}):null),
+    h('section',{class:'card'},h('h3',null,'Leadership'),leaders.length?h('div',{class:'list'},leaders.map(m=>h('div',{class:'item'},h('div',{class:'row'},avatar(nameOf(m.uid)),h('a',{href:'#',onclick:e=>{e.preventDefault();openProfile(m.uid)}},nameOf(m.uid))),pill(roleOf(D.id,m.uid).name)))):h('p',{class:'muted'},'No officers yet.')),
+    mem&&r?h('section',{class:'card'},h('h3',null,'What you can do'),r.perms.length?h('div',{class:'row'},r.perms.map(p=>pill(permLabel[p]||p,'ok'))):h('p',{class:'muted'},'Take quizzes, view the calendar, read SOPs and send repair requests.')):null)}
+
+/* ---------- training ---------- */
+function bestScore(u,qid){const rs=Object.values(S.results).filter(r=>r.uid===u&&r.quizId===qid);return rs.length?Math.max(...rs.map(r=>Math.round(r.score/r.total*100))):null}
+function startQuiz(q){
+  if(q.type==='scenario'){ui.quiz={q,scenario:true,log:[],fb:null,done:false};enterNode(ui.quiz,q.scenario.start)}
+  else ui.quiz={q,i:0,picks:[],sel:null,done:false};
+  render();scrollTo(0,0)}
+function tabTraining(D){
+  const qs=Object.values(S.quizzes).filter(q=>q.deptId===D.id).sort(byNew);
+  const members=Object.values(S.members).filter(m=>m.deptId===D.id);
+  const asg=Object.values(S.assigns).filter(a=>a.deptId===D.id).sort(byNew);
+  const res=Object.values(S.results).filter(r=>r.deptId===D.id).sort(byNew).slice(0,20);
+  return h('div',{class:'stack'},
+    h('div',{class:'row'},can(D.id,'create_quizzes')?btn('Create a scenario',()=>{ui.sbuilder=newScenarioBuilder(D.id);render();scrollTo(0,0)},'primary'):null,
+      can(D.id,'create_quizzes')&&!Object.values(S.quizzes).some(q=>q.deptId===D.id&&q.type==='scenario')?btn('Add starter scenarios',()=>w(()=>addStarterScenarios(D.id),'Starter scenarios added.')):null,
+      can(D.id,'create_quizzes')?btn('Create a quiz',()=>{ui.builder={deptId:D.id,title:'',cert:'',pass:80,qs:Array.from({length:10},()=>({q:'',o:['','','',''],a:0}))};render();scrollTo(0,0)},'primary'):null,
+      can(D.id,'send_trainings')?btn(ui.assignOpen?'Close':'Send a training',()=>{ui.assignOpen=!ui.assignOpen;render()},'primary'):null),
+    ui.assignOpen&&can(D.id,'send_trainings')?assignForm(D,qs,members):null,
+    qs.length?h('div',{class:'grid'},qs.map(q=>{const b=bestScore(uid,q.id),got=passedQuiz(uid,q.id);
+      return h('section',{class:'card stack'},h('div',{class:'row between'},h('h3',null,q.title),got?pill('Certified','ok'):b!=null?pill('Best '+b+'%','warn'):null),
+        h('p',{class:'muted small'},q.desc||''),q.type==='scenario'?h('div',{class:'small'},'Interactive scenario · '+Object.values(q.scenario.nodes).filter(n=>n.choices).length+' decision points · earns '):h('div',{class:'small'},q.questions.length+' questions · pass at '+q.passPct+'% · earns '),h('div',null,pill(q.certName,'ok')),
+        h('div',{class:'row'},btn(q.type==='scenario'?(got?'Play again':'Play scenario'):(got?'Retake':'Take the quiz'),()=>startQuiz(q),'primary sm'),can(D.id,'create_quizzes')?delBtn('Delete',()=>w(()=>col('quizzes').doc(q.id).delete(),'Quiz deleted.')):null))})):empty('No quizzes yet.'),
+    asg.length?h('section',{class:'card'},h('h3',null,'Sent trainings'),h('div',{class:'list'},asg.map(a=>{const q=S.quizzes[a.quizId];if(!q)return null;
+      const aud=a.to==='all'?members.map(m=>m.uid):a.to,done=aud.filter(u=>doneFor(u,a)).length;
+      return h('div',{class:'item'},h('div',{class:'grow'},h('b',null,q.title,' ',a.repeat==='monthly'?pill('Every month','warn'):null),h('div',{class:'small muted'},(a.to==='all'?'Everyone':aud.length+' people')+(a.due?' · due '+fmtISO(a.due):'')+' · sent by '+nameOf(a.by)),h('div',{class:'bar',style:'margin-top:6px'},h('i',{style:'width:'+(aud.length?Math.round(done/aud.length*100):0)+'%'}))),pill(done+' of '+aud.length+' done',done===aud.length?'ok':''),can(D.id,'send_trainings')?delBtn('Remove',()=>w(()=>col('assigns').doc(a.id).delete())):null)}))):null,
+    can(D.id,'view_all_results')?h('section',{class:'card'},h('h3',null,'Recent results'),res.length?h('div',{class:'table-wrap'},h('table',null,h('thead',null,h('tr',null,['Member','Quiz','Score','When'].map(x=>h('th',null,x)))),h('tbody',null,res.map(r=>h('tr',null,h('td',null,nameOf(r.uid)),h('td',null,r.quizTitle),h('td',null,Math.round(r.score/r.total*100)+'% ',pill(r.passed?'Pass':'Retry',r.passed?'ok':'warn')),h('td',null,fmt(r.at))))))):h('p',{class:'muted'},'No attempts yet.')):null)}
+
+function assignForm(D,qs,members){
+  const f=h('form',{class:'card form',onsubmit:async e=>{e.preventDefault();const v=fd(f);if(!v.quiz)return toast('Pick a quiz.');
+    const picks=[...f.querySelectorAll('input[name=who]:checked')].map(x=>x.value);
+    if(v.aud==='pick'&&!picks.length)return toast('Pick at least one member.');
+    const ok=await w(()=>col('assigns').doc().set({deptId:D.id,quizId:v.quiz,to:v.aud==='all'?'all':picks,due:v.freq==='monthly'?'':(v.due||''),repeat:v.freq==='monthly'?'monthly':'',dueDay:Math.min(28,Math.max(1,parseInt(v.dueDay,10)||25)),by:uid,at:Date.now()}),'Training sent.');if(ok){ui.assignOpen=false;render()}}},
+    field('Quiz or scenario',sel('quiz',[['','Choose a training']].concat(qs.map(q=>[q.id,(q.type==='scenario'?'Scenario: ':'Quiz: ')+q.title])),'')),
+    field('How often',sel('freq',[['once','One time'],['monthly','Every month']],'once')),
+    field('Due date (one time)',h('input',{type:'date',id:'due',name:'due'})),
+    field('Due day of the month (monthly)',h('input',{type:'number',id:'dueDay',name:'dueDay',min:'1',max:'28',value:'25'}),'Members redo it every month. It shows on the calendar and resets on the 1st.'),
+    h('div',{class:'wide row'},h('label',{class:'row'},h('input',{type:'radio',name:'aud',value:'all',checked:true}),'Everyone'),h('label',{class:'row'},h('input',{type:'radio',name:'aud',value:'pick'}),'Pick members')),
+    h('div',{class:'wide perm-grid'},members.map(m=>h('label',null,h('input',{type:'checkbox',name:'who',value:m.uid}),nameOf(m.uid)))),
+    h('div',{class:'wide'},h('button',{class:'btn primary',type:'submit'},'Send training')));
+  return f}
+
+function quizScreen(){if(ui.quiz.saving)return h('section',{class:'card'},'Submitting your training record…');if(ui.quiz.scenario)return scenarioScreen();
+  const z=ui.quiz,Q=z.q,n=Q.questions.length;
+  if(z.done){
+    const pct=Math.round(z.score/n*100);
+    return h('div',{class:'stack'},h('section',{class:'card stack'},h('h1',null,z.passed?'You passed!':'Not quite yet'),
+      h('p',null,'You got '+z.score+' of '+n+' ('+pct+'%). Passing is '+Q.passPct+'%.'),
+      z.passed?h('div',{class:'cert'},h('b',null,Q.certName),h('div',{class:'small muted'},'Added to your profile')):h('p',{class:'muted'},'Review the answers below and try again.'),
+      h('div',{class:'row'},btn('Retake',()=>startQuiz(Q),'primary'),btn('Back to training',()=>{ui.quiz=null;render()}))),
+      h('section',{class:'card'},h('h3',null,'Review'),h('div',{class:'list'},Q.questions.map((x,i)=>{const a=z.review[i],ok=z.picks[i]===a;return h('div',{class:'item'},h('div',{class:'grow'},h('b',null,(i+1)+'. '+x.q),h('div',{class:'small'},'Your answer: '+x.o[z.picks[i]]),ok?null:h('div',{class:'small',style:'color:var(--ok)'},'Correct answer: '+x.o[a])),pill(ok?'Correct':'Missed',ok?'ok':'bad'))}))))}
+  const x=Q.questions[z.i],last=z.i===n-1;
+  return h('div',{class:'stack',style:'max-width:680px'},h('div',{class:'row between'},h('h2',null,Q.title),btn('Exit',()=>{ui.quiz=null;render()},'sm')),
+    h('div',{class:'bar'},h('i',{style:'width:'+Math.round(z.i/n*100)+'%'})),
+    h('div',{class:'muted small'},'Question '+(z.i+1)+' of '+n),
+    h('section',{class:'card stack'},h('h3',null,x.q),h('div',{class:'stack'},x.o.map((o,i)=>h('button',{type:'button',class:'opt','aria-pressed':String(z.sel===i),onclick:()=>{z.sel=i;render()}},String.fromCharCode(65+i)+'.  '+o)))),
+    h('div',null,h('button',{class:'btn primary',type:'button',disabled:z.sel==null,onclick:()=>{z.picks[z.i]=z.sel;z.sel=null;if(last)finishQuiz();else{z.i++;render()}}},last?'Finish':'Next')))}
+async function finishQuiz(){const z=ui.quiz;z.saving=true;render();try{const r=await api('/api/grade',{quizId:z.q.id,picks:z.picks});Object.assign(z,r,{done:true});await refresh()}catch(e){toast(e.message);z.i=z.q.questions.length-1;z.sel=z.picks[z.i]}finally{z.saving=false;render();scrollTo(0,0)}}
+
+function builderScreen(){
+  const B=ui.builder;
+  return h('div',{class:'stack',style:'max-width:760px'},h('div',{class:'row between'},h('h1',null,'Create a quiz'),btn('Cancel',()=>{ui.builder=null;render()},'sm')),
+    h('section',{class:'card form'},
+      field('Quiz title',txt('b-title',B.title,'Hose Basics',{oninput:e=>{B.title=e.target.value}})),
+      field('Certification earned',txt('b-cert',B.cert,'Hose Operator',{oninput:e=>{B.cert=e.target.value}})),
+      field('Pass mark (%)',h('input',{type:'number',id:'b-pass',name:'b-pass',min:'50',max:'100',value:B.pass,oninput:e=>{B.pass=Number(e.target.value)}}))),
+    B.qs.map((x,i)=>h('section',{class:'q-block'},h('b',null,'Question '+(i+1)),
+      txt('b-q'+i,x.q,'Type the question',{oninput:e=>{x.q=e.target.value}}),
+      x.o.map((o,j)=>h('div',{class:'opt-row'},h('input',{type:'radio',name:'b-a'+i,id:'b-a'+i+'-'+j,checked:x.a===j,onchange:()=>{x.a=j}}),txt('b-o'+i+'-'+j,o,'Answer '+String.fromCharCode(65+j)+(x.a===j?' (correct)':''),{oninput:e=>{x.o[j]=e.target.value}}))),
+      h('span',{class:'hint'},'Tick the circle beside the correct answer.'))),
+    h('div',null,h('button',{class:'btn primary',type:'button',onclick:saveQuiz},'Save quiz')))}
+async function saveQuiz(){
+  const B=ui.builder;if(!B.title.trim()||!B.cert.trim())return toast('Add a title and a certification name.');
+  if(!(B.pass>=50&&B.pass<=100))return toast('Pass mark must be between 50 and 100.');
+  for(let i=0;i<B.qs.length;i++){const x=B.qs[i];if(!x.q.trim()||x.o.some(o=>!o.trim()))return toast('Question '+(i+1)+' needs a question and four answers.')}
+  const ok=await w(()=>col('quizzes').doc().set({deptId:B.deptId,title:B.title.trim(),desc:'',certName:B.cert.trim(),passPct:B.pass,questions:B.qs.map(x=>({q:x.q.trim(),o:x.o.map(o=>o.trim()),a:x.a})),createdBy:uid,at:Date.now()}),'Quiz saved.');
+  if(ok){ui.builder=null;render();scrollTo(0,0)}}
+
+/* ---------- interactive scenarios ---------- */
+const shuf=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r};
+function enterNode(z,id){z.node=id;const n=z.q.scenario.nodes[id];z.order=n&&n.choices?shuf(n.choices.map((_,i)=>i)):[]}
+function scenarioScreen(){
+  const z=ui.quiz,Q=z.q,N=Q.scenario.nodes,node=N[z.node]||{end:'lose',text:'This scenario step is missing.'};
+  const head=h('div',{class:'row between'},h('h2',null,Q.title),h('div',{class:'row'},pill('Scenario'),btn('Exit',()=>{ui.quiz=null;render()},'sm')));
+  if(z.done){
+    const pct=Math.round(z.score/z.total*100);
+    return h('div',{class:'stack',style:'max-width:680px'},head,
+      h('section',{class:'card stack'},h('h1',null,z.passed?'Scenario complete!':z.won?'Finished, but too many risky calls':'Scenario failed'),
+        h('p',null,node.text),
+        h('p',{class:'muted'},z.score+' of '+z.total+' decisions were good ('+pct+'%). To pass you need '+Q.passPct+'% and a safe finish.'),
+        z.passed?h('div',{class:'cert'},h('b',null,Q.certName),h('div',{class:'small muted'},'Added to your profile')):h('p',{class:'muted'},'Look over your decisions below, then try again.'),
+        h('div',{class:'row'},btn('Play again',()=>startQuiz(Q),'primary'),btn('Back to training',()=>{ui.quiz=null;render()}))),
+      h('section',{class:'card'},h('h3',null,'Your decisions'),h('div',{class:'list'},z.log.map((l,i)=>h('div',{class:'item'},h('div',{class:'grow'},h('b',null,(i+1)+'. '+l.t)),pill(l.ok?'Good call':'Risky',l.ok?'ok':'bad'))))))}
+  if(z.fb){
+    return h('div',{class:'stack',style:'max-width:680px'},head,
+      h('section',{class:'card stack'},pill(z.fb.ok?'Good call':'Not the best choice',z.fb.ok?'ok':'warn'),
+        h('p',null,h('b',null,'You chose: '),z.fb.t),h('p',null,z.fb.fb),
+        h('div',null,btn('Continue',()=>{const to=z.fb.to;z.fb=null;enterNode(z,to);if(N[to]&&N[to].end)finishScenario();else render()},'primary'))))}
+  return h('div',{class:'stack',style:'max-width:680px'},head,
+    h('section',{class:'card stack scene'},h('div',{class:'lbl'},'Dispatch: what do you do?'),h('p',{style:'font-size:1.08rem'},node.text),
+      h('div',{class:'stack'},z.order.map(i=>{const c=node.choices[i];return h('button',{type:'button',class:'opt',onclick:()=>{z.log.push({t:c.t,ok:!!c.ok,index:i});z.fb=c;render()}},c.t)}))))}
+async function finishScenario(){const z=ui.quiz;z.saving=true;render();try{const r=await api('/api/grade',{quizId:z.q.id,picks:z.log.map(l=>l.index)});Object.assign(z,r,{done:true});await refresh()}catch(e){toast(e.message);ui.quiz=null}finally{z.saving=false;render();scrollTo(0,0)}}
+
+const blankStep=()=>({s:'',best:'',bestFb:'',w1:'',w1Fb:'',w2:'',w2Fb:''});
+const newScenarioBuilder=deptId=>({deptId,title:'',cert:'',pass:70,end:'',steps:[blankStep(),blankStep(),blankStep()]});
+function scenarioBuilder(){
+  const B=ui.sbuilder,inp=(id,val,ph,set)=>txt(id,val,ph,{oninput:e=>{set(e.target.value)}});
+  return h('div',{class:'stack',style:'max-width:760px'},
+    h('div',{class:'row between'},h('h1',null,'Create a scenario'),btn('Cancel',()=>{ui.sbuilder=null;render()},'sm')),
+    h('p',{class:'muted'},'Write a short story with decisions. Each step has one best choice that moves the story on and one or two risky choices. A risky choice explains what goes wrong, then the player tries that step again.'),
+    h('section',{class:'card form'},
+      field('Scenario title',inp('sb-title',B.title,'Car fire on the highway',v=>{B.title=v})),
+      field('Certification earned',inp('sb-cert',B.cert,'Vehicle Fire Safety',v=>{B.cert=v})),
+      field('Pass mark (%)',h('input',{type:'number',id:'sb-pass',name:'sb-pass',min:'50',max:'100',value:B.pass,oninput:e=>{B.pass=Number(e.target.value)}}))),
+    B.steps.map((st,i)=>h('section',{class:'q-block'},
+      h('div',{class:'row between'},h('b',null,'Step '+(i+1)),B.steps.length>2?btn('Remove step',()=>{B.steps.splice(i,1);render()},'sm danger'):null),
+      field('What is happening?',h('textarea',{id:'sb-s'+i,name:'sb-s'+i,value:st.s,placeholder:'Describe the situation and ask what the player does.',oninput:e=>{st.s=e.target.value}})),
+      h('div',{class:'form'},
+        field('Best choice',inp('sb-b'+i,st.best,'The right thing to do',v=>{st.best=v})),
+        field('Why it works',inp('sb-bf'+i,st.bestFb,'Shown after they pick it',v=>{st.bestFb=v})),
+        field('Risky choice 1',inp('sb-w1'+i,st.w1,'A tempting mistake',v=>{st.w1=v})),
+        field('What goes wrong',inp('sb-w1f'+i,st.w1Fb,'Shown after they pick it',v=>{st.w1Fb=v})),
+        field('Risky choice 2 (optional)',inp('sb-w2'+i,st.w2,'Another mistake',v=>{st.w2=v})),
+        field('What goes wrong',inp('sb-w2f'+i,st.w2Fb,'Shown after they pick it',v=>{st.w2Fb=v}))))),
+    h('div',{class:'row'},B.steps.length<8?btn('Add a step',()=>{B.steps.push(blankStep());render()}):null),
+    h('section',{class:'card'},field('How does it end?',h('textarea',{id:'sb-end',name:'sb-end',value:B.end,placeholder:'What happens when the player gets everything right.',oninput:e=>{B.end=e.target.value}}))),
+    h('div',null,h('button',{class:'btn primary',type:'button',onclick:saveScenario},'Save scenario')))}
+async function saveScenario(){
+  const B=ui.sbuilder;if(!B.title.trim()||!B.cert.trim())return toast('Add a title and a certification name.');
+  if(!(B.pass>=50&&B.pass<=100))return toast('Pass mark must be between 50 and 100.');
+  for(let i=0;i<B.steps.length;i++){const s=B.steps[i];if(!s.s.trim()||!s.best.trim()||!s.w1.trim())return toast('Step '+(i+1)+' needs a situation, a best choice and one risky choice.')}
+  const nodes={};
+  B.steps.forEach((s,i)=>{const next=i<B.steps.length-1?'s'+(i+1):'win';
+    const ch=[{t:s.best.trim(),to:next,ok:true,fb:s.bestFb.trim()||'Good call.'},{t:s.w1.trim(),to:'s'+i,ok:false,fb:s.w1Fb.trim()||'That is risky. Try again.'}];
+    if(s.w2.trim())ch.push({t:s.w2.trim(),to:'s'+i,ok:false,fb:s.w2Fb.trim()||'That is risky. Try again.'});
+    nodes['s'+i]={text:s.s.trim(),choices:ch}});
+  nodes.win={end:'win',text:B.end.trim()||'You handled the call well.'};
+  const ok=await w(()=>col('quizzes').doc().set({deptId:B.deptId,type:'scenario',title:B.title.trim(),desc:'',certName:B.cert.trim(),passPct:B.pass,scenario:{start:'s0',nodes},createdBy:uid,at:Date.now()}),'Scenario saved.');
+  if(ok){ui.sbuilder=null;render();scrollTo(0,0)}}
+
+/* ---------- calendar ---------- */
+function tabCalendar(D){
+  if(!ui.cal)ui.cal=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+  const m=ui.cal,y=m.getFullYear(),mo=m.getMonth(),first=new Date(y,mo,1),start=new Date(y,mo,1-first.getDay()),today=todayISO();
+  const evs=Object.values(S.events).filter(e=>e.deptId===D.id).concat(Object.values(S.assigns).filter(a=>a.deptId===D.id&&a.repeat==='monthly'&&S.quizzes[a.quizId]).map(a=>({virtual:true,deptId:D.id,title:'Training due: '+S.quizzes[a.quizId].title,date:y+'-'+pad(mo+1)+'-'+pad(Math.min(a.dueDay||25,new Date(y,mo+1,0).getDate())),type:'Monthly'})));
+  const by={};evs.forEach(e=>{(by[e.date]=by[e.date]||[]).push(e)});
+  const cells=[];for(let i=0;i<42;i++){const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),k=isoDate(d),list=by[k]||[];
+    cells.push(h('button',{type:'button',class:'day'+(d.getMonth()!==mo?' off':'')+(k===today?' today':'')+(ui.calSel===k?' sel':''),onclick:()=>{ui.calSel=k;render()},'aria-label':fmtISO(k)+(list.length?', '+list.length+' events':'')},h('span',{class:'n'},d.getDate()),list.slice(0,2).map(e=>h('span',{class:'ev'},e.title)),list.length>2?h('span',{class:'small muted'},'+'+(list.length-2)):null))}
+  const shown=ui.calSel?evs.filter(e=>e.date===ui.calSel):evs.filter(e=>e.date.slice(0,7)===y+'-'+pad(mo+1));
+  shown.sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+  return h('div',{class:'stack'},
+    h('div',{class:'row between'},h('h2',null,m.toLocaleDateString(undefined,{month:'long',year:'numeric'})),h('div',{class:'row'},btn('Previous',()=>{ui.cal=new Date(y,mo-1,1);ui.calSel=null;render()},'sm'),btn('Today',()=>{ui.cal=new Date(new Date().getFullYear(),new Date().getMonth(),1);ui.calSel=null;render()},'sm'),btn('Next',()=>{ui.cal=new Date(y,mo+1,1);ui.calSel=null;render()},'sm'))),
+    h('div',{class:'cal'},['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>h('div',{class:'dh'},x)),cells),
+    h('section',{class:'card'},h('h3',null,ui.calSel?fmtISO(ui.calSel):'This month'),shown.length?h('div',{class:'list'},shown.map(e=>h('div',{class:'item'},h('div',{class:'grow'},h('b',null,e.title),h('div',{class:'small muted'},fmtISO(e.date)+(e.time?' at '+e.time:'')),e.notes?h('div',{class:'small'},e.notes):null),pill(e.type||'Event'),(!e.virtual&&can(D.id,'edit_calendar'))?delBtn('Delete',()=>w(()=>col('events').doc(e.id).delete())):null))):h('p',{class:'muted'},'Nothing scheduled.')),
+    can(D.id,'edit_calendar')?(()=>{const f=h('form',{class:'card form',onsubmit:async e=>{e.preventDefault();const v=fd(f);if(!v.title.trim()||!v.date)return toast('Add a title and a date.');
+      if(await w(()=>col('events').doc().set({deptId:D.id,title:v.title.trim(),date:v.date,time:v.time||'',type:v.type,notes:(v.notes||'').trim(),by:uid,at:Date.now()}),'Event added.'))f.reset()}},
+      h('h3',{class:'wide'},'Add an event'),field('Title',txt('title','','Saturday drill')),field('Date',h('input',{type:'date',id:'date',name:'date',value:ui.calSel||today})),field('Time',h('input',{type:'time',id:'time',name:'time'})),field('Type',sel('type',['Training','Drill','Meeting','Event'],'Training')),
+      h('div',{class:'wide'},field('Notes',txt('notes','','Optional'))),h('div',{class:'wide'},h('button',{class:'btn primary',type:'submit'},'Add to calendar')));return f})():null)}
+
+/* ---------- SOPs / SOGs ---------- */
+function tabSops(D){
+  const docs=Object.values(S.sops).filter(x=>x.deptId===D.id).sort((a,b)=>a.kind.localeCompare(b.kind)||a.title.localeCompare(b.title)),ed=can(D.id,'edit_sops');
+  return h('div',{class:'stack'},
+    ed?docForm(D,null):null,
+    docs.length?h('section',{class:'card'},h('div',{class:'list'},docs.map(x=>h('div',{class:'item',style:'align-items:flex-start'},h('div',{class:'grow stack'},h('div',{class:'row'},pill(x.kind,x.kind==='SOP'?'ok':'warn'),h('b',null,x.title)),
+      ui.sopOpen===x.id?h('div',{style:'white-space:pre-wrap'},x.body):null,ui.sopOpen==='edit-'+x.id?docForm(D,x):null),
+      h('div',{class:'row'},btn(ui.sopOpen===x.id?'Hide':'Read',()=>{ui.sopOpen=ui.sopOpen===x.id?null:x.id;render()},'sm'),ed?btn('Edit',()=>{ui.sopOpen=ui.sopOpen==='edit-'+x.id?null:'edit-'+x.id;render()},'sm'):null,ed?delBtn('Delete',()=>w(()=>col('sops').doc(x.id).delete())):null))))):empty('No SOPs or SOGs yet.'))}
+function docForm(D,x){
+  const f=h('form',{class:x?'form':'card form',onsubmit:async e=>{e.preventDefault();const v=fd(f);if(!v.title.trim()||!v.body.trim())return toast('Add a title and some text.');
+    const data={deptId:D.id,kind:v.kind,title:v.title.trim(),body:v.body.trim(),by:uid,at:Date.now()};
+    const ok=await w(()=>x?col('sops').doc(x.id).set(data):col('sops').doc().set(data),'Saved.');if(ok){if(x)ui.sopOpen=null;else f.reset();render()}}},
+    x?null:h('h3',{class:'wide'},'Add an SOP or SOG'),
+    field('Type',sel('kind-'+(x?x.id:'new'),[['SOP','SOP (Standard Operating Procedure)'],['SOG','SOG (Standard Operating Guideline)']],x?x.kind:'SOP',{name:'kind'})),
+    field('Title',txt('title-'+(x?x.id:'new'),x?x.title:'','Ladder safety',{name:'title'})),
+    h('div',{class:'wide'},field('Text',h('textarea',{id:'body-'+(x?x.id:'new'),name:'body',value:x?x.body:'',placeholder:'Write the steps or rules here.'}))),
+    h('div',{class:'wide'},h('button',{class:'btn primary',type:'submit'},x?'Save changes':'Add')));
+  return f}
+
+/* ---------- inventory ---------- */
+function tabInventory(D){
+  const items=Object.values(S.inventory).filter(x=>x.deptId===D.id).sort((a,b)=>a.name.localeCompare(b.name)),ed=can(D.id,'manage_inventory');
+  return h('div',{class:'stack'},
+    items.length?h('section',{class:'card table-wrap'},h('table',null,h('thead',null,h('tr',null,['Item','Qty','Where','Condition',''].map(x=>h('th',null,x)))),h('tbody',null,items.map(x=>h('tr',null,h('td',null,h('b',null,x.name)),
+      h('td',null,h('div',{class:'row',style:'flex-wrap:nowrap'},ed?btn('−',()=>w(()=>col('inventory').doc(x.id).update({qty:Math.max(0,x.qty-1)})),'sm',{'aria-label':'Remove one '+x.name}):null,h('b',{class:'mono'},x.qty),ed?btn('+',()=>w(()=>col('inventory').doc(x.id).update({qty:x.qty+1})),'sm',{'aria-label':'Add one '+x.name}):null)),
+      h('td',null,x.where||'—'),h('td',null,pill(x.cond,x.cond==='Good'?'ok':x.cond==='Needs repair'?'warn':'bad')),h('td',null,ed?delBtn('Delete',()=>w(()=>col('inventory').doc(x.id).delete())):null)))))):empty('No inventory yet.'),
+    ed?(()=>{const f=h('form',{class:'card form',onsubmit:async e=>{e.preventDefault();const v=fd(f);if(!v.name.trim())return toast('Name the item.');
+      if(await w(()=>col('inventory').doc().set({deptId:D.id,name:v.name.trim(),qty:Math.max(0,parseInt(v.qty,10)||0),where:(v.where||'').trim(),cond:v.cond,at:Date.now()}),'Item added.'))f.reset()}},
+      h('h3',{class:'wide'},'Add an item'),field('Item',txt('name','','SCBA bottle')),field('Quantity',h('input',{type:'number',id:'qty',name:'qty',min:'0',value:'1'})),field('Stored at',txt('where','','Station 1 bay')),field('Condition',sel('cond',['Good','Needs repair','Out of service'],'Good')),
+      h('div',{class:'wide'},h('button',{class:'btn primary',type:'submit'},'Add item')));return f})():null)}
+
+/* ---------- fleet ---------- */
+function tabFleet(D){
+  const units=Object.values(S.fleet).filter(x=>x.deptId===D.id).sort((a,b)=>a.name.localeCompare(b.name)),ed=can(D.id,'manage_fleet');
+  const cls={'In service':'ok','Reserve':'','Out of service':'bad'};
+  return h('div',{class:'stack'},
+    units.length?h('div',{class:'grid'},units.map(x=>h('section',{class:'card stack'},h('div',{class:'row between'},h('h3',null,x.name),pill(x.type)),
+      ed?sel('st-'+x.id,['In service','Reserve','Out of service'],x.status,{'aria-label':'Status of '+x.name,onchange:e=>w(()=>col('fleet').doc(x.id).update({status:e.target.value}))}):pill(x.status,cls[x.status]),
+      x.notes?h('p',{class:'small muted'},x.notes):null,
+      ed?delBtn('Delete',()=>w(()=>col('fleet').doc(x.id).delete())):null))):empty('No vehicles yet.'),
+    ed?(()=>{const f=h('form',{class:'card form',onsubmit:async e=>{e.preventDefault();const v=fd(f);if(!v.name.trim())return toast('Name the unit.');
+      if(await w(()=>col('fleet').doc().set({deptId:D.id,name:v.name.trim(),type:v.type,status:v.status,notes:(v.notes||'').trim(),at:Date.now()}),'Unit added.'))f.reset()}},
+      h('h3',{class:'wide'},'Add a vehicle'),field('Unit name',txt('name','','Engine 1')),field('Type',sel('type',['Engine','Ladder','Rescue','Tender','Ambulance','Brush','Command','Boat'],'Engine')),field('Status',sel('status',['In service','Reserve','Out of service'],'In service')),field('Notes',txt('notes','','Optional')),
+      h('div',{class:'wide'},h('button',{class:'btn primary',type:'submit'},'Add vehicle')));return f})():null)}
+
+/* ---------- repair requests ---------- */
+function tabRequests(D){
+  const reqs=Object.values(S.requests).filter(x=>x.deptId===D.id).sort((a,b)=>(a.status==='Done')-(b.status==='Done')||byNew(a,b)),ed=can(D.id,'resolve_requests');
+  const f=h('form',{class:'card form',onsubmit:async e=>{e.preventDefault();const v=fd(f);if(!v.target.trim()||!v.desc.trim())return toast('Say what is broken and what is wrong.');
+    if(await w(()=>col('requests').doc().set({deptId:D.id,target:v.target.trim(),desc:v.desc.trim(),priority:v.priority,status:'Open',by:uid,at:Date.now()}),'Request sent.'))f.reset()}},
+    h('h3',{class:'wide'},'Request a repair'),field('What needs fixing?',txt('target','','Engine 2 siren')),field('Priority',sel('priority',['Low','Normal','Urgent'],'Normal')),
+    h('div',{class:'wide'},field('What is wrong?',h('textarea',{id:'desc',name:'desc',placeholder:'Describe the problem.'}))),h('div',{class:'wide'},h('button',{class:'btn primary',type:'submit'},'Send request')));
+  return h('div',{class:'stack'},f,reqs.length?h('section',{class:'card'},h('div',{class:'list'},reqs.map(x=>h('div',{class:'item'},h('div',{class:'grow'},h('div',{class:'row'},h('b',null,x.target),pill(x.priority,x.priority==='Urgent'?'bad':x.priority==='Low'?'':'warn')),h('div',null,x.desc),h('div',{class:'small muted'},'From '+nameOf(x.by)+' · '+fmt(x.at))),
+    ed?sel('rs-'+x.id,['Open','In progress','Done'],x.status,{'aria-label':'Status',onchange:e=>w(()=>col('requests').doc(x.id).update({status:e.target.value}))}):pill(x.status,x.status==='Done'?'ok':''),
+    ed||x.by===uid?delBtn('Delete',()=>w(()=>col('requests').doc(x.id).delete())):null)))):empty('No repair requests. Everything is working!'))}
+
+/* ---------- roster ---------- */
+function tabRoster(D){
+  const ms=Object.values(S.members).filter(m=>m.deptId===D.id&&S.profiles[m.uid]).sort((a,b)=>nameOf(a.uid).localeCompare(nameOf(b.uid))),roles=deptRoles(D.id);
+  return h('section',{class:'card'},h('div',{class:'list'},ms.map(m=>{const isOwn=m.uid===D.ownerId,n=Object.values(S.certs).filter(c=>c.uid===m.uid&&c.deptId===D.id).length;
+    return h('div',{class:'item',style:'align-items:flex-start'},h('div',{class:'row grow'},avatar(nameOf(m.uid)),h('div',null,h('a',{href:'#',onclick:e=>{e.preventDefault();openProfile(m.uid)}},nameOf(m.uid)),h('div',{class:'small muted'},n+' certification'+(n===1?'':'s')+' here'))),
+      h('div',{class:'row'},can(D.id,'assign_roles')&&!isOwn?sel('role-'+m.uid,roles.filter(r=>!r.locked).map(r=>[r.id,r.name]),m.roleId,{'aria-label':'Role for '+nameOf(m.uid),onchange:e=>w(()=>db.collection('members').doc(m.deptId+'_'+m.uid).update({roleId:e.target.value}),'Role updated.')}):pill(roleOf(D.id,m.uid).name),
+        can(D.id,'grant_certs')?btn('Give cert',()=>{ui.grantFor=ui.grantFor===m.uid?null:m.uid;render()},'sm'):null,
+        can(D.id,'manage_members')&&!isOwn&&m.uid!==uid?delBtn('Remove',()=>w(()=>db.collection('members').doc(m.deptId+'_'+m.uid).delete(),'Member removed.')):null),
+      ui.grantFor===m.uid?(()=>{const f=h('form',{class:'row',style:'width:100%',onsubmit:async e=>{e.preventDefault();const v=fd(f);if(!v.cert.trim())return toast('Type the certification name.');
+        const ok=await w(()=>col('certs').doc().set({uid:m.uid,deptId:D.id,name:v.cert.trim(),source:'issued',issuedBy:uid,at:Date.now()}),'Certification given.');if(ok){ui.grantFor=null;render()}}},txt('cert','','Certification name',{style:'flex:1'}),h('button',{class:'btn primary sm',type:'submit'},'Give'));return f})():null)})))}
+
+/* ---------- roles ---------- */
+function tabRoles(D){
+  const ed=D.ownerId===uid,roles=deptRoles(D.id);
+  const save=(nr,msg)=>w(()=>col('depts').doc(D.id).update({roles:nr}),msg);
+  return h('div',{class:'stack'},
+    !ed?h('p',{class:'muted'},'Only the department owner can edit role permissions.'):null,
+    roles.map((r,ri)=>h('section',{class:'card stack'},h('div',{class:'row between'},ed&&!r.locked?txt('rn-'+r.id,r.name,'Role name',{style:'max-width:260px;font-weight:700','aria-label':'Role name',onchange:e=>{const v=e.target.value.trim();if(v)save(roles.map(x=>x.id===r.id?Object.assign({},x,{name:v}):x),'Role renamed.')}}):h('h3',null,r.name),r.locked?pill('Always has every permission','ok'):ed&&r.id!=='member'?delBtn('Delete role',async()=>{
+        const mems=Object.values(S.members).filter(m=>m.deptId===D.id&&m.roleId===r.id);
+        await w(async()=>{for(const m of mems)await db.collection('members').doc(m.deptId+'_'+m.uid).update({roleId:'member'});await col('depts').doc(D.id).update({roles:roles.filter(x=>x.id!==r.id)})},'Role deleted.')}):null),
+      h('div',{class:'perm-grid'},PERMS.map(([k,l])=>h('label',null,h('input',{type:'checkbox',id:'p-'+r.id+'-'+k,checked:r.perms.includes(k),disabled:!ed||r.locked,onchange:e=>{const nr=roles.map(x=>x.id===r.id?Object.assign({},x,{perms:e.target.checked?x.perms.concat(k):x.perms.filter(p=>p!==k)}):x);save(nr)}}),l))))),
+    ed&&ROLE_TEMPLATES.some(t=>!roles.some(r=>r.id===t.id))?h('div',{class:'card row between'},h('span',{class:'muted'},'Add the standard ranks and training roles: Chief, Deputy Chief, Captain, Lieutenant, Firefighter, Probie and more.'),btn('Add standard roles',()=>save(roles.concat(ROLE_TEMPLATES.filter(t=>!roles.some(r=>r.id===t.id))),'Standard roles added.'),'primary')):null,
+    ed?(()=>{const f=h('form',{class:'card row',onsubmit:async e=>{e.preventDefault();const v=fd(f),name=(v.name||'').trim();if(!name)return toast('Name the role.');
+      if(await save(roles.concat([{id:'r'+Date.now().toString(36),name,perms:[]}]),'Role added. Tick its permissions above.'))f.reset()}},
+      txt('name','','New role, like Probationary Member',{style:'flex:1;min-width:200px'}),h('button',{class:'btn primary',type:'submit'},'Add role'));return f})():null)}
+
+/* ---------- members & profiles ---------- */
+function membersView(){
+  const ps=Object.entries(S.profiles).filter(([id])=>id===uid||myDepts().some(m=>memberOf(m.deptId,id))).map(([id,p])=>Object.assign({},p,{id})).sort((a,b)=>a.name.localeCompare(b.name));
+  const rows=ps.map(p=>{const ds=Object.values(S.members).filter(m=>m.uid===p.id&&S.depts[m.deptId]),n=Object.values(S.certs).filter(c=>c.uid===p.id).length;
+    const row=h('div',{class:'item'},h('div',{class:'row grow'},avatar(p.name),h('div',null,h('a',{href:'#',onclick:e=>{e.preventDefault();openProfile(p.id)}},p.name),h('div',{class:'small muted'},'@'+p.roblox+(ds.length?' · '+ds.map(m=>S.depts[m.deptId].tag||S.depts[m.deptId].name).join(', '):'')))),pill(n+' cert'+(n===1?'':'s'),n?'ok':''));
+    row.dataset.s=(p.name+' '+p.roblox).toLowerCase();return row});
+  return h('div',{class:'stack'},h('h1',null,'Members'),
+    h('input',{type:'text',id:'member-search',placeholder:'Search by name or Roblox username','aria-label':'Search members',oninput:e=>{const q=e.target.value.toLowerCase();rows.forEach(r=>{r.hidden=!r.dataset.s.includes(q)})}}),
+    h('section',{class:'card'},rows.length?h('div',{class:'list'},rows):h('p',{class:'muted'},'No members yet.')))}
+
+function profileView(u){
+  const p=S.profiles[u];if(u!==uid&&!myDepts().some(m=>memberOf(m.deptId,u)))return empty('Profile is restricted to shared department members.');if(!p)return empty('That member could not be found.');
+  const me=u===uid,ds=Object.values(S.members).filter(m=>m.uid===u&&S.depts[m.deptId]);
+  const certs=Object.values(S.certs).filter(c=>c.uid===u).sort(byNew);
+  const rs=Object.values(S.results).filter(r=>r.uid===u&&(me||can(r.deptId,'view_all_results'))).sort(byNew).slice(0,10);
+  const canSelf=me&&ds.some(m=>can(m.deptId,'add_profile_certs'));
+  return h('div',{class:'stack'},
+    h('section',{class:'card row'},avatar(p.name,true),h('div',{class:'stack',style:'gap:4px'},h('h1',null,p.name),h('div',null,'Roblox: ',robloxLink(p)||'not linked',' ',pill('Link not verified','warn')),h('div',{class:'small muted'},'On the academy since '+fmt(p.createdAt)))),
+    h('div',{class:'grid'},
+      h('section',{class:'card'},h('h3',null,'Departments'),ds.length?h('div',{class:'list'},ds.map(m=>h('div',{class:'item'},h('a',{href:'#',onclick:e=>{e.preventDefault();openDept(m.deptId)}},S.depts[m.deptId].name),pill(roleOf(m.deptId,u).name)))):h('p',{class:'muted'},'Not in a department yet.')),
+      h('section',{class:'card'},h('h3',null,'Recent quizzes'),rs.length?h('div',{class:'list'},rs.map(r=>h('div',{class:'item'},h('div',{class:'grow'},h('b',null,r.quizTitle),h('div',{class:'small muted'},fmt(r.at))),pill(Math.round(r.score/r.total*100)+'%',r.passed?'ok':'warn')))):h('p',{class:'muted'},'No quizzes taken yet.'))),
+    h('section',{class:'card'},h('h3',null,'Certifications ('+certs.length+')'),certs.length?h('div',{class:'grid'},certs.map(c=>h('div',{class:'stack',style:'gap:6px'},certCard(c),me&&c.source==='self'?delBtn('Remove',()=>w(()=>col('certs').doc(c.id).delete())):null))):h('p',{class:'muted'},'No certifications yet.')),
+    canSelf?(()=>{const f=h('form',{class:'card form',onsubmit:async e=>{e.preventDefault();const v=fd(f);if(!v.name.trim())return toast('Type the certification name.');
+      if(await w(()=>col('certs').doc().set({uid,deptId:v.dept,name:v.name.trim(),source:'self',at:Date.now()}),'Certification added to your profile.'))f.reset()}},
+      h('h3',{class:'wide'},'Add a certification to your profile'),field('Certification',txt('name','','EMT Basics')),field('Department',sel('dept',ds.filter(m=>can(m.deptId,'add_profile_certs')).map(m=>[m.deptId,S.depts[m.deptId].name]),ds[0]&&ds[0].deptId)),
+      h('div',{class:'wide'},h('button',{class:'btn primary',type:'submit'},'Add')),h('span',{class:'hint wide'},'Self-added certifications are labeled “Self-reported” so others know.'));return f})():null,
+    me?h('section',{class:'card stack'},h('h3',null,'Privacy and account deletion'),h('p',null,'Your email is private. Deleting your account also deletes departments you own and your training record.'),btn('Delete my account',async()=>{if(!confirm('Permanently delete your account and departments you own?'))return;const password=prompt('Enter your Firehouse Academy password to confirm.');if(!password)return;try{await api('/api/delete-account',{password});location.reload()}catch(e){toast(e.message)}},'danger')):null,
+    me?(()=>{const f=h('form',{class:'card form',onsubmit:async e=>{e.preventDefault();const v=fd(f),name=v.roblox.trim(),rb=v.roblox.trim(),id=(v.robloxId||'').trim();
+      if(!name)return toast('Add a display name.');if(!/^[A-Za-z0-9_]{3,20}$/.test(rb))return toast('Roblox usernames use 3 to 20 letters, numbers or underscores.');if(id&&!/^\d{1,15}$/.test(id))return toast('The Roblox user ID is numbers only.');
+      await w(()=>db.doc('profiles/'+uid).update({name,roblox:rb,robloxId:id}),'Profile saved.')}},
+      h('h3',{class:'wide'},'Edit my account'),field('Roblox username',txt('roblox',p.roblox)),field('Roblox user ID',txt('robloxId',p.robloxId||'','Numbers only')),
+      h('div',{class:'wide'},h('button',{class:'btn primary',type:'submit'},'Save')));return f})():null)}
+
+/* ---------- shared server ---------- */
+async function api(path,data){const r=await fetch(path,{method:data===undefined?'GET':'POST',headers:data===undefined?{}:{'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data),credentials:'same-origin',cache:'no-store'});const j=await r.json();if(!r.ok)throw Error(j.error||'Request failed');return j}
+let refreshing=false;
+async function refresh(){const data=await api('/api/state');for(const [k,c] of Object.entries(COLS)){S[k]=Object.fromEntries(Object.entries(data[c]||{}).map(([id,v])=>[id,{...v,id}]));if(k==='assigns')Object.values(S[k]).forEach(a=>{if(a.repeat==='monthly')a.due=monthDue(a.dueDay)});loaded[k]=confirmed[k]=true}queueRender()}
+function ref(k,id){const send=async(op,v)=>{await api('/api/write',{k,id,op,v});await refresh()};return {id,set:v=>send('set',v),update:v=>send('update',v),delete:()=>send('delete')}}
+const remoteDB={collection(k){return {doc(id){return ref(k,id||crypto.randomUUID())}}},doc(path){return ref(...path.split('/'))}};
+let register=false;
+function loginScreen(){const f=h('form',{class:'stack',onsubmit:async e=>{e.preventDefault();const v=fd(f),b=f.querySelector('button[type=submit]');b.disabled=true;try{await api(register?'/api/register':'/api/login',{email:v.email,password:v.password,age13:!!v.age13,invite:v.invite||''});location.reload()}catch(err){toast(err.message);b.disabled=false}}},field('Email',h('input',{type:'email',name:'email',required:true,autocomplete:'email'})),field('Password',h('input',{type:'password',name:'password',required:true,minlength:'10',autocomplete:register?'new-password':'current-password'})),register?field('Beta invite code (if required)',h('input',{type:'text',name:'invite',autocomplete:'off'})):null,register?h('label',{class:'row'},h('input',{type:'checkbox',name:'age13',required:true}),'I am at least 13 years old.'):null,h('button',{class:'btn primary',type:'submit'},register?'Create account':'Sign in'),btn(register?'Already have an account? Sign in':'New here? Create an account',()=>{register=!register;render()}));return h('div',{class:'wrap'},h('section',{class:'hero'},h('div',{class:'hero-in'},h('div',{class:'eyebrow'},'Independent Roblox roleplay platform'),h('h1',null,'Firehouse Academy'),h('p',null,'Train. Qualify. Lead. Manage your entire virtual fire department.'))),h('section',{class:'card stack',style:'max-width:480px;width:100%;margin:auto'},h('h2',null,register?'Create your account':'Member login'),h('p',{class:'muted'},'Ages 13+. Use a unique password, not your Roblox password. Your email is used for login and is not shared with other players.'),f),h('p',{class:'small muted'},'Independent Roblox roleplay training. Not affiliated with Roblox or Vector Solutions. Not a real-world firefighter qualification. Do not share real names, addresses, schools or phone numbers.'))}
+async function boot(){try{const r=await api('/api/session');uid=r.uid;if(uid){db=remoteDB;canWrite=true;await refresh();setInterval(async()=>{if(refreshing||document.hidden||ui.quiz||ui.builder||ui.sbuilder||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;refreshing=true;try{await refresh()}catch{}finally{refreshing=false}},15000)}}catch(e){toast(e.message)}render()}
+boot();
+})();
+</script></body></html>
