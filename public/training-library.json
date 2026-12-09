@@ -7,8 +7,9 @@
     "desc": "Company roles, equipment recognition and training safety. Roleplay awareness only; not professional qualification.",
     "sources": [
       "https://www.usfa.fema.gov/nfa/courses/",
-      "https://www.firehouse.com/operations-training/training-drills/article/10464488/training-techniques",
-      "https://www.firehouse.com/safety-health/scba-accessories/article/21152113/scba-train-like-you-play"
+      "https://www.firehouse.com/operations-training/training-drills/article/10466318/training-techniques",
+      "https://www.firehouse.com/safety-health/scba-accessories/article/21152113/scba-train-like-you-play",
+      "https://www.firehouse.com/operations-training/article/55019402/the-fire-service-safety-stand-down-week-getting-back-to-basics"
     ],
     "passPct": 80,
     "questions": [
@@ -122,7 +123,8 @@
     "desc": "Incident coordination, crew communication and support functions. Roleplay awareness only; not professional qualification.",
     "sources": [
       "https://www.usfa.fema.gov/nfa/courses/",
-      "https://www.firehouse.com/operations-training/training-drills/article/10464488/training-techniques"
+      "https://www.firehouse.com/operations-training/training-drills/article/10466318/training-techniques",
+      "https://www.firehouse.com/operations-training/training-drills/article/10467293/standard-operating-procedures"
     ],
     "passPct": 80,
     "questions": [
@@ -237,7 +239,7 @@
     "sources": [
       "https://www.firehouse.com/safety-health/scba-accessories/article/21152113/scba-train-like-you-play",
       "https://www.firehouse.com/operations-training/article/10497348/back-to-basics-ground-ladders",
-      "https://www.firehouse.com/operations-training/training-drills/article/10464488/training-techniques"
+      "https://www.firehouse.com/operations-training/training-drills/article/10466318/training-techniques"
     ],
     "passPct": 80,
     "questions": [
@@ -579,7 +581,7 @@
     "certName": "BLS Awareness (Roleplay)",
     "desc": "Recognize resuscitation terminology, AED purpose and team roles. Roleplay awareness only; not professional qualification.",
     "sources": [
-      "https://cpr.heart.org/en/courses/basic-life-support-course",
+      "https://cpr.heart.org/en/courses/basic-life-support-course-options",
       "https://www.nremt.org/Pages/Examinations/EMR-and-EMT-Certification-Examinations"
     ],
     "passPct": 80,
