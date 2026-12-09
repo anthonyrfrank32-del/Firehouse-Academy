@@ -227,11 +227,11 @@ const ROLE_TEMPLATES=[
  {id:'depchief',name:'Deputy Chief',perms:ALL.filter(p=>p!=='manage_roles')},
  {id:'capt',name:'Captain',perms:['view_all_results','send_trainings','grant_certs','add_profile_certs','edit_calendar','edit_sops','manage_inventory','manage_fleet','resolve_requests','assign_roles']},
  {id:'lt',name:'Lieutenant',perms:['view_all_results','send_trainings','add_profile_certs','edit_calendar','manage_inventory','resolve_requests']},
- {id:'dirtr',name:'Director of Training',perms:ALL},
- {id:'depdir',name:'Deputy Director',perms:ALL.filter(p=>p!=='manage_roles')},
- {id:'tro',name:'Training Officer',perms:['view_all_results','send_trainings','create_quizzes','grant_certs','add_profile_certs','edit_calendar','edit_sops']},
- {id:'sri',name:'Senior Instructor',perms:['view_all_results','send_trainings','grant_certs','add_profile_certs','edit_calendar']},
- {id:'ins',name:'Instructor',perms:['view_all_results','send_trainings','add_profile_certs']},
+ {id:'dirtr',name:'Director of Training',group:'training',perms:['view_all_results','send_trainings','create_quizzes','grant_certs','edit_calendar','edit_sops']},
+ {id:'depdir',name:'Deputy Director of Training',group:'training',perms:['view_all_results','send_trainings','create_quizzes','grant_certs','edit_calendar','edit_sops']},
+ {id:'tro',name:'Training Officer',group:'training',perms:['view_all_results','send_trainings','create_quizzes','grant_certs','add_profile_certs','edit_calendar','edit_sops']},
+ {id:'sri',name:'Senior Instructor',group:'training',perms:['view_all_results','send_trainings','grant_certs','add_profile_certs','edit_calendar']},
+ {id:'ins',name:'Instructor',group:'training',perms:['view_all_results','send_trainings','add_profile_certs']},
  {id:'ff',name:'Firefighter',perms:['add_profile_certs']},
  {id:'probie',name:'Probie',perms:[]}];
 const RANK_ONLY=['member','ff','probie'];
@@ -338,7 +338,7 @@ const myDepts=()=>Object.values(S.members).filter(m=>m.uid===uid&&S.depts[m.dept
 const memberOf=(d,u)=>S.members[d+'_'+(u||uid)];
 const deptRoles=d=>S.depts[d]?S.depts[d].roles||[]:[];
 const roleOf=(d,u)=>{const m=memberOf(d,u);return m?deptRoles(d).find(r=>r.id===m.roleId)||{id:'member',name:'Member',perms:[]}:null};
-function can(d,p){const D=S.depts[d];if(!D)return false;if(D.ownerId===uid)return true;const r=roleOf(d);return !!(r&&r.perms.includes(p))}
+function can(d,p){const D=S.depts[d];if(!D)return false;if(D.ownerId===uid)return true;const r=roleOf(d);return !!(r?.perms.includes(p)||trainingRoleOf(d,uid)?.perms.includes(p))}
 const passedQuiz=(u,qid)=>!!S.certs[u+'_'+qid];
 const monthStart=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1).getTime()};
 const monthDue=day=>{const d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(Math.min(day||25,last))};
@@ -487,7 +487,7 @@ function createDeptForm(){
     field('Department name',txt('name','','Lakeview Fire Department')),
     field('Short tag',txt('tag','','LFD',{maxlength:'6'})),
     h('div',{class:'wide'},field('What is it about?',h('textarea',{id:'desc',name:'desc',placeholder:'Our Roblox fire department trains new recruits every Saturday.'}))),
-    h('div',{class:'wide row'},h('button',{class:'btn primary',type:'submit'},'Create department'),h('span',{class:'hint'},'You become the Owner. Three starter quizzes are added for you.')));
+    h('div',{class:'wide row'},h('button',{class:'btn primary',type:'submit'},'Create department'),h('span',{class:'hint'},'You become the Owner. Starter fire quizzes are included. More Fire and EMS courses can be imported from the training library.')));
   return f}
 async function addStarterScenarios(deptId){for(const s of STARTER_SCENARIOS)await col('quizzes').doc().set({deptId,type:'scenario',title:s.title,desc:s.desc,certName:s.certName,passPct:s.passPct,scenario:s.scenario,createdBy:uid,at:Date.now()})}
 async function joinDept(D){await w(()=>db.collection('members').doc(D.id+'_'+uid).set({deptId:D.id,uid,roleId:deptRoles(D.id).some(r=>r.id==='probie')?'probie':'member',at:Date.now()}),'You joined '+D.name+'.')}
@@ -519,6 +519,34 @@ function startQuiz(q){
   if(q.type==='scenario'){ui.quiz={q,scenario:true,log:[],fb:null,done:false};enterNode(ui.quiz,q.scenario.start)}
   else ui.quiz={q,i:0,picks:[],sel:null,done:false};
   render();scrollTo(0,0)}
+
+let courseLibrary=null,libraryLoading=false,libraryError='';
+async function loadLibrary(){if(libraryLoading)return;libraryLoading=true;try{courseLibrary=(await api('/api/library')).courses;libraryError=''}catch(e){libraryError=e.message}finally{libraryLoading=false;render()}}
+function libraryPanel(D){
+ if(!can(D.id,'create_quizzes'))return null;
+ if(!ui.libraryOpen)return h('section',{class:'card row between'},h('div',null,h('h3',null,'Academy course library'),h('p',{class:'muted small'},'Import ready-made Fire, EMS, BLS and ALS roleplay courses.')),btn('Browse courses',()=>{ui.libraryOpen=true;if(!courseLibrary)loadLibrary();render()},'primary'));
+ const imported=new Set(Object.values(S.quizzes).filter(q=>q.deptId===D.id).map(q=>q.libraryId));
+ const cards=(courseLibrary||[]).filter(q=>!imported.has(q.id));
+ const f=h('form',{class:'card stack',onsubmit:async e=>{e.preventDefault();const courses=[...f.querySelectorAll('input[name=course]:checked')].map(x=>x.value);if(!courses.length)return toast('Select at least one course.');const b=f.querySelector('button[type=submit]');b.disabled=true;try{const x=await api('/api/library/import',{deptId:D.id,courses});await refresh();toast(x.added+' courses added.');render()}catch(err){toast(err.message);b.disabled=false}}},
+ h('div',{class:'row between'},h('h3',null,'Academy course library'),btn('Close',()=>{ui.libraryOpen=false;render()},'sm')),
+ h('p',{class:'muted'},'Each course contains 10 original questions, an 80% passing score and a virtual qualification. These are not accredited or clinical training.'),
+ libraryLoading?h('p',null,'Loading courses…'):libraryError?h('div',{class:'row'},libraryError,btn('Retry',loadLibrary)):null,
+ ...['Fire','EMS','BLS','ALS'].map(c=>h('section',{class:'stack'},h('h3',null,c),cards.filter(q=>q.category===c).map(q=>h('div',{class:'item'},h('label',{class:'row grow'},h('input',{type:'checkbox',name:'course',value:q.id}),h('div',null,h('b',null,q.title),h('div',{class:'muted small'},q.desc))),h('div',{class:'row'},...(q.sources||[]).map((url,i)=>h('a',{href:url,target:'_blank',rel:'noopener noreferrer',class:'small'},'Reference '+(i+1)))))))),
+ h('div',{class:'row'},btn('Select all',()=>f.querySelectorAll('input[name=course]').forEach(x=>x.checked=true),'sm'),h('button',{class:'btn primary',type:'submit',disabled:!cards.length},'Import selected courses')));
+ return f
+}
+const CERT_PRESETS=['Firefighter I','Firefighter II','Firefighter I & II','HazMat Awareness','HazMat Operations','SCBA Awareness','Fire Apparatus Driver/Operator','Pump Operations','Aerial Operations','Fire Officer I','Fire Officer II','Fire Instructor I','Fire Instructor II','Incident Command Awareness','Technical Rescue Awareness','Vehicle Extrication Awareness','MFR (Medical First Responder)','EMR','EMT','Advanced EMT','Paramedic','BLS Awareness','ALS Awareness','CPR / AED Awareness','EMS Operations','Patient Assessment','Infection Control','Emergency Vehicle Operations','Mass Casualty Awareness'];
+function certInput(name){return h('div',{class:'stack',style:'gap:5px'},h('input',{type:'text',name,list:'cert-presets-'+name,placeholder:'Choose or enter a roleplay qualification',required:true,maxlength:160}),h('datalist',{id:'cert-presets-'+name},CERT_PRESETS.map(c=>h('option',{value:c+' (Roleplay)'}))))}
+function trainingGroup(r){return !!r&&!['owner','member'].includes(r.id)&&(r.group==='training'||['dirtr','depdir','tro','sri','ins'].includes(r.id))}
+function trainingRoleOf(d,u){const m=memberOf(d,u),r=deptRoles(d).find(x=>x.id===m?.trainingRoleId);return trainingGroup(r)?r:null}
+function roleSelect(D,m,roles){const own=m.uid===D.ownerId,edit=can(D.id,'assign_roles')&&!own&&m.uid!==uid;
+ return h('div',{class:'stack',style:'gap:6px;min-width:200px'},
+ h('div',{class:'small muted'},'Department rank'),
+ edit?sel('rank-'+m.uid,roles.filter(r=>!r.locked&&(!trainingGroup(r)||r.id===m.roleId)).map(r=>[r.id,r.name]),m.roleId,{onchange:e=>w(()=>db.collection('members').doc(m.deptId+'_'+m.uid).update({roleId:e.target.value}),'Department rank updated.')}):pill(roleOf(D.id,m.uid).name),
+ h('div',{class:'small muted'},'Training appointment'),
+ edit?sel('training-'+m.uid,[['','None'],...roles.filter(trainingGroup).map(r=>[r.id,r.name])],m.trainingRoleId||'',{onchange:e=>w(()=>db.collection('members').doc(m.deptId+'_'+m.uid).update({trainingRoleId:e.target.value}),'Training appointment updated.')}):pill(trainingRoleOf(D.id,m.uid)?.name||'None'))
+}
+
 function tabTraining(D){
   const qs=Object.values(S.quizzes).filter(q=>q.deptId===D.id).sort(byNew);
   const members=Object.values(S.members).filter(m=>m.deptId===D.id);
@@ -529,10 +557,11 @@ function tabTraining(D){
       can(D.id,'create_quizzes')&&!Object.values(S.quizzes).some(q=>q.deptId===D.id&&q.type==='scenario')?btn('Add starter scenarios',()=>w(()=>addStarterScenarios(D.id),'Starter scenarios added.')):null,
       can(D.id,'create_quizzes')?btn('Create a quiz',()=>{ui.builder={deptId:D.id,title:'',cert:'',pass:80,qs:Array.from({length:10},()=>({q:'',o:['','','',''],a:0}))};render();scrollTo(0,0)},'primary'):null,
       can(D.id,'send_trainings')?btn(ui.assignOpen?'Close':'Send a training',()=>{ui.assignOpen=!ui.assignOpen;render()},'primary'):null),
+    libraryPanel(D),
     ui.assignOpen&&can(D.id,'send_trainings')?assignForm(D,qs,members):null,
     qs.length?h('div',{class:'grid'},qs.map(q=>{const b=bestScore(uid,q.id),got=passedQuiz(uid,q.id);
       return h('section',{class:'card stack'},h('div',{class:'row between'},h('h3',null,q.title),got?pill('Certified','ok'):b!=null?pill('Best '+b+'%','warn'):null),
-        h('p',{class:'muted small'},q.desc||''),q.type==='scenario'?h('div',{class:'small'},'Interactive scenario · '+Object.values(q.scenario.nodes).filter(n=>n.choices).length+' decision points · earns '):h('div',{class:'small'},q.questions.length+' questions · pass at '+q.passPct+'% · earns '),h('div',null,pill(q.certName,'ok')),
+        h('div',{class:'row'},pill(q.category||(q.type==='scenario'?'Scenario':'Fire'))),h('p',{class:'muted small'},q.desc||''),q.sources?.length?h('div',{class:'row'},q.sources.map((url,i)=>h('a',{href:url,target:'_blank',rel:'noopener noreferrer',class:'small'},'Reference '+(i+1)))):null,q.type==='scenario'?h('div',{class:'small'},'Interactive scenario · '+Object.values(q.scenario.nodes).filter(n=>n.choices).length+' decision points · earns '):h('div',{class:'small'},q.questions.length+' questions · pass at '+q.passPct+'% · earns '),h('div',null,pill(q.certName,'ok')),
         h('div',{class:'row'},btn(q.type==='scenario'?(got?'Play again':'Play scenario'):(got?'Retake':'Take the quiz'),()=>startQuiz(q),'primary sm'),can(D.id,'create_quizzes')?delBtn('Delete',()=>w(()=>col('quizzes').doc(q.id).delete(),'Quiz deleted.')):null))})):empty('No quizzes yet.'),
     asg.length?h('section',{class:'card'},h('h3',null,'Sent trainings'),h('div',{class:'list'},asg.map(a=>{const q=S.quizzes[a.quizId];if(!q)return null;
       const aud=a.to==='all'?members.map(m=>m.uid):a.to,done=aud.filter(u=>doneFor(u,a)).length;
@@ -676,18 +705,30 @@ function tabSops(D){
   return h('div',{class:'stack'},
     ed?docForm(D,null):null,
     docs.length?h('section',{class:'card'},h('div',{class:'list'},docs.map(x=>h('div',{class:'item',style:'align-items:flex-start'},h('div',{class:'grow stack'},h('div',{class:'row'},pill(x.kind,x.kind==='SOP'?'ok':'warn'),h('b',null,x.title)),
-      ui.sopOpen===x.id?h('div',{style:'white-space:pre-wrap'},x.body):null,ui.sopOpen==='edit-'+x.id?docForm(D,x):null),
+      x.fileName?h('a',{href:'/api/policy/file/'+encodeURIComponent(x.id),download:x.fileName},'Download PDF — '+x.fileName):null,x.link?h('a',{href:x.link,target:'_blank',rel:'noopener noreferrer'},'Open Google document'):null,ui.sopOpen===x.id?h('div',{style:'white-space:pre-wrap'},x.body):null,ui.sopOpen==='edit-'+x.id?docForm(D,x):null),
       h('div',{class:'row'},btn(ui.sopOpen===x.id?'Hide':'Read',()=>{ui.sopOpen=ui.sopOpen===x.id?null:x.id;render()},'sm'),ed?btn('Edit',()=>{ui.sopOpen=ui.sopOpen==='edit-'+x.id?null:'edit-'+x.id;render()},'sm'):null,ed?delBtn('Delete',()=>w(()=>col('sops').doc(x.id).delete())):null))))):empty('No SOPs or SOGs yet.'))}
+
 function docForm(D,x){
-  const f=h('form',{class:x?'form':'card form',onsubmit:async e=>{e.preventDefault();const v=fd(f);if(!v.title.trim()||!v.body.trim())return toast('Add a title and some text.');
-    const data={deptId:D.id,kind:v.kind,title:v.title.trim(),body:v.body.trim(),by:uid,at:Date.now()};
-    const ok=await w(()=>x?col('sops').doc(x.id).set(data):col('sops').doc().set(data),'Saved.');if(ok){if(x)ui.sopOpen=null;else f.reset();render()}}},
-    x?null:h('h3',{class:'wide'},'Add an SOP or SOG'),
-    field('Type',sel('kind-'+(x?x.id:'new'),[['SOP','SOP (Standard Operating Procedure)'],['SOG','SOG (Standard Operating Guideline)']],x?x.kind:'SOP',{name:'kind'})),
-    field('Title',txt('title-'+(x?x.id:'new'),x?x.title:'','Ladder safety',{name:'title'})),
-    h('div',{class:'wide'},field('Text',h('textarea',{id:'body-'+(x?x.id:'new'),name:'body',value:x?x.body:'',placeholder:'Write the steps or rules here.'}))),
-    h('div',{class:'wide'},h('button',{class:'btn primary',type:'submit'},x?'Save changes':'Add')));
-  return f}
+ const f=h('form',{class:x?'form':'card form',onsubmit:async e=>{
+ e.preventDefault();const v=fd(f),file=f.querySelector('input[type=file]').files[0],title=v.title.trim(),link=v.link.trim(),body=v.body.trim(),button=f.querySelector('button[type=submit]');
+ if(!title||(!file&&!link&&!body&&!x?.fileName))return toast('Add a title and a PDF, Google document link or text.');
+ if(file&&link)return toast('Choose either a PDF or a Google document link.');
+ if(file&&(file.size>2097152||!/\.pdf$/i.test(file.name)))return toast('Choose a PDF up to 2 MiB.');
+ button.disabled=true;try{
+ if(file){const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file)});await api('/api/policy/upload',{deptId:D.id,id:x?.id||crypto.randomUUID(),kind:v.kind,title,body,fileName:file.name,data});await refresh()}
+ else {const data={deptId:D.id,kind:v.kind,title,link,body,by:uid,at:Date.now()};await (x?col('sops').doc(x.id).set(data):col('sops').doc().set(data))}
+ toast('Policy saved.');ui.sopOpen=null;f.reset();render()
+ }catch(err){toast(err.message||'Upload failed');button.disabled=false}
+ }},
+ x?null:h('h3',{class:'wide'},'Add an SOP or SOG'),
+ field('Type',sel('kind-'+(x?x.id:'new'),[['SOP','SOP — Standard Operating Procedure'],['SOG','SOG — Standard Operating Guideline']],x?x.kind:'SOP',{name:'kind'})),
+ field('Title',txt('title-'+(x?x.id:'new'),x?.title||'','Ladder safety',{name:'title',required:true})),
+ h('div',{class:'wide'},field('Upload PDF (up to 2 MiB)',h('input',{type:'file',accept:'.pdf,application/pdf'}),'Export your Google Doc as PDF, then select the file. Only authorized members can download it. Do not upload personal information.')),
+ h('div',{class:'wide'},field('Or Google Docs / Drive link',txt('policy-link',x?.link||'','https://docs.google.com/document/d/...',{name:'link'}),'Google sharing permissions still apply.')),
+ h('div',{class:'wide'},field('Optional notes',h('textarea',{name:'body',value:x?.body||'',placeholder:'Policy notes or text.'}))),
+ h('div',{class:'wide'},h('button',{class:'btn primary',type:'submit'},x?'Save changes':'Add policy')));
+ return f
+}
 
 /* ---------- inventory ---------- */
 function tabInventory(D){
@@ -745,11 +786,11 @@ function tabRoster(D){
   const ms=Object.values(S.members).filter(m=>m.deptId===D.id&&S.profiles[m.uid]).sort((a,b)=>nameOf(a.uid).localeCompare(nameOf(b.uid))),roles=deptRoles(D.id);
   return h('div',{class:'stack'},h('section',{class:'card'},h('div',{class:'list'},ms.map(m=>{const isOwn=m.uid===D.ownerId,n=Object.values(S.certs).filter(c=>c.uid===m.uid&&c.deptId===D.id).length;
     return h('div',{class:'item',style:'align-items:flex-start'},h('div',{class:'row grow'},avatar(nameOf(m.uid)),h('div',null,h('a',{href:'#',onclick:e=>{e.preventDefault();openProfile(m.uid)}},nameOf(m.uid)),h('div',{class:'small muted'},n+' certification'+(n===1?'':'s')+' here'))),
-      h('div',{class:'row'},can(D.id,'assign_roles')&&!isOwn?sel('role-'+m.uid,roles.filter(r=>!r.locked).map(r=>[r.id,r.name]),m.roleId,{'aria-label':'Role for '+nameOf(m.uid),onchange:e=>w(()=>db.collection('members').doc(m.deptId+'_'+m.uid).update({roleId:e.target.value}),'Role updated.')}):pill(roleOf(D.id,m.uid).name),
+      h('div',{class:'row'},roleSelect(D,m,roles),
         can(D.id,'grant_certs')?btn('Give cert',()=>{ui.grantFor=ui.grantFor===m.uid?null:m.uid;render()},'sm'):null,
         can(D.id,'manage_members')&&!isOwn&&m.uid!==uid?delBtn('Remove',()=>w(()=>db.collection('members').doc(m.deptId+'_'+m.uid).delete(),'Member removed.')):null),
       ui.grantFor===m.uid?(()=>{const f=h('form',{class:'row',style:'width:100%',onsubmit:async e=>{e.preventDefault();const v=fd(f);if(!v.cert.trim())return toast('Type the certification name.');
-        const ok=await w(()=>col('certs').doc().set({uid:m.uid,deptId:D.id,name:v.cert.trim(),source:'issued',issuedBy:uid,at:Date.now()}),'Certification given.');if(ok){ui.grantFor=null;render()}}},txt('cert','','Certification name',{style:'flex:1'}),h('button',{class:'btn primary sm',type:'submit'},'Give'));return f})():null)}))),transferCard(D,ms))}
+        const ok=await w(()=>col('certs').doc().set({uid:m.uid,deptId:D.id,name:v.cert.trim()+(v.cert.trim().endsWith(' (Roleplay)')?'':' (Roleplay)'),source:'issued',issuedBy:uid,at:Date.now()}),'Certification given.');if(ok){ui.grantFor=null;render()}}},certInput('cert'),h('button',{class:'btn primary sm',type:'submit'},'Give'));return f})():null)}))),transferCard(D,ms))}
 
 /* ---------- roles ---------- */
 function tabRoles(D){
@@ -757,14 +798,14 @@ function tabRoles(D){
   const save=(nr,msg)=>w(()=>col('depts').doc(D.id).update({roles:nr}),msg);
   return h('div',{class:'stack'},
     !ed?h('p',{class:'muted'},'Only the department owner can edit role permissions.'):null,
-    roles.map((r,ri)=>h('section',{class:'card stack'},h('div',{class:'row between'},ed&&!r.locked?txt('rn-'+r.id,r.name,'Role name',{style:'max-width:260px;font-weight:700','aria-label':'Role name',onchange:e=>{const v=e.target.value.trim();if(v)save(roles.map(x=>x.id===r.id?Object.assign({},x,{name:v}):x),'Role renamed.')}}):h('h3',null,r.name),r.locked?pill('Always has every permission','ok'):ed&&r.id!=='member'?delBtn('Delete role',async()=>{
-        const mems=Object.values(S.members).filter(m=>m.deptId===D.id&&m.roleId===r.id);
-        await w(async()=>{for(const m of mems)await db.collection('members').doc(m.deptId+'_'+m.uid).update({roleId:'member'});await col('depts').doc(D.id).update({roles:roles.filter(x=>x.id!==r.id)})},'Role deleted.')}):null),
+    [...roles].sort((a,b)=>Number(trainingGroup(a))-Number(trainingGroup(b))).map(r=>h('section',{class:'card stack'},h('div',{class:'row between'},pill(trainingGroup(r)?'Training role':'Department rank'),ed&&!r.locked?txt('rn-'+r.id,r.name,'Role name',{style:'max-width:260px;font-weight:700','aria-label':'Role name',onchange:e=>{const v=e.target.value.trim();if(v)save(roles.map(x=>x.id===r.id?Object.assign({},x,{name:v}):x),'Role renamed.')}}):h('h3',null,r.name),r.locked?pill('Always has every permission','ok'):ed&&r.id!=='member'?delBtn('Delete role',async()=>{
+        const mems=Object.values(S.members).filter(m=>m.deptId===D.id&&(m.roleId===r.id||m.trainingRoleId===r.id));
+        await w(async()=>{for(const m of mems)await db.collection('members').doc(m.deptId+'_'+m.uid).update({roleId:m.roleId===r.id?'member':m.roleId,trainingRoleId:m.trainingRoleId===r.id?'':(m.trainingRoleId||'')});await col('depts').doc(D.id).update({roles:roles.filter(x=>x.id!==r.id)})},'Role deleted.')}):null),
       h('div',{class:'perm-grid'},PERMS.map(([k,l])=>h('label',null,h('input',{type:'checkbox',id:'p-'+r.id+'-'+k,checked:r.perms.includes(k),disabled:!ed||r.locked,onchange:e=>{const nr=roles.map(x=>x.id===r.id?Object.assign({},x,{perms:e.target.checked?x.perms.concat(k):x.perms.filter(p=>p!==k)}):x);save(nr)}}),l))))),
     ed&&ROLE_TEMPLATES.some(t=>!roles.some(r=>r.id===t.id))?h('div',{class:'card row between'},h('span',{class:'muted'},'Add the standard ranks and training roles: Chief, Deputy Chief, Captain, Lieutenant, Firefighter, Probie and more.'),btn('Add standard roles',()=>save(roles.concat(ROLE_TEMPLATES.filter(t=>!roles.some(r=>r.id===t.id))),'Standard roles added.'),'primary')):null,
     ed?(()=>{const f=h('form',{class:'card row',onsubmit:async e=>{e.preventDefault();const v=fd(f),name=(v.name||'').trim();if(!name)return toast('Name the role.');
-      if(await save(roles.concat([{id:'r'+Date.now().toString(36),name,perms:[]}]),'Role added. Tick its permissions above.'))f.reset()}},
-      txt('name','','New role, like Probationary Member',{style:'flex:1;min-width:200px'}),h('button',{class:'btn primary',type:'submit'},'Add role'));return f})():null)}
+      if(await save(roles.concat([{id:'r'+Date.now().toString(36),name,group:v.group,perms:[]}]),'Role added. Tick its permissions above.'))f.reset()}},
+      txt('name','','New role, like Probationary Member',{style:'flex:1;min-width:200px'}),sel('group',[['department','Department rank'],['training','Training role']],'department'),h('button',{class:'btn primary',type:'submit'},'Add role'));return f})():null)}
 
 /* ---------- members & profiles ---------- */
 function membersView(){
@@ -785,12 +826,12 @@ function profileView(u){
   return h('div',{class:'stack'},
     h('section',{class:'card row'},avatar(p.name,true),h('div',{class:'stack',style:'gap:4px'},h('h1',null,p.name),h('div',null,'Roblox: ',robloxLink(p)||'not linked',' ',pill('Link not verified','warn')),h('div',{class:'small muted'},'On the academy since '+fmt(p.createdAt)))),
     h('div',{class:'grid'},
-      h('section',{class:'card'},h('h3',null,'Departments'),ds.length?h('div',{class:'list'},ds.map(m=>h('div',{class:'item'},h('a',{href:'#',onclick:e=>{e.preventDefault();openDept(m.deptId)}},S.depts[m.deptId].name),pill(roleOf(m.deptId,u).name)))):h('p',{class:'muted'},'Not in a department yet.')),
+      h('section',{class:'card'},h('h3',null,'Departments'),ds.length?h('div',{class:'list'},ds.map(m=>h('div',{class:'item'},h('a',{href:'#',onclick:e=>{e.preventDefault();openDept(m.deptId)}},S.depts[m.deptId].name),pill(roleOf(m.deptId,u).name),trainingRoleOf(m.deptId,u)?pill(trainingRoleOf(m.deptId,u).name):null))):h('p',{class:'muted'},'Not in a department yet.')),
       h('section',{class:'card'},h('h3',null,'Recent quizzes'),rs.length?h('div',{class:'list'},rs.map(r=>h('div',{class:'item'},h('div',{class:'grow'},h('b',null,r.quizTitle),h('div',{class:'small muted'},fmt(r.at))),pill(Math.round(r.score/r.total*100)+'%',r.passed?'ok':'warn')))):h('p',{class:'muted'},'No quizzes taken yet.'))),
     h('section',{class:'card'},h('h3',null,'Certifications ('+certs.length+')'),certs.length?h('div',{class:'grid'},certs.map(c=>h('div',{class:'stack',style:'gap:6px'},certCard(c),me&&c.source==='self'?delBtn('Remove',()=>w(()=>col('certs').doc(c.id).delete())):null))):h('p',{class:'muted'},'No certifications yet.')),
     canSelf?(()=>{const f=h('form',{class:'card form',onsubmit:async e=>{e.preventDefault();const v=fd(f);if(!v.name.trim())return toast('Type the certification name.');
-      if(await w(()=>col('certs').doc().set({uid,deptId:v.dept,name:v.name.trim(),source:'self',at:Date.now()}),'Certification added to your profile.'))f.reset()}},
-      h('h3',{class:'wide'},'Add a certification to your profile'),field('Certification',txt('name','','EMT Basics')),field('Department',sel('dept',ds.filter(m=>can(m.deptId,'add_profile_certs')).map(m=>[m.deptId,S.depts[m.deptId].name]),ds[0]&&ds[0].deptId)),
+      if(await w(()=>col('certs').doc().set({uid,deptId:v.dept,name:v.name.trim()+(v.name.trim().endsWith(' (Roleplay)')?'':' (Roleplay)'),source:'self',at:Date.now()}),'Certification added to your profile.'))f.reset()}},
+      h('h3',{class:'wide'},'Add a certification to your profile'),field('Certification',certInput('name')),field('Department',sel('dept',ds.filter(m=>can(m.deptId,'add_profile_certs')).map(m=>[m.deptId,S.depts[m.deptId].name]),ds[0]&&ds[0].deptId)),
       h('div',{class:'wide'},h('button',{class:'btn primary',type:'submit'},'Add')),h('span',{class:'hint wide'},'Self-added certifications are labeled “Self-reported” so others know.'));return f})():null,
     me?h('section',{class:'card stack'},h('h3',null,'Privacy and account deletion'),h('p',null,'Your email is private. Deleting your account also deletes departments you own and your training record.'),btn('Delete my account',async()=>{if(!confirm('Permanently delete your account and departments you own?'))return;const password=prompt('Enter your Firehouse Academy password to confirm.');if(!password)return;try{await api('/api/delete-account',{password});location.reload()}catch(e){toast(e.message)}},'danger')):null,
     me?(()=>{const f=h('form',{class:'card form',onsubmit:async e=>{e.preventDefault();const v=fd(f),name=v.roblox.trim(),rb=v.roblox.trim(),id=(v.robloxId||'').trim();
