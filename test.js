@@ -129,6 +129,9 @@ await call('/api/write',{k:'profiles',id:'test-platform-owner',op:'set',v:{roblo
 await call('/api/moderation/staff',{uid:officer.u,role:'moderator',reason:'Test appointment'},platform.cookie);
 assert.equal((await call('/api/moderation/me',undefined,officer.c)).v.role,'moderator');
 await call('/api/moderation/list?category=reports',undefined,officer.c);
+const overview=(await call('/api/moderation/department?id='+otherD,undefined,officer.c)).v;assert.equal(overview.owner.uid,otherOwner.u);
+await call('/api/moderation/department?id='+otherD,undefined,b.c,403);
+assert.equal((await call('/api/state',undefined,officer.c)).v.profiles[officer.u].platformRole,'moderator');
 await call('/api/moderation/list?category=users',undefined,officer.c,403);
 await call('/api/moderation/staff',{uid:b.u,role:'administrator',reason:'Escalation'},officer.c,403);
 await call('/api/moderation/staff',{uid:officer.u,role:'administrator',reason:'Test promotion'},platform.cookie);
@@ -158,7 +161,23 @@ assert.equal((await call('/api/community/feed?sort=media_review',undefined,platf
 await call('/api/community/write',{action:'approve_media',post:mediaPost.id,reason:'Test'},b.c,403);
 await call('/api/community/write',{action:'approve_media',post:mediaPost.id,reason:'Reviewed'},platform.cookie);
 assert.equal((await call('/api/community/feed?category=Photos%20%26%20Videos',undefined,a.c)).v.posts[0].attachment.status,'approved');
+await call('/api/community/write',{action:'pin',post:mediaPost.id},b.c,403);
+await call('/api/community/write',{action:'pin',post:mediaPost.id},platform.cookie);
+const announcement=(await call('/api/community/write',{action:'post',category:'General',title:'Official announcement',body:'Welcome to the community.'},platform.cookie)).v.id;
+const pinnedFeed=(await call('/api/community/feed',undefined,a.c)).v.posts;assert.equal(pinnedFeed[0].id,mediaPost.id);assert.ok(pinnedFeed[0].pinnedAt);assert.equal(pinnedFeed.find(p=>p.id===announcement).platformRole,'owner');
+await call('/api/community/write',{action:'unpin',post:mediaPost.id},platform.cookie);
+await call('/api/community/write',{action:'post',category:'General',title:'Official announcement',body:'Welcome to the community.'},platform.cookie,429);
+const repeatMedia=(await call('/api/community/write',{action:'post',category:'Photos & Videos',title:'Second apparatus clip',body:'',media:{mime:'video/mp4',data:fakeMp4.toString('base64')}},b.c)).v;assert.equal(repeatMedia.autoApproved,true);
+await call('/api/community/write',{action:'report',post:repeatMedia.id,reason:'Review again'},a.c);
+assert.equal((await call('/api/community/feed?category=Photos%20%26%20Videos',undefined,b.c)).v.posts.find(p=>p.id===repeatMedia.id).attachment.status,'pending');
+await call('/api/community/write',{action:'remove',post:repeatMedia.id},b.c);
 await call('/api/community/write',{action:'remove',post:mediaPost.id},b.c);
+await call('/api/moderation/automod',undefined,b.c,403);
+assert.equal((await call('/api/moderation/automod',{repeatMedia:false},platform.cookie)).v.repeatMedia,false);
+assert.equal((await call('/api/roblox/status',undefined,b.c)).v.verified,false);
+await call('/api/roblox/challenge',{robloxId:'invalid'},b.c,400);
+const proof=(await call('/api/roblox/challenge',{robloxId:'123456'},b.c)).v;assert.match(proof.code,/^BLOX-[a-f0-9]{24}$/);
+assert.equal((await call('/api/roblox/status',undefined,b.c)).v.verified,false);
 
 await call('/api/workshop/write',{action:'publish',quizId:customId,consent:true},b.c,403);
 await call('/api/workshop/write',{action:'publish',quizId:customId,consent:true,shareVideo:true,videoConsent:true},a.c);
