@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),{spawn}=require('node:child_process'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');
-test('two accounts, shared department, permissions, quizzes, certificates and resources',async()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'academy-test-'));const port=3142;const child=spawn(process.execPath,['server.js'],{cwd:__dirname,env:{...process.env,PORT:String(port),DATA_DIR:dir,COOKIE_SECURE:'0',BETA_INVITE_CODE:'test-code',PUBLIC_ORIGIN:''},stdio:'ignore'});try{const base='http://127.0.0.1:'+port;for(let i=0;i<50;i++){try{if((await fetch(base+'/health')).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}
+test('two accounts, shared department, permissions, quizzes, certificates and resources',async()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'academy-test-'));const port=3142;const child=spawn(process.execPath,['server.js'],{cwd:__dirname,env:{...process.env,PORT:String(port),DATA_DIR:dir,COOKIE_SECURE:'0',BETA_INVITE_CODE:'test-code',PUBLIC_ORIGIN:'',PLATFORM_OWNER_UID:'test-platform-owner'},stdio:'ignore'});try{const base='http://127.0.0.1:'+port;for(let i=0;i<50;i++){try{if((await fetch(base+'/health')).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}
 const call=async(p,data,cookie='',status=200)=>{const r=await fetch(base+p,{method:data===undefined?'GET':'POST',headers:{...(data===undefined?{}:{'content-type':'application/json'}),cookie},body:data===undefined?undefined:JSON.stringify(data)});const v=await r.json();assert.equal(r.status,status,JSON.stringify(v));return {v,cookie:r.headers.get('set-cookie')?.split(';')[0]}};
 const account=async(n)=>{const {v,cookie}=await call('/api/register',{email:n+'@example.test',password:'example-password-123',age13:true,invite:'test-code'});await call('/api/write',{k:'profiles',id:v.uid,op:'set',v:{roblox:n,robloxId:'123'}},cookie);return {u:v.uid,c:cookie}};
 await call('/api/register',{email:'young@example.test',password:'example-password-123',age13:false,invite:'test-code'},'',400);const a=await account('TestOwner'),b=await account('TestMember'),d=crypto.randomUUID(),q=crypto.randomUUID();const write=(a,k,id,v,op='set',status=200)=>call('/api/write',{k,id,op,v},a.c,status);const perms=['view_all_results','send_trainings','create_quizzes','grant_certs','add_profile_certs','edit_calendar','edit_sops','manage_inventory','manage_fleet','resolve_requests','assign_roles','manage_members','manage_roles','manage_discipline'];
@@ -123,6 +123,18 @@ assert.equal((await fetch(base+'/api/course/media/'+customId,{headers:{cookie:ou
 const media=await fetch(base+'/api/course/media/'+customId,{headers:{cookie:b.c,range:'bytes=0-7'}});assert.equal(media.status,206);assert.equal((await media.arrayBuffer()).byteLength,8);
 await call('/api/moderation/staff',{uid:b.u,role:'administrator',reason:'Unauthorized'},a.c,403);
 await call('/api/moderation/list?category=users',undefined,b.c,403);
+const adminDb=new DatabaseSync(path.join(dir,'academy.sqlite'));try{const salt=crypto.randomBytes(16).toString('hex');adminDb.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('test-platform-owner','platformowner@example.test',salt,crypto.scryptSync('example-password-123',salt,64).toString('hex'))}finally{adminDb.close()}
+const platform=await call('/api/login',{email:'platformowner@example.test',password:'example-password-123'});
+await call('/api/moderation/staff',{uid:officer.u,role:'moderator',reason:'Test appointment'},platform.cookie);
+assert.equal((await call('/api/moderation/me',undefined,officer.c)).v.role,'moderator');
+await call('/api/moderation/list?category=reports',undefined,officer.c);
+await call('/api/moderation/list?category=users',undefined,officer.c,403);
+await call('/api/moderation/staff',{uid:b.u,role:'administrator',reason:'Escalation'},officer.c,403);
+await call('/api/moderation/staff',{uid:officer.u,role:'administrator',reason:'Test promotion'},platform.cookie);
+await call('/api/moderation/list?category=users',undefined,officer.c);
+await call('/api/moderation/action',{action:'suspend',k:'users',id:'test-platform-owner',reason:'Forbidden'},officer.c,400);
+await call('/api/moderation/staff',{uid:officer.u,role:'none',reason:'Test removal'},platform.cookie);
+await call('/api/moderation/list?category=reports',undefined,officer.c,403);
 const recoveryUser=await account('RecoveryMember');
 await call('/api/password/recovery',{password:'wrong-password-123'},recoveryUser.c,403);
 await call('/api/password/recovery',{password:'example-password-123'},'',401);
