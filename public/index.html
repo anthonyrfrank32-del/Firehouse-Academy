@@ -388,17 +388,17 @@ function sidebar(){
  h('div',{class:'side-label'},'Workspace'),
  item('Dashboard','home',()=>go('home'),ui.view==='home'),
  item('Departments','departments',()=>go('depts'),ui.view==='depts'),
- item('Members','members',()=>go('members'),ui.view==='members'),
+ item('Members','members',()=>go('members'),ui.view==='members'),h('a',{class:'side-btn',href:'/community'},dashIcon('members'),'Community Wall'),
  item('My certifications / account security','cert',()=>openProfile(uid),ui.view==='profile'),
  h('div',{class:'side-label'},'Department tools'),
  mine.length?sel('active-department',mine.map(m=>[m.deptId,S.depts[m.deptId].name]),d,{'aria-label':'Active department',onchange:e=>{ui.deptId=e.target.value;openDept(ui.deptId,'overview')}}):null,
- ...[['Shift logger','calendar','shifts'],['Training','training','training'],['Department certifications','cert','certifications'],['Calendar','calendar','calendar'],['SOPs & SOGs','sops','sops'],['Inventory','inventory','inventory'],['Fleet','fleet','fleet'],['Maintenance','requests','requests'],['Roster'+(S.depts[d]?.pendingJoins?' ('+S.depts[d].pendingJoins+')':''),'members','roster'],['Discipline','shield','discipline'],['Roles & permissions','shield','roles']].map(([name,key,tab])=>item(name,key,()=>openModule(tab),ui.view==='dept'&&ui.tab===tab)),
+ ...[['Shift logger','calendar','shifts'],['Training','training','training'],['Department certifications','cert','certifications'],['Calendar','calendar','calendar'],['SOPs & SOGs','sops','sops'],['Inventory','inventory','inventory'],['Fleet','fleet','fleet'],['Maintenance','requests','requests'],['Roster'+(S.depts[d]?.pendingJoins?' ('+S.depts[d].pendingJoins+')':''),'members','roster'],['Discipline','shield','discipline'],['Roles & permissions','shield','roles']].filter(([name,key,tab])=>!(S.depts[d]?.appearance?.disabled||[]).includes(tab)).map(([name,key,tab])=>item(S.depts[d]?.appearance?.labels?.[tab]||name,key,()=>openModule(tab),ui.view==='dept'&&ui.tab===tab)),
  h('div',{class:'side-label'},'Support & safety'),
  h('a',{class:'side-btn',href:'/moderation'},dashIcon('shield'),platformOwnerAccess?'Platform administration':'Report a concern')));
 }
 
 function render(){
-  const app=$('#app'),y=scrollY;app.replaceChildren();const themeDept=S.depts?.[ui.study?.deptId||ui.quiz?.q?.deptId||(ui.view==='dept'?ui.deptId:'')];app.classList.toggle('classic-dept',themeDept?.appearance?.style==='classic');
+  const app=$('#app'),y=scrollY;app.replaceChildren();const themeDept=S.depts?.[ui.study?.deptId||ui.quiz?.q?.deptId||(ui.view==='dept'?ui.deptId:'')];app.classList.toggle('classic-dept',themeDept?.appearance?.style==='classic');const palette={navy:'#24476b',forest:'#245a43',gold:'#8a5d13',slate:'#43546a',maroon:'#76283e'};const chosen=palette[themeDept?.appearance?.theme];if(chosen){app.style.setProperty('--brand',chosen);app.style.setProperty('--hdr',chosen)}else{app.style.removeProperty('--brand');app.style.removeProperty('--hdr')}
   if(!db||!uid){app.append(loginScreen());return}
   const ready=confirmed.profiles&&Object.keys(COLS).every(k=>loaded[k]);
   if(!ready){app.append(h('div',{class:'center'},stale?'Saved data cannot be reached yet. Keep this page open; it loads when the connection returns.':'Loading…'));return}
@@ -547,22 +547,24 @@ function tabShifts(D){
 }
 
 function deptView(D){
-  const mem=memberOf(D.id),tab=mem?ui.tab:'overview';
+  const mem=memberOf(D.id),tab=mem&&!(D.appearance?.disabled||[]).includes(ui.tab)?ui.tab:'overview';
   return h('div',{class:'stack'},
     h('div',{class:'row between'},h('div',{class:'stack',style:'gap:4px'},h('div',{class:'row'},deptLogo(D,54),h('h1',null,D.name)),h('div',{class:'row'},D.tag?pill(D.tag):null,D.appearance?.year?pill('Era: '+D.appearance.year):null,mem?pill('You: '+roleOf(D.id).name,'ok'):pill('Not a member','warn'))),btn('All departments',()=>go('depts'),'sm')),
-    mem?h('div',{class:'tabs',role:'tablist'},TABS.map(([k,l])=>h('button',{type:'button',role:'tab','aria-current':String(tab===k),onclick:()=>{ui.tab=k;render()}},l))):null,
+    mem?h('div',{class:'tabs',role:'tablist'},TABS.filter(([k])=>!(D.appearance?.disabled||[]).includes(k)).map(([k,l])=>h('button',{type:'button',role:'tab','aria-current':String(tab===k),onclick:()=>{ui.tab=k;render()}},D.appearance?.labels?.[k]||l))):null,
     ({overview:tabOverview,shifts:tabShifts,training:tabTraining,certifications:tabCertifications,calendar:tabCalendar,sops:tabSops,inventory:tabInventory,fleet:tabFleet,requests:tabRequests,roster:tabRoster,discipline:tabDiscipline,roles:tabRoles}[tab]||tabOverview)(D))}
 
 
 function appearanceEditor(D){
  if(D.ownerId!==uid)return null;
- const appearance=D.appearance||{style:'modern',year:null};
- const form=h('form',{class:'card stack',onsubmit:async e=>{e.preventDefault();const v=fd(form);const year=v.year.trim()?Number(v.year):null;if(year!==null&&(!Number.isInteger(year)||year<1900||year>2100))return toast('Enter a year from 1900 to 2100.');await w(()=>col('depts').doc(D.id).update({appearance:{style:v.style,year}}),'Department appearance saved.');render()}},
- h('h3',null,'Department website appearance'),h('p',{class:'small muted'},'Set your department’s roleplay era and website design. Training standards and permissions stay the same.'),
- field('Website style',sel('style',[['modern','Modern — clean dashboard'],['classic','Old school — traditional firehouse']],appearance.style)),
- field('Roleplay year (optional)',h('input',{name:'year',type:'number',min:1900,max:2100,step:1,value:appearance.year??'',placeholder:'e.g. 1995'})),
- h('div',{class:'row'},h('button',{type:'submit',class:'btn primary'},'Save appearance')));
- return form
+ const a=D.appearance||{style:'modern',year:null},modules=TABS.filter(([k])=>!['overview','roster','roles'].includes(k));
+ const f=h('form',{class:'card stack',onsubmit:async e=>{e.preventDefault();const v=fd(f),year=v.year.trim()?Number(v.year):null;if(year!==null&&(!Number.isInteger(year)||year<1900||year>2100))return toast('Enter a year from 1900 to 2100.');const disabled=modules.filter(([k])=>!f.querySelector('[name="enable-'+k+'"]').checked).map(([k])=>k),labels={};for(const [k] of modules){const val=f.querySelector('[name="label-'+k+'"]').value.trim();if(val)labels[k]=val}await w(()=>col('depts').doc(D.id).update({appearance:{style:v.style,year,theme:v.theme,disabled,labels,welcome:v.welcome}}),'Workspace settings saved.');render()}},
+ h('h3',null,'Customize department workspace'),h('p',{class:'small muted'},'Change your department theme, welcome message, module names and visible navigation. Hiding a module does not delete its records or change user permissions.'),
+ field('Website style',sel('style',[['modern','Modern'],['classic','Traditional firehouse']],a.style)),
+ field('Brand color',sel('theme',[['default','Default fire red'],['navy','Navy blue'],['forest','Forest green'],['gold','Gold'],['slate','Slate'],['maroon','Maroon']],a.theme||'default')),
+ field('Roleplay year (optional)',h('input',{name:'year',type:'number',min:1900,max:2100,value:a.year??''})),
+ field('Department welcome message',h('textarea',{name:'welcome',maxlength:1000,rows:3},a.welcome||'')),
+ h('h3',null,'Department modules'),modules.map(([k,l])=>h('div',{class:'row'},h('label',{class:'row'},h('input',{type:'checkbox',name:'enable-'+k,checked:!(a.disabled||[]).includes(k)}),l),h('input',{name:'label-'+k,maxlength:32,value:a.labels?.[k]||'',placeholder:'Custom name (optional)','aria-label':'Custom name for '+l}))),
+ h('button',{type:'submit',class:'btn primary'},'Save workspace'));return f
 }
 
 function tabOverview(D){
@@ -572,7 +574,7 @@ function tabOverview(D){
   const leaders=members.filter(m=>!RANK_ONLY.includes(m.roleId)).sort((a,b)=>deptRoles(D.id).findIndex(r=>r.id===a.roleId)-deptRoles(D.id).findIndex(r=>r.id===b.roleId));
   const r=roleOf(D.id);
   return h('div',{class:'grid'},
-    logoEditor(D),appearanceEditor(D),h('section',{class:'card stack'},h('h3',null,'About'),h('p',null,D.desc||'No description yet.'),
+    logoEditor(D),appearanceEditor(D),D.appearance?.welcome?h('section',{class:'card stack'},h('h3',null,'Welcome'),h('p',null,D.appearance.welcome)):null,h('section',{class:'card stack'},h('h3',null,'About'),h('p',null,D.desc||'No description yet.'),
       h('div',{class:'row'},pill(members.length+' members'),pill(qn+' quizzes'),pill(open+' open repairs',open?'warn':'')),
       !mem?joinButton(D):D.ownerId!==uid?delBtn('Leave department',async()=>{await w(()=>db.collection('members').doc(D.id+'_'+uid).delete(),'You left the department.');go('depts')}):null),
     h('section',{class:'card'},h('h3',null,'Leadership'),leaders.length?h('div',{class:'list'},leaders.map(m=>h('div',{class:'item'},h('div',{class:'row'},avatar(nameOf(m.uid)),h('a',{href:'#',onclick:e=>{e.preventDefault();openProfile(m.uid)}},nameOf(m.uid))),pill(roleOf(D.id,m.uid).name)))):h('p',{class:'muted'},'No officers yet.')),
