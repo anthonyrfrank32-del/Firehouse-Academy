@@ -161,7 +161,7 @@ function moderationList(k,q,page){
 }
 
 db.exec("CREATE TABLE IF NOT EXISTS wall_posts(id TEXT PRIMARY KEY,author TEXT NOT NULL,category TEXT NOT NULL,title TEXT NOT NULL,body TEXT NOT NULL,at INTEGER NOT NULL);CREATE TABLE IF NOT EXISTS wall_comments(id TEXT PRIMARY KEY,post TEXT NOT NULL,author TEXT NOT NULL,body TEXT NOT NULL,at INTEGER NOT NULL);CREATE TABLE IF NOT EXISTS wall_votes(post TEXT NOT NULL,uid TEXT NOT NULL,PRIMARY KEY(post,uid));CREATE TABLE IF NOT EXISTS wall_flags(uid TEXT NOT NULL,target TEXT NOT NULL,PRIMARY KEY(uid,target));CREATE INDEX IF NOT EXISTS wall_thread ON wall_comments(post,at);CREATE TRIGGER IF NOT EXISTS wall_cleanup AFTER DELETE ON wall_posts BEGIN DELETE FROM wall_comments WHERE post=OLD.id;DELETE FROM wall_votes WHERE post=OLD.id;END");
-const wallCats=['General','Fire & EMS','Training','Apparatus','Roleplay','Department Management','Questions','Photos & Videos','Station Life','Showcase'];
+const wallCats=['General','Fire & EMS','Training','Apparatus','Roleplay','Department Management','Questions','Photos & Videos','Station Life','Showcase','Fire Buff'];
 const wallMod=u=>platformOwner(u)||staffAccess(u).perms.includes('content_manage');
 const wallName=u=>get('profiles',u)?.roblox||'Former member';
 function wallText(v,n){check(non(v,n),'Enter discussion text',400);const t=v.trim();check(!/(?:https?:\/\/|www\.|discord\.gg|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b)/i.test(t),'Do not share links or private contact details',400);return t}
