@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}#app.classic-dept{--brand:#842923;--muted:#65584c;--line:#c0ac90;--surface:#fffaf0;color:#30251f;background:#e6dcc8;min-height:100vh}#app.classic-dept .hdr{background:#78231e;color:#fff6dc;border-bottom:4px double #c8a45d}#app.classic-dept .hdr button,#app.classic-dept .hdr a{color:#fff6dc}#app.classic-dept .side{background:#e9dfcb;border-right:1px solid #bba889}#app.classic-dept .card,#app.classic-dept .kpi,#app.classic-dept .role-row{background:#fffaf0;border:1px solid #bba889;border-radius:2px;box-shadow:2px 2px 0 #cfc2aa}#app.classic-dept h1,#app.classic-dept h2,#app.classic-dept h3{font-family:Georgia,'Times New Roman',serif;letter-spacing:.02em}#app.classic-dept .tabs{border-bottom:3px double #aa9270}#app.classic-dept .btn,#app.classic-dept .tabs button,#app.classic-dept input,#app.classic-dept select{border-radius:2px}#app.classic-dept .lesson-slide{background:#f2e7d0;border-color:#a98356}#app.classic-dept .side-btn.active{background:#d9c4a0;color:#552019}#app.classic-dept .btn.primary{background:#842923;color:#fffaf0}#app.classic-dept .wrap{background:#f3e9d6}
 </style></head><body>
-<title>Firehouse Academy</title>
+<title>BloxSolutions</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
@@ -165,7 +165,7 @@ h1{font-size:2.3rem}
 @media(max-width:1000px){.workspace{grid-template-columns:200px minmax(0,1fr)}.workspace>.wrap{padding:20px}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.workspace{display:block}.side{padding:8px 10px;border-right:0;border-bottom:1px solid var(--line)}.side-inner{position:static;flex-direction:row;overflow-x:auto;align-items:center}.side-label{display:none}.side select{width:150px;flex:none}.side-btn{width:auto;white-space:nowrap}.workspace>.wrap{padding:16px}.dashboard-grid{grid-template-columns:1fr}.kpi{padding:12px}.quick-grid{grid-template-columns:1fr}.hdr-in{padding:8px 12px}.hdr .nav{display:none}}
 
-/* Firehouse Academy — light professional learning workspace */
+/* BloxSolutions — light professional learning workspace */
 :root,:root[data-theme="dark"],:root:not([data-theme="light"]){color-scheme:light;--bg:#f5f6f8;--surface:#fff;--ink:#25313e;--muted:#5e6d7e;--line:#dce1e7;--brand:#b82e32;--brand-ink:#fff;--stripe:#b82e32;--hdr:#fff;--hdr-ink:#26323e;--soft:#edf0f3;--ok:#187448;--ok-bg:#e5f3eb;--warn:#8c530b;--warn-bg:#fff3d9;--bad:#a52629;--bad-bg:#fbe9e9;--f-head:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--f-body:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 body{background:#f5f6f8;background-image:none;font-size:14px}
 .hdr{box-shadow:0 2px 7px #152b4017;border-bottom:1px solid var(--line)}.hdr::after{display:none}.hdr-in{max-width:none;padding:12px 24px}
@@ -222,14 +222,14 @@ const PERMS=[
  ['resolve_requests','Handle repair requests'],
  ['assign_roles','Assign roles to members'],
  ['manage_members','Remove members'],
- ['manage_roles','Create and edit roles']];
+ ['manage_roles','Create and edit roles'],['manage_discipline','Manage department warnings and strikes']];
 const ALL=PERMS.map(p=>p[0]);
 const permLabel=Object.fromEntries(PERMS);
 const ROLE_TEMPLATES=[
  {id:'chief',name:'Chief',perms:ALL},
  {id:'depchief',name:'Deputy Chief',perms:ALL.filter(p=>p!=='manage_roles')},
- {id:'capt',name:'Captain',perms:['view_all_results','send_trainings','grant_certs','add_profile_certs','edit_calendar','edit_sops','manage_inventory','manage_fleet','resolve_requests','assign_roles']},
- {id:'lt',name:'Lieutenant',perms:['view_all_results','send_trainings','add_profile_certs','edit_calendar','manage_inventory','resolve_requests']},
+ {id:'capt',name:'Captain',perms:['view_all_results','send_trainings','grant_certs','add_profile_certs','edit_calendar','edit_sops','manage_inventory','manage_fleet','resolve_requests','assign_roles','manage_discipline']},
+ {id:'lt',name:'Lieutenant',perms:['view_all_results','send_trainings','add_profile_certs','edit_calendar','manage_inventory','resolve_requests','manage_discipline']},
  {id:'dirtr',name:'Director of Training',group:'training',perms:['view_all_results','send_trainings','create_quizzes','grant_certs','edit_calendar','edit_sops']},
  {id:'depdir',name:'Deputy Director of Training',group:'training',perms:['view_all_results','send_trainings','create_quizzes','grant_certs','edit_calendar','edit_sops']},
  {id:'tro',name:'Training Officer',group:'training',perms:['view_all_results','send_trainings','create_quizzes','grant_certs','add_profile_certs','edit_calendar','edit_sops']},
@@ -392,7 +392,7 @@ function sidebar(){
  item('My certifications','cert',()=>openProfile(uid),ui.view==='profile'),
  h('div',{class:'side-label'},'Department tools'),
  mine.length?sel('active-department',mine.map(m=>[m.deptId,S.depts[m.deptId].name]),d,{'aria-label':'Active department',onchange:e=>{ui.deptId=e.target.value;openDept(ui.deptId,'overview')}}):null,
- ...[['Shift logger','calendar','shifts'],['Training','training','training'],['Department certifications','cert','certifications'],['Calendar','calendar','calendar'],['SOPs & SOGs','sops','sops'],['Inventory','inventory','inventory'],['Fleet','fleet','fleet'],['Maintenance','requests','requests'],['Roster'+(S.depts[d]?.pendingJoins?' ('+S.depts[d].pendingJoins+')':''),'members','roster'],['Roles & permissions','shield','roles']].map(([name,key,tab])=>item(name,key,()=>openModule(tab),ui.view==='dept'&&ui.tab===tab)),
+ ...[['Shift logger','calendar','shifts'],['Training','training','training'],['Department certifications','cert','certifications'],['Calendar','calendar','calendar'],['SOPs & SOGs','sops','sops'],['Inventory','inventory','inventory'],['Fleet','fleet','fleet'],['Maintenance','requests','requests'],['Roster'+(S.depts[d]?.pendingJoins?' ('+S.depts[d].pendingJoins+')':''),'members','roster'],['Discipline','shield','discipline'],['Roles & permissions','shield','roles']].map(([name,key,tab])=>item(name,key,()=>openModule(tab),ui.view==='dept'&&ui.tab===tab)),
  h('div',{class:'side-label'},'Support & safety'),
  h('a',{class:'side-btn',href:'/moderation'},dashIcon('shield'),platformOwnerAccess?'Platform administration':'Report a concern')));
 }
@@ -410,7 +410,7 @@ function header(){
   const items=[['home','Home'],['depts','Departments'],['members','Members'],['profile','My profile']];
   const safetyLink=h('a',{href:'/moderation',class:'btn sm',style:'text-decoration:none'},platformOwnerAccess?'Platform Administration':'Report a concern');
   return h('header',{class:'hdr'},h('div',{class:'hdr-in'},
-    h('button',{class:'brand',type:'button',onclick:()=>go('home')},flame(),'Firehouse Academy'),
+    h('button',{class:'brand',type:'button',onclick:()=>go('home')},flame(),'BloxSolutions'),
     h('nav',{class:'nav','aria-label':'Main'},items.map(([v,l])=>h('button',{type:'button','aria-current':(ui.view===v||(v==='profile'&&ui.view==='profile'&&ui.profileId===uid)||(v==='depts'&&ui.view==='dept'))?'page':null,onclick:()=>v==='profile'?openProfile(uid):go(v)},l))),
     safetyLink,h('span',{class:'me'},nameOf(uid)),btn('Sign out',async()=>{try{await api('/api/logout',{});location.reload()}catch(e){toast(e.message)}},'sm')))}
 
@@ -434,7 +434,7 @@ function onboarding(){
     field('Roblox user ID (optional)',txt('robloxId','','Digits from your profile link'),'Open your Roblox profile and copy the number in the link. It lets others open your real profile.'),
     h('label',{class:'wide row'},h('input',{type:'checkbox',name:'agree',id:'agree'}),'I will not share my real name, address, school or phone number on this site.'),
     h('div',{class:'wide'},h('button',{class:'btn primary',type:'submit'},'Create my account')));
-  return h('div',{class:'wrap'},h('div',{class:'card stack'},h('div',{class:'row'},flame(),h('h1',null,'Join Firehouse Academy')),
+  return h('div',{class:'wrap'},h('div',{class:'card stack'},h('div',{class:'row'},flame(),h('h1',null,'Join BloxSolutions')),
     h('p',{class:'muted'},'Train for your Roblox fire department. Take 10-question quizzes, earn certifications and build a record other members can see.'),
     h('div',{class:'safety'},'Use only your Roblox username. Never post personal information.'),f))}
 
@@ -514,7 +514,7 @@ function createDeptForm(){
 async function addStarterScenarios(deptId){for(const s of STARTER_SCENARIOS)await col('quizzes').doc().set({deptId,type:'scenario',title:s.title,desc:s.desc,certName:s.certName,passPct:s.passPct,scenario:s.scenario,createdBy:uid,at:Date.now()})}
 async function joinDept(D){if(await w(()=>api('/api/join/request',{deptId:D.id}),'Membership request submitted. Wait for approval.')){await refresh();render()}}
 
-const TABS=[['overview','Overview'],['shifts','Shift logger'],['training','Training'],['certifications','Certifications'],['calendar','Calendar'],['sops','SOPs and SOGs'],['inventory','Inventory'],['fleet','Fleet'],['requests','Repair requests'],['roster','Roster'],['roles','Roles']];
+const TABS=[['overview','Overview'],['shifts','Shift logger'],['training','Training'],['certifications','Certifications'],['calendar','Calendar'],['sops','SOPs and SOGs'],['inventory','Inventory'],['fleet','Fleet'],['requests','Repair requests'],['roster','Roster'],['discipline','Discipline'],['roles','Roles']];
 
 function deptLogo(D,size=48){return D.logo?h('img',{src:'/api/logo/'+encodeURIComponent(D.id)+'?v='+(logoVersion[D.id]||0),alt:D.name+' logo',width:size,height:size,style:'object-fit:contain;border-radius:6px;background:#fff;flex:none'}):h('div',{class:'av',style:'width:'+size+'px;height:'+size+'px'},(D.tag||D.name||'FD').slice(0,2).toUpperCase())}
 const logoVersion={};
@@ -551,7 +551,7 @@ function deptView(D){
   return h('div',{class:'stack'},
     h('div',{class:'row between'},h('div',{class:'stack',style:'gap:4px'},h('div',{class:'row'},deptLogo(D,54),h('h1',null,D.name)),h('div',{class:'row'},D.tag?pill(D.tag):null,D.appearance?.year?pill('Era: '+D.appearance.year):null,mem?pill('You: '+roleOf(D.id).name,'ok'):pill('Not a member','warn'))),btn('All departments',()=>go('depts'),'sm')),
     mem?h('div',{class:'tabs',role:'tablist'},TABS.map(([k,l])=>h('button',{type:'button',role:'tab','aria-current':String(tab===k),onclick:()=>{ui.tab=k;render()}},l))):null,
-    ({overview:tabOverview,shifts:tabShifts,training:tabTraining,certifications:tabCertifications,calendar:tabCalendar,sops:tabSops,inventory:tabInventory,fleet:tabFleet,requests:tabRequests,roster:tabRoster,roles:tabRoles}[tab]||tabOverview)(D))}
+    ({overview:tabOverview,shifts:tabShifts,training:tabTraining,certifications:tabCertifications,calendar:tabCalendar,sops:tabSops,inventory:tabInventory,fleet:tabFleet,requests:tabRequests,roster:tabRoster,discipline:tabDiscipline,roles:tabRoles}[tab]||tabOverview)(D))}
 
 
 function appearanceEditor(D){
@@ -653,7 +653,7 @@ function assignForm(D,qs,members){
 let lessonSpeechRun=0,lessonSpeaking=false;
 function stopLessonVoice(){lessonSpeechRun++;lessonSpeaking=false;if('speechSynthesis' in window)window.speechSynthesis.cancel()}
 function lessonSlides(q,lesson){
- const slides=[{title:q.title,body:'Welcome to your Firehouse Academy lesson. Learn the key terms, review the examples, and then take the assessment. This is Roblox roleplay training.'}];
+ const slides=[{title:q.title,body:'Welcome to your BloxSolutions lesson. Learn the key terms, review the examples, and then take the assessment. This is Roblox roleplay training.'}];
  for(const [title,body] of lesson.sections){const sentences=body.match(/[^.!?]+[.!?]*/g)||[body];for(const sentence of sentences){if(sentence.trim())slides.push({title,body:sentence.trim()})}}
  slides.push({title:'Ready for the assessment?',body:'Review any slide again. You will answer ten questions and need '+q.passPct+' percent to pass.'});return slides.slice(0,100)
 }
@@ -667,7 +667,7 @@ function narratedLesson(q,lesson){
   speakAt(idx)
  }
  return h('section',{class:'card stack'},h('div',{class:'row between'},h('h3',null,'Narrated academy lesson'),pill('Slide '+(idx+1)+' of '+slides.length)),
- h('div',{class:'lesson-slide'},h('span',{class:'small muted'},'FIREHOUSE ACADEMY · '+(q.category||'TRAINING')),h('h2',null,slide.title),h('p',null,slide.body)),
+ h('div',{class:'lesson-slide'},h('span',{class:'small muted'},'BLOXSOLUTIONS · '+(q.category||'TRAINING')),h('h2',null,slide.title),h('p',null,slide.body)),
  h('progress',{value:idx+1,max:slides.length,'aria-label':'Slide progress',style:'width:100%;accent-color:var(--brand)'}),
  h('div',{class:'row between'},h('div',{class:'row'},btn('Previous',()=>move(idx-1),'sm',{disabled:idx===0}),btn('Next',()=>move(idx+1),'sm',{disabled:idx===slides.length-1})),btn(lessonSpeaking?'Stop narration':'Play narrated lesson',()=>{if(lessonSpeaking){stopLessonVoice();render()}else play()},'primary sm',{disabled:!supported})),
  h('div',{class:'row'},field('Jump to slide',sel('lesson-jump',slides.map((v,i)=>[String(i),String(i+1)+' — '+v.title]),String(idx),{onchange:e=>move(Number(e.target.value))}))),
@@ -934,6 +934,31 @@ function tabCertifications(D){
  grant,h('section',{class:'card stack'},h('h3',null,'Certification register'),h('div',{class:'form'},field('Search',search),field('Qualification',certSelect),field('Member',memberSelect),field('Record type',sourceSelect)),output),catalog)
 }
 
+
+function disciplineStaffUI(D){return D.ownerId===uid||!!roleOf(D.id)?.perms.includes('manage_discipline')}
+let disciplinePage={key:'',target:'',data:null,error:'',busy:false,reference:null,code:''};
+async function loadDiscipline(D,target){
+ const key=D.id+':'+target;disciplinePage={...disciplinePage,key,target,data:null,error:'',busy:true};render();
+ try{const data=await api('/api/discipline/list',{deptId:D.id,subject:target});if(disciplinePage.key===key)disciplinePage.data=data}
+ catch(e){if(disciplinePage.key===key)disciplinePage.error=e.message}
+ finally{if(disciplinePage.key===key){disciplinePage.busy=false;render()}}
+}
+function tabDiscipline(D){
+ const staff=disciplineStaffUI(D),members=Object.values(S.members).filter(m=>m.deptId===D.id&&S.profiles[m.uid]).sort((a,b)=>nameOf(a.uid).localeCompare(nameOf(b.uid)));
+ const target=staff&&members.some(m=>m.uid===disciplinePage.target)?disciplinePage.target:uid,key=D.id+':'+target;
+ const current=disciplinePage.key===key?disciplinePage:null,data=current?.data,rows=data?.rows||[];
+ const eligible=staff&&target!==uid&&target!==D.ownerId&&(D.ownerId===uid||!roleOf(D.id,target)?.perms.includes('manage_discipline'));
+ const action=async payload=>{try{await api('/api/discipline/write',{deptId:D.id,...payload});toast('Record saved.');await loadDiscipline(D,target)}catch(e){toast(e.message)}};
+ const issue=eligible&&data?h('form',{class:'card stack',onsubmit:async e=>{e.preventDefault();const v=fd(e.currentTarget);await action({action:'issue',subject:target,kind:v.kind,reason:v.reason,notes:v.notes})}},
+ h('h3',null,'Issue warning or strike'),field('Action',sel('kind',[['warning','Written warning'],['strike','Strike']],'warning')),field('Rule or policy',txt('reason','','e.g. Failure to follow assigned roleplay procedure',{required:true,maxlength:160})),field('Factual incident notes',h('textarea',{name:'notes',required:true,minlength:15,maxlength:1000,rows:4,placeholder:'In-game behavior, date, relevant context. No real names, contact details, insults or sensitive information.'})),h('button',{type:'submit',class:'btn primary'},'Record discipline')):null;
+ const refForm=h('form',{class:'card stack',onsubmit:async e=>{e.preventDefault();try{const v=fd(e.currentTarget),result=await api('/api/discipline/reference',{action:'create',recipient:v.recipient});disciplinePage.code=result.code;render()}catch(err){toast(err.message)}}},h('h3',null,'Share my roleplay reference'),h('p',{class:'small muted'},'Optional: authorize one receiving department to see a one-time summary of your own active warning and strike counts from the last 180 days. Private notes are never shared.'),field('Receiving department',sel('recipient',[['','Choose department'],...Object.values(S.depts).filter(x=>x.id!==D.id).map(x=>[x.id,x.name])],'',{required:true})),h('button',{type:'submit',class:'btn'},'Generate one-time code'),disciplinePage.code?h('div',{class:'stack'},h('code',null,disciplinePage.code),h('p',{class:'small muted'},'Share privately with the chosen department. Valid for 7 days or one use.')):null,btn('Revoke my unused reference codes',async()=>{try{await api('/api/discipline/reference',{action:'revoke'});disciplinePage.code='';toast('Unused codes revoked.');render()}catch(e){toast(e.message)}},'sm'));
+ const lookup=staff?h('form',{class:'card stack',onsubmit:async e=>{e.preventDefault();try{const v=fd(e.currentTarget);const result=await api('/api/discipline/reference',{action:'redeem',deptId:D.id,code:v.code.trim()});disciplinePage.reference={...result,deptId:D.id};render()}catch(err){disciplinePage.reference=null;toast(err.message);render()}}},h('h3',null,'Member-authorized reference lookup'),h('p',{class:'small muted'},'Enter the applicant’s one-time code. Account identity is not independently verified; counts are not a finding of misconduct or a recommendation. Ask the applicant for context.'),field('Reference code',txt('code','','32-character reference code',{required:true,maxlength:32})),h('button',{type:'submit',class:'btn'},'Check reference'),disciplinePage.reference?.deptId===D.id?h('div',{class:'card stack'},h('b',null,disciplinePage.reference.username),pill('Account identity unverified','warn'),h('p',null,disciplinePage.reference.warnings+' warnings · '+disciplinePage.reference.strikes+' strikes in the last 180 days'),h('p',{class:'small muted'},'One-time summary. Review context with the member; do not redistribute or use counts alone.'),btn('Clear result',()=>{disciplinePage.reference=null;render()},'sm')):null):null;
+ return h('div',{class:'stack'},h('h2',null,'Discipline & personnel records'),h('p',{class:'muted'},'Private department roleplay records. Three active strikes trigger manual owner review, never automatic removal. Records expire after 180 days.'),h('section',{class:'card stack'},h('div',{class:'row'},staff?field('Search roster',h('input',{type:'search',placeholder:'Filter member names',oninput:e=>{const needle=e.target.value.toLowerCase();const select=document.getElementById('discipline-member');for(const o of select.options)o.hidden=!o.textContent.toLowerCase().includes(needle)}})):null,staff?field('Member',sel('discipline-member',members.map(m=>[m.uid,nameOf(m.uid)]),target,{onchange:e=>loadDiscipline(D,e.target.value)})):h('b',null,'My records'),btn(current?.busy?'Loading…':'Load / refresh records',()=>loadDiscipline(D,target),'sm',{disabled:current?.busy})),current?.error?h('p',{class:'safety'},current.error):null,data?h('div',{class:'row'},pill(data.activeStrikes+' / 3 active strikes',data.activeStrikes>=3?'warn':''),pill(data.activeWarnings+' active warnings'),data.activeStrikes>=3?pill('Owner review required','warn'):null):null),
+ issue,data?h('section',{class:'card stack'},h('h3',null,'Incident history'),rows.length?rows.map(r=>h('article',{class:'card stack'},h('div',{class:'row between'},h('b',null,r.reason),pill(r.voided?'Voided':r.kind==='strike'?'Strike':'Warning',r.voided?'':'warn')),h('div',{class:'small muted'},fmt(r.at)+' · Issued by '+nameOf(r.issuer)),h('p',null,r.notes),r.review?h('p',null,'Correction: '+r.review):null,r.response?h('p',null,'Member response: '+r.response):null,
+ (staff&&(D.ownerId===uid||r.issuer===uid)&&!r.voided)?h('form',{class:'row',onsubmit:e=>{e.preventDefault();action({action:'void',id:r.id,review:fd(e.currentTarget).review})}},txt('review','','Correction reason',{required:true,maxlength:500}),h('button',{type:'submit',class:'btn sm'},'Void record')):null,
+ r.subject===uid?h('form',{class:'stack',onsubmit:e=>{e.preventDefault();action({action:'respond',id:r.id,response:fd(e.currentTarget).response})}},field('Your response / request for review',h('textarea',{name:'response',required:true,maxlength:1000,rows:2},r.response)),h('button',{type:'submit',class:'btn sm'},'Save response')):null)):empty('No records for this member.')):null,refForm,lookup)
+}
+
 function tabRoster(D){
   const ms=Object.values(S.members).filter(m=>m.deptId===D.id&&S.profiles[m.uid]).sort((a,b)=>nameOf(a.uid).localeCompare(nameOf(b.uid))),roles=deptRoles(D.id);
   return h('div',{class:'stack'},admissionPanel(D),h('section',{class:'card'},h('div',{class:'list'},ms.map(m=>{const isOwn=m.uid===D.ownerId,n=Object.values(S.certs).filter(c=>c.uid===m.uid&&c.deptId===D.id).length;
@@ -946,7 +971,7 @@ function tabRoster(D){
 
 /* ---------- roles ---------- */
 
-const roleGroups=[['Training and certifications',['view_all_results','send_trainings','create_quizzes','grant_certs','add_profile_certs']],['Department operations',['edit_calendar','edit_sops','manage_inventory','manage_fleet','resolve_requests']],['Personnel administration',['assign_roles','manage_members','manage_roles']]];
+const roleGroups=[['Training and certifications',['view_all_results','send_trainings','create_quizzes','grant_certs','add_profile_certs']],['Department operations',['edit_calendar','edit_sops','manage_inventory','manage_fleet','resolve_requests']],['Personnel administration',['assign_roles','manage_members','manage_roles','manage_discipline']]];
 let roleDrag=null,roleBusy=false;
 function tabRoles(D){
  const ed=D.ownerId===uid,roles=deptRoles(D.id),selected=roles.find(r=>r.id===ui.editRole)||roles.find(r=>!r.locked)||roles[0];
@@ -999,7 +1024,7 @@ function profileView(u){
       if(await w(()=>col('certs').doc().set({uid,deptId:v.dept,name:v.name.trim()+(v.name.trim().endsWith(' (Roleplay)')?'':' (Roleplay)'),source:'self',at:Date.now()}),'Certification added to your profile.'))f.reset()}},
       h('h3',{class:'wide'},'Add a certification to your profile'),field('Certification',certInput('name')),field('Department',sel('dept',ds.filter(m=>can(m.deptId,'add_profile_certs')).map(m=>[m.deptId,S.depts[m.deptId].name]),ds[0]&&ds[0].deptId)),
       h('div',{class:'wide'},h('button',{class:'btn primary',type:'submit'},'Add')),h('span',{class:'hint wide'},'Self-added certifications are labeled “Self-reported” so others know.'));return f})():null,
-    me?h('section',{class:'card stack'},h('h3',null,'Privacy and account deletion'),h('p',null,'Your email is private. Deleting your account also deletes departments you own and your training record.'),btn('Delete my account',async()=>{if(!confirm('Permanently delete your account and departments you own?'))return;const password=prompt('Enter your Firehouse Academy password to confirm.');if(!password)return;try{await api('/api/delete-account',{password});location.reload()}catch(e){toast(e.message)}},'danger')):null,
+    me?h('section',{class:'card stack'},h('h3',null,'Privacy and account deletion'),h('p',null,'Your email is private. Deleting your account also deletes departments you own and your training record.'),btn('Delete my account',async()=>{if(!confirm('Permanently delete your account and departments you own?'))return;const password=prompt('Enter your BloxSolutions password to confirm.');if(!password)return;try{await api('/api/delete-account',{password});location.reload()}catch(e){toast(e.message)}},'danger')):null,
     me?(()=>{const f=h('form',{class:'card form',onsubmit:async e=>{e.preventDefault();const v=fd(f),name=v.roblox.trim(),rb=v.roblox.trim(),id=(v.robloxId||'').trim();
       if(!name)return toast('Add a display name.');if(!/^[A-Za-z0-9_]{3,20}$/.test(rb))return toast('Roblox usernames use 3 to 20 letters, numbers or underscores.');if(id&&!/^\d{1,15}$/.test(id))return toast('The Roblox user ID is numbers only.');
       await w(()=>db.doc('profiles/'+uid).update({name,roblox:rb,robloxId:id}),'Profile saved.')}},
@@ -1013,7 +1038,7 @@ async function refresh(){const data=await api('/api/state');for(const [k,c] of O
 function ref(k,id){const send=async(op,v)=>{await api('/api/write',{k,id,op,v});await refresh()};return {id,set:v=>send('set',v),update:v=>send('update',v),delete:()=>send('delete')}}
 const remoteDB={collection(k){return {doc(id){return ref(k,id||crypto.randomUUID())}}},doc(path){return ref(...path.split('/'))}};
 let register=false,platformOwnerAccess=false;
-function loginScreen(){const f=h('form',{class:'stack',onsubmit:async e=>{e.preventDefault();const v=fd(f),b=f.querySelector('button[type=submit]');b.disabled=true;try{await api(register?'/api/register':'/api/login',{email:v.email,password:v.password,age13:!!v.age13});location.reload()}catch(err){toast(err.message);b.disabled=false}}},field('Email',h('input',{type:'email',name:'email',required:true,autocomplete:'email'})),field('Password',h('input',{type:'password',name:'password',required:true,minlength:'10',autocomplete:register?'new-password':'current-password'})),register?h('label',{class:'row'},h('input',{type:'checkbox',name:'age13',required:true}),'I am at least 13 years old.'):null,h('button',{class:'btn primary',type:'submit'},register?'Create account':'Sign in'),btn(register?'Already have an account? Sign in':'New here? Create an account',()=>{register=!register;render()}));return h('div',{class:'wrap'},h('section',{class:'hero'},h('div',{class:'hero-in'},h('div',{class:'eyebrow'},'Independent Roblox roleplay platform'),h('h1',null,'Firehouse Academy'),h('p',null,'Train. Qualify. Lead. Manage your entire virtual fire department.'))),h('section',{class:'card stack',style:'max-width:480px;width:100%;margin:auto'},h('h2',null,register?'Create your account':'Member login'),h('p',{class:'muted'},'Ages 13+. Use a unique password, not your Roblox password. Your email is used for login and is not shared with other players. Platform administrators can review roleplay records and reports for safety. Do not share personal information.'),f),h('p',{class:'small muted'},'Independent Roblox roleplay training. Not affiliated with Roblox or Vector Solutions. Not a real-world firefighter qualification. Do not share real names, addresses, schools or phone numbers.'))}
+function loginScreen(){const f=h('form',{class:'stack',onsubmit:async e=>{e.preventDefault();const v=fd(f),b=f.querySelector('button[type=submit]');b.disabled=true;try{await api(register?'/api/register':'/api/login',{email:v.email,password:v.password,age13:!!v.age13});location.reload()}catch(err){toast(err.message);b.disabled=false}}},field('Email',h('input',{type:'email',name:'email',required:true,autocomplete:'email'})),field('Password',h('input',{type:'password',name:'password',required:true,minlength:'10',autocomplete:register?'new-password':'current-password'})),register?h('label',{class:'row'},h('input',{type:'checkbox',name:'age13',required:true}),'I am at least 13 years old.'):null,h('button',{class:'btn primary',type:'submit'},register?'Create account':'Sign in'),btn(register?'Already have an account? Sign in':'New here? Create an account',()=>{register=!register;render()}));return h('div',{class:'wrap'},h('section',{class:'hero'},h('div',{class:'hero-in'},h('div',{class:'eyebrow'},'Independent Roblox roleplay platform'),h('h1',null,'BloxSolutions'),h('p',null,'Train. Qualify. Lead. Manage your entire virtual fire department.'))),h('section',{class:'card stack',style:'max-width:480px;width:100%;margin:auto'},h('h2',null,register?'Create your account':'Member login'),h('p',{class:'muted'},'Ages 13+. Use a unique password, not your Roblox password. Your email is used for login and is not shared with other players. Platform administrators can review roleplay records and reports for safety. Do not share personal information.'),f),h('p',{class:'small muted'},'Independent Roblox roleplay training. Not affiliated with Roblox or Vector Solutions. Not a real-world firefighter qualification. Do not share real names, addresses, schools or phone numbers.'))}
 async function boot(){try{const r=await api('/api/session');uid=r.uid;if(uid){try{platformOwnerAccess=(await api('/api/moderation/me')).owner===true}catch{}db=remoteDB;canWrite=true;await refresh();setInterval(async()=>{if(refreshing||document.hidden||ui.quiz||ui.builder||ui.sbuilder||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;refreshing=true;try{await refresh()}catch{}finally{refreshing=false}},15000)}}catch(e){toast(e.message)}render()}
 boot();
 })();
