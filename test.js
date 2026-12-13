@@ -149,6 +149,17 @@ await call('/api/community/write',{action:'remove',post:wallPostId},outsider.c,4
 await call('/api/community/write',{action:'report',post:wallPostId,reason:'Test report'},outsider.c);
 await call('/api/community/write',{action:'remove',post:wallPostId,reason:'Reviewed'},platform.cookie);
 await call('/api/community/thread?post='+wallPostId,undefined,b.c,404);
+const mediaPost=(await call('/api/community/write',{action:'post',category:'Photos & Videos',title:'Apparatus clip',body:'',media:{mime:'video/mp4',data:fakeMp4.toString('base64')}},b.c)).v;
+assert.equal(mediaPost.mediaPending,true);
+assert.equal((await call('/api/community/feed?category=Photos%20%26%20Videos',undefined,a.c)).v.posts[0].attachment,null);
+assert.equal((await call('/api/community/feed?category=Photos%20%26%20Videos',undefined,b.c)).v.posts[0].attachment.status,'pending');
+await call('/api/community/feed?sort=media_review',undefined,a.c,403);
+assert.equal((await call('/api/community/feed?sort=media_review',undefined,platform.cookie)).v.posts[0].id,mediaPost.id);
+await call('/api/community/write',{action:'approve_media',post:mediaPost.id,reason:'Test'},b.c,403);
+await call('/api/community/write',{action:'approve_media',post:mediaPost.id,reason:'Reviewed'},platform.cookie);
+assert.equal((await call('/api/community/feed?category=Photos%20%26%20Videos',undefined,a.c)).v.posts[0].attachment.status,'approved');
+await call('/api/community/write',{action:'remove',post:mediaPost.id},b.c);
+
 await call('/api/workshop/write',{action:'publish',quizId:customId,consent:true},b.c,403);
 await call('/api/workshop/write',{action:'publish',quizId:customId,consent:true,shareVideo:true,videoConsent:true},a.c);
 assert.equal((await call('/api/workshop/list',undefined,otherOwner.c)).v.rows.length,0);
