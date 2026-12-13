@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}#app.classic-dept{--brand:#842923;--muted:#65584c;--line:#c0ac90;--surface:#fffaf0;color:#30251f;background:#e6dcc8;min-height:100vh}#app.classic-dept .hdr{background:#78231e;color:#fff6dc;border-bottom:4px double #c8a45d}#app.classic-dept .hdr button,#app.classic-dept .hdr a{color:#fff6dc}#app.classic-dept .side{background:#e9dfcb;border-right:1px solid #bba889}#app.classic-dept .card,#app.classic-dept .kpi,#app.classic-dept .role-row{background:#fffaf0;border:1px solid #bba889;border-radius:2px;box-shadow:2px 2px 0 #cfc2aa}#app.classic-dept h1,#app.classic-dept h2,#app.classic-dept h3{font-family:Georgia,'Times New Roman',serif;letter-spacing:.02em}#app.classic-dept .tabs{border-bottom:3px double #aa9270}#app.classic-dept .btn,#app.classic-dept .tabs button,#app.classic-dept input,#app.classic-dept select{border-radius:2px}#app.classic-dept .lesson-slide{background:#f2e7d0;border-color:#a98356}#app.classic-dept .side-btn.active{background:#d9c4a0;color:#552019}#app.classic-dept .btn.primary{background:#842923;color:#fffaf0}#app.classic-dept .wrap{background:#f3e9d6}
-</style></head><body>
+.platform-tag{display:inline-block;border-radius:12px;padding:3px 9px;font:600 11px system-ui,sans-serif;background:#e2e8f0;color:#334155;white-space:nowrap}.platform-owner{background:#f5e3ad;color:#614500}.platform-administrator{background:#fce4e4;color:#94252c}.platform-senior_moderator{background:#e9e1fa;color:#58348c}.platform-moderator{background:#dceaf9;color:#254c7d}.platform-support{background:#dcefe8;color:#245b44}</style></head><body>
 <title>BloxSolutions</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -412,7 +412,7 @@ function header(){
   return h('header',{class:'hdr'},h('div',{class:'hdr-in'},
     h('button',{class:'brand',type:'button',onclick:()=>go('home')},flame(),'BloxSolutions'),
     h('nav',{class:'nav','aria-label':'Main'},items.map(([v,l])=>h('button',{type:'button','aria-current':(ui.view===v||(v==='profile'&&ui.view==='profile'&&ui.profileId===uid)||(v==='depts'&&ui.view==='dept'))?'page':null,onclick:()=>v==='profile'?openProfile(uid):go(v)},l))),
-    safetyLink,h('span',{class:'me'},nameOf(uid)),btn('Sign out',async()=>{try{await api('/api/logout',{});location.reload()}catch(e){toast(e.message)}},'sm')))}
+    safetyLink,h('span',{class:'me'},nameOf(uid)),platformTag(S.profiles[uid]?.platformRole),btn('Sign out',async()=>{try{await api('/api/logout',{});location.reload()}catch(e){toast(e.message)}},'sm')))}
 
 function body(){
   if(ui.study)return studyScreen(ui.study);
@@ -1050,14 +1050,22 @@ function recoveryScreen(){
  return h('div',{class:'wrap'},h('section',{class:'card stack',style:'max-width:480px;width:100%;margin:auto'},h('h1',null,'Reset your BloxSolutions password'),h('p',{class:'muted'},'Enter the recovery code you generated in your account security settings. If you have not set up a recovery code, email-based recovery is not available yet. Never share your password or code.'),f))
 }
 
+
+const platformRoleNames={owner:'Platform Owner',administrator:'Administrator',senior_moderator:'Senior Moderator',moderator:'Moderator',support:'Support Team'};
+function platformTag(role){return platformRoleNames[role]?h('span',{class:'platform-tag platform-'+role},platformRoleNames[role]):null}
+let robloxProof=null,proofBusy=false;
+function robloxVerifyPanel(p){const f=h('form',{class:'stack',onsubmit:async e=>{e.preventDefault();if(proofBusy)return;proofBusy=true;try{robloxProof=await api('/api/roblox/challenge',{robloxId:fd(f).robloxId})}catch(err){toast(err.message)}finally{proofBusy=false;render()}}},field('Roblox user ID',h('input',{name:'robloxId',inputmode:'numeric',pattern:'[1-9][0-9]{0,14}',value:robloxProof?.robloxId||p.robloxId||'',required:true})),h('button',{type:'submit',class:'btn primary'},'Generate verification code'));
+ const challenge=robloxProof&&robloxProof.expires>Date.now()?h('section',{class:'card stack'},h('b',null,'Copy this temporary code into your Roblox About section'),h('code',{style:'user-select:all;overflow-wrap:anywhere'},robloxProof.code),btn('Copy code',async()=>{try{await navigator.clipboard.writeText(robloxProof.code);toast('Code copied.')}catch{toast('Select and copy the code manually.')}},'sm'),h('a',{href:'https://www.roblox.com/users/'+robloxProof.robloxId+'/profile',target:'_blank',rel:'noopener noreferrer'},'Open Roblox profile'),h('p',{class:'small muted'},'Save your Roblox About section, then return here. Code expires in 15 minutes.'),btn('Verify Roblox account',async()=>{if(proofBusy)return;proofBusy=true;try{await api('/api/roblox/confirm',{});robloxProof=null;await refresh();toast('Roblox account verified. You may remove the code from your About section.')}catch(err){toast(err.message)}finally{proofBusy=false;render()}},'primary')):null;
+ return h('section',{class:'card stack'},h('h3',null,'Roblox account verification'),pill(p.robloxVerified?'Verified Roblox account':'Not verified',p.robloxVerified?'ok':'warn'),h('p',{class:'small muted'},'Prove ownership using a temporary code on your public Roblox profile. Never enter your Roblox password here.'),f,challenge)}
+
 function profileView(u){
   const p=S.profiles[u];if(u!==uid&&!myDepts().some(m=>memberOf(m.deptId,u)))return empty('Profile is restricted to shared department members.');if(!p)return empty('That member could not be found.');
   const me=u===uid,ds=Object.values(S.members).filter(m=>m.uid===u&&S.depts[m.deptId]);
   const certs=Object.values(S.certs).filter(c=>c.uid===u).sort(byNew);
   const rs=Object.values(S.results).filter(r=>r.uid===u&&(me||can(r.deptId,'view_all_results'))).sort(byNew).slice(0,10);
   const canSelf=me&&ds.some(m=>can(m.deptId,'add_profile_certs'));
-  return h('div',{class:'stack'},me?passwordSettings():null,
-    h('section',{class:'card row'},avatar(p.name,true),h('div',{class:'stack',style:'gap:4px'},h('h1',null,p.name),h('div',null,'Roblox: ',robloxLink(p)||'not linked',' ',pill('Link not verified','warn')),h('div',{class:'small muted'},'On the academy since '+fmt(p.createdAt)))),
+  return h('div',{class:'stack'},me?passwordSettings():null,me?robloxVerifyPanel(p):null,
+    h('section',{class:'card row'},avatar(p.name,true),h('div',{class:'stack',style:'gap:4px'},h('h1',null,p.name),h('div',null,'Roblox: ',robloxLink(p)||'not linked',' ',pill(p.robloxVerified?'Roblox verified':'Link not verified',p.robloxVerified?'ok':'warn'),platformTag(p.platformRole)),h('div',{class:'small muted'},'On the academy since '+fmt(p.createdAt)))),
     h('div',{class:'grid'},
       h('section',{class:'card'},h('h3',null,'Departments'),ds.length?h('div',{class:'list'},ds.map(m=>h('div',{class:'item'},h('a',{href:'#',onclick:e=>{e.preventDefault();openDept(m.deptId)}},S.depts[m.deptId].name),pill(roleOf(m.deptId,u).name),trainingRoleOf(m.deptId,u)?pill(trainingRoleOf(m.deptId,u).name):null))):h('p',{class:'muted'},'Not in a department yet.')),
       h('section',{class:'card'},h('h3',null,'Recent quizzes'),rs.length?h('div',{class:'list'},rs.map(r=>h('div',{class:'item'},h('div',{class:'grow'},h('b',null,r.quizTitle),h('div',{class:'small muted'},fmt(r.at))),pill(Math.round(r.score/r.total*100)+'%',r.passed?'ok':'warn')))):h('p',{class:'muted'},'No quizzes taken yet.'))),
