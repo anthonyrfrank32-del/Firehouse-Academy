@@ -125,6 +125,7 @@ await call('/api/moderation/staff',{uid:b.u,role:'administrator',reason:'Unautho
 await call('/api/moderation/list?category=users',undefined,b.c,403);
 const adminDb=new DatabaseSync(path.join(dir,'academy.sqlite'));try{const salt=crypto.randomBytes(16).toString('hex');adminDb.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('test-platform-owner','platformowner@example.test',salt,crypto.scryptSync('example-password-123',salt,64).toString('hex'))}finally{adminDb.close()}
 const platform=await call('/api/login',{email:'platformowner@example.test',password:'example-password-123'});
+await call('/api/write',{k:'profiles',id:'test-platform-owner',op:'set',v:{roblox:'PlatformOwner',robloxId:'123'}},platform.cookie);
 await call('/api/moderation/staff',{uid:officer.u,role:'moderator',reason:'Test appointment'},platform.cookie);
 assert.equal((await call('/api/moderation/me',undefined,officer.c)).v.role,'moderator');
 await call('/api/moderation/list?category=reports',undefined,officer.c);
