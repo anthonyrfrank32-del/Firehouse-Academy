@@ -1,9 +1,9 @@
 -- Firehouse Academy shift logger. Install as a Script in ServerScriptService.
 -- Enable HTTP requests; configure FIREHOUSE_SHIFT_KEY in Creator Hub Secrets.
--- Restrict the secret to firehouse-academy-production.up.railway.app.
+-- Restrict the secret to bloxsolutions.up.railway.app.
 -- Only opt-in paired department members are recorded by the Academy server.
 local DEPARTMENT_ID = "REPLACE_WITH_DEPARTMENT_ID"
-local BASE = "https://firehouse-academy-production.up.railway.app"
+local BASE = "https://bloxsolutions.up.railway.app"
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
