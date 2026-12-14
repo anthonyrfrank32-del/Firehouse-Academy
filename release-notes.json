@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.7.5",
+    "date": "2026-12-13",
+    "title": "Enhanced Fire and EMS Incident Reports",
+    "changes": [
+      "Select responding personnel directly from the department roster and apparatus from the fleet.",
+      "Expanded fire, rescue and EMS incident categories; optional dispatch, en route, arrival and cleared times and mutual aid information.",
+      "Historical names and apparatus details are retained with submitted reports.",
+      "Production deployment packaging and startup reliability fixes."
+    ]
+  },
+  {
     "version": "1.7.4",
     "date": "2026-12-13",
     "title": "Automatic Community Update Announcements",
