@@ -177,12 +177,14 @@ await call('/api/community/write',{action:'post',category:'Department Advertisem
 await call('/api/community/write',{action:'post',category:'Department Advertisements',title:'Bad link',body:'Recruiting members.',adDept:d,discordInvite:'https://example.test/invite'},a.c,400);
 const ad=(await call('/api/community/write',{action:'post',category:'Department Advertisements',title:'Recruiting firefighters',body:'Join our roleplay department.',adDept:d,discordInvite:'https://discord.gg/example'},a.c)).v;
 assert.equal(ad.adPending,true);
+assert.equal((await call('/api/community/feed?post='+ad.id,undefined,b.c)).v.posts.length,0);
 assert.equal((await call('/api/community/feed?category=Department%20Advertisements',undefined,b.c)).v.posts.length,0);
 await call('/api/community/thread?post='+ad.id,undefined,b.c,404);
 assert.equal((await call('/api/community/feed?sort=media_review',undefined,platform.cookie)).v.posts.find(p=>p.id===ad.id).advertisement.status,'pending');
 await call('/api/community/write',{action:'approve_ad',post:ad.id,reason:'Reviewed'},a.c,403);
 await call('/api/community/write',{action:'approve_ad',post:ad.id,reason:'Reviewed'},platform.cookie);
 assert.equal((await call('/api/community/feed?category=Department%20Advertisements',undefined,b.c)).v.posts[0].advertisement.invite,'https://discord.gg/example');
+assert.equal((await call('/api/community/feed?post='+ad.id,undefined,b.c)).v.posts[0].id,ad.id);
 await call('/api/community/write',{action:'report',post:ad.id,reason:'Review invitation again'},b.c);
 assert.equal((await call('/api/community/feed?category=Department%20Advertisements',undefined,b.c)).v.posts.length,0);
 await call('/api/moderation/automod',undefined,b.c,403);
