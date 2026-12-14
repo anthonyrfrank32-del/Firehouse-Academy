@@ -339,6 +339,6 @@ function publishCurrentRelease(){
  if(!release||! /^\d+(?:\.\d+){1,3}$/.test(release.version)||!non(release.title,100)||!Array.isArray(release.changes)||!release.changes.length||!release.changes.every(c=>non(c,500)))throw Error('Invalid current release metadata');
  tx(()=>{if(db.prepare('SELECT 1 FROM release_announcements WHERE version=?').get(release.version))return;const id=crypto.randomUUID(),at=now(),title='BloxSolutions V'+release.version+' — '+release.title,body=release.changes.map(c=>'• '+c).join('\n').slice(0,2800)+'\n\nSee the full release history in What’s New.';db.prepare('INSERT INTO wall_posts VALUES(?,?,?,?,?,?)').run(id,RELEASE_AUTHOR,'Website Updates',title,body,at);db.prepare('INSERT INTO release_announcements VALUES(?,?,?)').run(release.version,id,at)});
 }
-publishCurrentRelease();
+try{publishCurrentRelease()}catch(e){console.error('Release announcement publication failed:',e.message)}
 
 server.listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('Firehouse Academy listening on '+server.address().port));
