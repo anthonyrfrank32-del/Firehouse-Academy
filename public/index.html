@@ -393,7 +393,7 @@ function sidebar(){
  h('div',{class:'side-label'},'Department tools'),
  mine.length?sel('active-department',mine.map(m=>[m.deptId,S.depts[m.deptId].name]),d,{'aria-label':'Active department',onchange:e=>{ui.deptId=e.target.value;openDept(ui.deptId,'overview')}}):null,
  ...[['Shift logger','calendar','shifts'],['Training','training','training'],['Department certifications','cert','certifications'],['Calendar','calendar','calendar'],['SOPs & SOGs','sops','sops'],['Inventory','inventory','inventory'],['Fleet','fleet','fleet'],['Maintenance','requests','requests'],['Roster'+(S.depts[d]?.pendingJoins?' ('+S.depts[d].pendingJoins+')':''),'members','roster'],['Incident reports','training','incidents'],['Discipline','shield','discipline'],['Roles & permissions','shield','roles']].filter(([name,key,tab])=>!(S.depts[d]?.appearance?.disabled||[]).includes(tab)).map(([name,key,tab])=>item(S.depts[d]?.appearance?.labels?.[tab]||name,key,()=>openModule(tab),ui.view==='dept'&&ui.tab===tab)),
- h('div',{class:'side-label'},'Support & safety'),
+ h('div',{class:'side-label'},'Support & safety'),h('a',{class:'side-btn',href:'/updates'},dashIcon('training'),"What's New"),
  h('a',{class:'side-btn',href:'/moderation'},dashIcon('shield'),platformOwnerAccess?'Platform administration':'Report a concern')));
 }
 
@@ -455,6 +455,8 @@ function dashboardWallPanel(){
  panel.append(filters,output,toolbar);renderFeed();if(!state.busy&&(!state.loaded||Date.now()-state.loaded>60000)&&!state.error)queueMicrotask(()=>{if(panel.isConnected&&!state.busy)load(false)});return panel
 }
 
+let latestRelease=null,releaseLoading=false,releaseFailed=false;
+function latestReleasePanel(){if(!latestRelease&&!releaseLoading&&!releaseFailed){releaseLoading=true;api('/api/updates').then(x=>{latestRelease=x.releases[0]||null;if(!latestRelease)releaseFailed=true}).catch(()=>{releaseFailed=true}).finally(()=>{releaseLoading=false;if(ui.view==='home')queueRender()})}const r=latestRelease;return h('section',{class:'card stack',style:'gap:8px'},h('div',{class:'row between'},h('div',{class:'row'},h('h3',null,"What's New"),r?pill('V'+r.version,'ok'):null),h('a',{class:'btn sm',href:'/updates'},'View all updates')),r?h('div',{class:'stack',style:'gap:4px'},h('b',null,r.title),h('div',{class:'small muted'},r.date),h('ul',null,r.changes.slice(0,3).map(c=>h('li',null,c)))):h('p',{class:'small muted'},releaseFailed?'See the update history for release details.':'Loading latest release…'))}
 function homeView(){
  const mine=myDepts(),ids=mine.map(m=>m.deptId),today=todayISO();
  const assigned=Object.values(S.assigns).filter(a=>ids.includes(a.deptId)&&(a.to==='all'||(Array.isArray(a.to)&&a.to.includes(uid)))&&S.quizzes[a.quizId]&&!doneFor(uid,a)).sort(byNew);
@@ -465,7 +467,7 @@ function homeView(){
  const quick=[['Shift logger','calendar','shifts'],['Training center','training','training'],['Department certifications','cert','certifications'],['Department calendar','calendar','calendar'],['SOPs & SOGs','sops','sops'],['Equipment inventory','inventory','inventory'],['Apparatus fleet','fleet','fleet'],['Maintenance requests','requests','requests']];
  return h('div',{class:'stack',style:'gap:18px'},
  h('div',{class:'dashboard-title'},h('div',null,h('div',{class:'small muted'},'PERSONNEL WORKSPACE'),h('h1',null,'Welcome back, '+nameOf(uid)),h('p',{class:'muted'},'Your training, qualifications and department activity in one place.')),h('div',{class:'row'},btn('Find department',()=>go('depts')),btn('Create department',()=>go('depts',{showCreate:true}),'primary'))),
- h('div',{class:'kpi-grid'},kpi(assigned.length,'Assigned training','training'),kpi(certs.length,'Certifications','cert'),kpi(mine.length,'Departments','departments'),kpi(repairs.length,'Open repairs','requests')),
+ latestReleasePanel(),h('div',{class:'kpi-grid'},kpi(assigned.length,'Assigned training','training'),kpi(certs.length,'Certifications','cert'),kpi(mine.length,'Departments','departments'),kpi(repairs.length,'Open repairs','requests')),
  h('div',{class:'dashboard-grid'},
  panel('Assigned training',assigned.length?h('div',{class:'list'},assigned.slice(0,8).map(a=>{const q=S.quizzes[a.quizId];return h('div',{class:'item'},h('div',{class:'grow'},h('b',null,q.title),h('div',{class:'small muted'},S.depts[a.deptId].name+(a.due?' · Due '+fmtISO(a.due):''))),btn('Start',()=>startQuiz(q),'primary sm'))})):empty('No training assignments due.'),btn('View training',()=>openModule('training'),'sm')),
  panel('Upcoming events',evs.length?h('div',{class:'list'},evs.slice(0,6).map(e=>h('div',{class:'item'},h('div',{class:'grow'},h('b',null,e.title),h('div',{class:'small muted'},fmtISO(e.date)+(e.time?' · '+e.time:'')+' · '+S.depts[e.deptId].name)),pill(e.type||'Event')))):empty('No upcoming events.'),btn('Calendar',()=>openModule('calendar'),'sm'))),
@@ -1121,4 +1123,4 @@ function loginScreen(){if(forgotPassword)return recoveryScreen();const f=h('form
 async function boot(){try{const r=await api('/api/session');uid=r.uid;if(uid){try{platformOwnerAccess=!!(await api('/api/moderation/me')).role}catch{}db=remoteDB;canWrite=true;await refresh();setInterval(async()=>{if(refreshing||document.hidden||ui.quiz||ui.builder||ui.sbuilder||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;refreshing=true;try{await refresh()}catch{}finally{refreshing=false}},15000)}}catch(e){toast(e.message)}render()}
 boot();
 })();
-</script><footer class="site-disclaimer">BloxSolutions is an independent Roblox simulation platform. All training, certifications and qualifications are for simulation purposes only and are not valid for real-world employment, licensing or emergency response. Not affiliated with Roblox or Vector Solutions. <a href="/security">About &amp; Security</a></footer></body></html>
+</script><footer class="site-disclaimer">BloxSolutions is an independent Roblox simulation platform. All training, certifications and qualifications are for simulation purposes only and are not valid for real-world employment, licensing or emergency response. Not affiliated with Roblox or Vector Solutions. <a href="/security">About &amp; Security</a> · <a href="/updates">What’s New</a></footer></body></html>

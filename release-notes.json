@@ -1,0 +1,89 @@
+[
+  {
+    "version": "1.7.3",
+    "date": "2026-12-13",
+    "title": "What's New",
+    "changes": [
+      "Public update history and release notes.",
+      "Latest version and release summary on the dashboard.",
+      "Release notes ship with each deployment."
+    ]
+  },
+  {
+    "version": "1.7.2",
+    "date": "2026-12-13",
+    "title": "Dashboard Community Wall",
+    "changes": [
+      "Browse community posts, pinned announcements and approved photos below the dashboard.",
+      "Filter topics, upvote and open discussions directly."
+    ]
+  },
+  {
+    "version": "1.7.1",
+    "date": "2026-12-13",
+    "title": "Security improvements",
+    "changes": [
+      "Stronger browser script and security policies.",
+      "Public About & Security page and clearer account credentials guidance."
+    ]
+  },
+  {
+    "version": "1.7",
+    "date": "2026-12-13",
+    "title": "Incident Reports",
+    "changes": [
+      "Fire and EMS simulation report forms, sequential incident numbers and officer review.",
+      "Department-specific access and report correction workflows."
+    ]
+  },
+  {
+    "version": "1.6.5",
+    "date": "2026-12-13",
+    "title": "Department Advertisements",
+    "changes": [
+      "Free reviewed department advertisements and optional Discord invitations."
+    ]
+  },
+  {
+    "version": "1.6.4",
+    "date": "2026-12-13",
+    "title": "Certification display",
+    "changes": [
+      "Cleaner certification titles and simulation-only notices."
+    ]
+  },
+  {
+    "version": "1.6.3",
+    "date": "2026-12-13",
+    "title": "Staff and community tools",
+    "changes": [
+      "Department oversight, official staff badges and optional Roblox profile verification.",
+      "Pinned posts, Fire Buff topic and limited AutoMod for spam and previously approved media."
+    ]
+  },
+  {
+    "version": "1.6.2",
+    "date": "2026-12-13",
+    "title": "Community feed improvements",
+    "changes": [
+      "All-posts feed, topic filters and pagination."
+    ]
+  },
+  {
+    "version": "1.6.1",
+    "date": "2026-12-13",
+    "title": "Community media",
+    "changes": [
+      "Reviewed photo and video uploads and staff role controls."
+    ]
+  },
+  {
+    "version": "1.6",
+    "date": "2026-12-13",
+    "title": "Community and Training Workshop",
+    "changes": [
+      "Community Wall, course sharing, custom training builder and department customization.",
+      "Account recovery codes and platform staff permissions."
+    ]
+  }
+]
