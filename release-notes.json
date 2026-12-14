@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.7.4",
+    "date": "2026-12-13",
+    "title": "Automatic Community Update Announcements",
+    "changes": [
+      "New releases automatically create an official Community Wall announcement.",
+      "Browse announcements in the Website Updates topic.",
+      "Release posts link to the full update history; restarts do not duplicate announcements."
+    ]
+  },
+  {
     "version": "1.7.3",
     "date": "2026-12-13",
     "title": "What's New",
