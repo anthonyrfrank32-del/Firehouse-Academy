@@ -138,6 +138,8 @@ body.bare .panel,body.bare #hints{display:none}
     <details><summary>Each door and window</summary><div id="doors"></div></details>
     <h2>Utilities</h2>
     <div class="two"><button id="gasB" aria-pressed="true">Gas on</button><button id="pwr" aria-pressed="true">Power on</button></div>
+    <h2>Building</h2>
+    <label class="row" for="cnS">Built<select id="cnS"><option value="0">Newer, lightweight (1990 to now)</option><option value="1">Postwar ranch (1950s)</option><option value="2">Balloon frame (1910s)</option><option value="3">Brick, ordinary (1920s)</option></select></label>
     <h2>Neighborhood</h2>
     <label class="row" for="arS">Area<select id="arS"><option value="rural">Rural</option><option value="suburb" selected>Suburban</option><option value="city">City</option><option value="lake">Lakefront</option></select></label>
     <label class="row" for="hmS">Homes<select id="hmS"><option value="mixed">Mixed</option><option value="poor">Run-down</option><option value="ok">Average</option><option value="nice">High-end</option></select></label>
@@ -497,7 +499,7 @@ function surfaces(dt){
         const thr=a.kind==='roof'?430:a.kind==='steel'?320:400;if(t>thr)a.D[k]=Math.min(a.kind==='steel'?.7:1,a.D[k]+(t-thr)*.00022*dt)}
       if(t>a.ign&&a.W[k]<.12&&a.M[k]>0){const e=a.K?a.K*Math.min(1.3,(t-a.ign)/200)*dt:(t-a.ign)*.0017*dt;a.M[k]-=e;if(a.K&&i>=0){G[i]+=e*.8*(1-o);S[i]+=e*.42*(1-o);Kn[i]+=e*.40*(1-o)}
         const f=a.M[k]/a.M0;if(f<.4){ // burn-through opens along the grain of the noise
-          const uu=k%a.w,vv=k/a.w|0;let hit=false;for(let y=vv*PP;y<vv*PP+PP;y++)for(let x=uu*PP;x<uu*PP+PP;x++){const m=y*a.mw+x;if(!a.mask[m*2]&&!a.vd[m]&&noise(x*1.3+a.w,y*1.3)*.85+.05>f*2.3){a.mask[m*2]=255;hit=true}else if(!a.mask[m*2])a.mask[m*2+1]=Math.max(a.mask[m*2+1],1)}
+          const uu=k%a.w,vv=k/a.w|0;let hit=false;for(let y=vv*PP;y<vv*PP+PP;y++)for(let x=uu*PP;x<uu*PP+PP;x++){const m=y*a.mw+x;if(f<.10&&!a.fr[m]&&noise(x*.9+3,y*.35+a.h)>.28+f*6){a.fr[m]=255;hit=true}if(!a.mask[m*2]&&!a.vd[m]&&noise(x*1.3+a.w,y*1.3)*.85+.05>f*2.3){a.mask[m*2]=255;hit=true}else if(!a.mask[m*2])a.mask[m*2+1]=Math.max(a.mask[m*2+1],1)}
           if(hit){ch=true;if(a.kind==='roof')say('Fire is through the roof.','roof',90);if(a.kind==='dry'&&Math.random()<.25)debris(a,uu+.5,vv+.5,.7,true);if(a.kind==='dry')say('Ceiling drywall failing. Fire can extend to the attic.','dry',90)}}}
       a.T[k]=Math.min(t,680)}
     if(ch){a.dm=true;holed=true;dirty=true}
@@ -572,8 +574,8 @@ function frame(dt){
     if(q.s<.28||q.sag>1.75)collapse(k)}
 }
 function collapse(k){const q=truss[k];q.down=true;const x0=k*2,x1=x0+2,r=HOUSE.rooms.find(r=>!r.attic&&x0+1>=r.x0&&x0+1<r.x1);
-  for(const a of[P.roofF,P.roofB])eachPx(a,a===P.roofF?x0+1-.5:43-x1-.5,a===P.roofF?x1+1.5:43-x0+.5,.7,13.6+rnd(.6),(j,x,y)=>{if(noise(x*2+k*9,y*2)>.16||x%16>5&&x%16<11){a.mask[j*2]=255}});
-  eachPx(P.ceil,x0,x1,0,26,(j,x,y)=>{if(noise(x+k*5,y)>.22)P.ceil.mask[j*2]=255});
+  for(const a of[P.roofF,P.roofB])eachPx(a,a===P.roofF?x0+1-.5:43-x1-.5,a===P.roofF?x1+1.5:43-x0+.5,.7,13.6+rnd(.6),(j,x,y)=>{a.fr[j]=255;if(noise(x*2+k*9,y*2)>.16||x%16>5&&x%16<11){a.mask[j*2]=255}});
+  eachPx(P.ceil,x0,x1,0,26,(j,x,y)=>{P.ceil.fr[j]=255;if(noise(x+k*5,y)>.22)P.ceil.mask[j*2]=255});
   for(const a of[P.roofF,P.roofB,P.ceil])a.dm=true;
   for(let m=0;m<16;m++){const z=rnd(25,1);chunk(rnd(x1,x0),roofY(z)-.3,z,rnd(2,-2),rnd(-1,-5),rnd(2,-2),m%3?'#4a3a2c':'#2d2826',rnd(2.6,.8),.25,rnd(1.4,.5),60)}
   for(let m=0;m<6;m++)debris(P.ceil,rnd(x1,x0),rnd(25,1),1,true);shake=Math.max(shake,.35);
@@ -617,6 +619,63 @@ function watch(){
 }
 function sim(k){const dt=DT;step++;simT+=dt;if(dirty)rebuild();sources(dt*k);for(let q=surge.length-1;q>=0;q--){const e=surge[q];for(const i of L)if(e.z[room[i]])exp[i]+=e.q;if((e.t-=dt)<0)surge.splice(q,1)}air(dt);fire(dt,dt*k);if(step%3===0)pressure(dt*3);if(step&1){surfaces(dt*2*k);glassAndDoors(dt*2*k)}if(step%10===0)frame(dt*10*k);if(step%3===0)pool(dt*3);plume(dt);exposures(dt*k);
   if(step%8===0)watch();if(step%15===0){if(step%30===0){curve.push([simT,hrrS]);if(curve.length>900)curve.splice(0,curve.length-900)}}}
+/* =====================================================================
+   WHAT THE HOUSE IS MADE OF. Every wall, ceiling and roof is a stack:
+   finish, lath, insulation, framing, sheathing, siding. The hook takes
+   one layer at a time. Studs, joists and rafters stay until they burn.
+   ===================================================================== */
+const CONS=[
+ {k:'light',n:'Newer, lightweight',y:'1990 to now',sub:'Newer lightweight frame, 2x4 trusses',s:1.333,rs:2,ins:1,tip:'Drywall, 2x4 studs, wood trusses held by gusset plates, OSB, vinyl siding. Fails early.',M:{dry:1,part:1,wall:1,roof:1}},
+ {k:'ranch',n:'Postwar ranch',y:'1950s',sub:'Postwar ranch, 2x6 rafters',s:1.333,rs:1.333,ins:1,tip:'Plaster over gypsum lath, armored cable, solid rafters and board decking. Holds longer than trusses.',M:{dry:1.7,part:1.5,wall:1.2,roof:1.45}},
+ {k:'balloon',n:'Balloon frame',y:'1910s',sub:'Balloon frame, wood lath and plaster',s:1.333,rs:1.333,ins:0,tip:'Plaster on wood lath, knob-and-tube wiring, and open stud bays from sill to attic. Fire can run the walls.',M:{dry:1.6,part:1.45,wall:1.25,roof:1.5}},
+ {k:'brick',n:'Brick, ordinary',y:'1920s',sub:'Brick walls, wood inside',s:1.333,rs:1.333,ins:0,tip:'Brick bearing walls with wood joists and rafters set in pockets. Plaster on wire lath, which fights the hook.',M:{dry:2.1,part:1.7,wall:9,roof:1.5}}];
+let cons=0;const CN=()=>CONS[cons],lathed=()=>cons>0,PLAN={rear:1,wx13:2};
+for(const a of panels){a.ly=new Uint8Array(a.mw*a.mh*4);a.fr=new Uint8Array(a.mw*a.mh);a.io=new Uint8Array(a.mw*a.mh);a.up=new Uint8Array(a.mw*a.mh*4);a.M1=a.M0}
+const shut=(a,j)=>{const l=a.ly,k=j*4;if(a.kind==='roof')return!(l[k]&&l[k+1]);if(a.kind==='dry')return!(l[k+2]&&l[k+3]&&a.io[j]);return!(l[k]&&l[k+1]&&l[k+2]&&l[k+3]&&a.io[j])};
+function layReset(){for(const a of panels){a.ly.fill(0);a.fr.fill(0);a.io.fill(a.kind==='dry'||a.kind==='wall'&&CN().ins?0:255);a.hits=0}}
+function layOpen(){for(const a of panels)for(let j=0;j<a.mw*a.mh;j++)if(a.mask[j*2]||a.vd[j])a.fr[j]=255}
+// take channel(s) off wherever the shape says, and open the panel where nothing is left
+function peel(a,ch,U0,U1,V0,V1,f,io){let n=0;eachPx(a,U0,U1,V0,V1,(j,x,y)=>{if(a.mask[j*2]||a.vd[j])return;let g=false;const X=(x+.5)/PP,Y=(y+.5)/PP;if(io?!a.io[j]:ch.some(c_=>!a.ly[j*4+c_]))g=f(X,Y,x,y);if(!g)return;if(io)a.io[j]=255;else for(const c_ of ch)a.ly[j*4+c_]=255;n++;if(!shut(a,j))a.mask[j*2]=255});if(n){a.dm=true;dirty=true}return n}
+const jag=(x,y,k=1)=>(noise(x*2.7,y*2.7)-.5)*k;
+/* pieces that come off, by material */
+function bits(a,U,Y,r,mt,front,n=8){const s=front?1:-1,upw=a.kind==='dry',rf=a.kind==='roof',C_=Math.max(a.C[(clamp(Y|0,0,a.h-1))*a.w+clamp(U|0,0,a.w-1)],a.D[(clamp(Y|0,0,a.h-1))*a.w+clamp(U|0,0,a.w-1)]),dk=C_>.5;for(let k=0;k<n;k++){const b=pt(a,clamp(U+rnd(r,-r),0,a.w),clamp(Y+rnd(r,-r),0,a.h)),o=upw?-.2:.2,p_=b.map((q,j)=>q+a.N[j]*(upw?o:s*o)),v_=upw?[rnd(1.4,-1.4),rnd(0,-2),rnd(1.4,-1.4)]:a.N.map((q,j)=>q*s*rnd(4,1.4)+rnd(1,-1)+(j===1?rnd(rf?3:1.5):0));
+    if(mt==='gyp')bitOf(...p_,v_,dk?['#3b332c','#6e655a'][k%2]:DRY_[k%4],rnd(1.3,.35),.045,rnd(1,.25),'stone');
+    else if(mt==='plas'){bitOf(...p_,v_,dk?'#4a443d':['#b9b4a7','#a39d90','#cbc6b9'][k%3],rnd(.5,.12),.07,rnd(.45,.12),'stone');if(k<3)puff(0,...p_,rnd(1,-1),rnd(.5,-1),rnd(1,-1),rnd(.7,.4),rnd(1.4,.8),rnd(2.4,1.2),.3,.1,0,0,.05)}
+    else if(mt==='lath')bitOf(...p_,v_,dk?'#1f1a17':['#7d6546','#8c7350','#6b5539'][k%3],rnd(1.35,.5),.03,.125,'wx');
+    else if(mt==='wire')bitOf(...p_,v_,'#6d7173',rnd(2.2,1),.025,rnd(1.1,.5),'metal');
+    else if(mt==='board')bitOf(...p_,v_,dk?'#1d1917':['#a8845a','#94744d'][k%2],rnd(1.5,.5),.07,rnd(.5,.25),'wx');
+    else if(mt==='osb')bitOf(...p_,v_,dk?'#1d1917':['#b08f62','#9d7d52'][k%2],rnd(1.1,.35),.045,rnd(.8,.3),'wx');
+    else if(mt==='shg')bitOf(...p_,v_,['#3a3634','#4a4440','#2f2c2b'][k%3],rnd(1,.4),.035,rnd(.7,.35),'stone');
+    else if(mt==='side')bitOf(...p_,v_,dk?'#2a2622':['#dedcd2','#cfcdc3'][k%2],rnd(2.2,.9),.05,.42,cons?'wx':'paint');
+    else if(mt==='blow'){const s_=rnd(.42,.13);bitOf(...p_,v_,dk&&k%2?'#2b2826':['#8f8c86','#7c7973','#a19e97','#6d6a65'][k%4],s_,s_*.6,s_*rnd(1.3,.7),'cloth','f',3.4)}
+    else if(mt==='batt')bitOf(...p_,v_,dk?'#3a2c2a':cons?['#b9a55c','#a8944e'][k%2]:['#c98b91','#d29aa0'][k%2],rnd(2,.9),rnd(.34,.2),rnd(1.1,.7),'cloth','b',2)}}
+/* one pull of the hook or one swing of the axe */
+const INS_N=()=>cons?'Rock wool':'Fiberglass';
+function hookPull(a,U,Y,d){const front=a.kind!=='dry'&&a.N[0]*d[0]+a.N[1]*d[1]+a.N[2]*d[2]<0,j=(clamp(Y*PP|0,0,a.mh-1))*a.mw+clamp(U*PP|0,0,a.mw-1),l=a.ly,k=j*4,s=a.kind==='roof'||a.kind==='dry'?CN().rs:CN().s,b=Math.floor(U/s),x0=b*s,x1=x0+s,nF=front?0:2,nL=front?1:3,wd_=()=>[Math.random()<.35?x0-s:x0,Math.random()<.3?x1+s:x1],o=T_=>{bang(T_[1]||.3,T_[2]||380);say(T_[0],'',0,1);return true};
+  const bay=(h0,h1,e=.22)=>{const[a0,a1]=wd_();return[a0-.03,a1+.03,Y-h0,Y+h1,(X,V_)=>V_>Y-h0+Math.abs(jag(X*9,3,e*2.4))+.02&&V_<Y+h1-Math.abs(jag(X*9,57,e*2.4))]},blob=(r,q=.7)=>[U-r*1.3,U+r*1.3,Y-r*1.3,Y+r*1.3,(X,V_)=>Math.hypot(X-U,V_-Y)/r+jag(X*8,V_*8,q)<1];
+  if(a.kind==='roof'){if(!front)return false;
+    if(!l[k]){peel(a,[0],...blob(.85));bits(a,U,Y,.7,'shg',true,9);return o(['Shingles are off. Deck is showing.',.35,300])}
+    if(cons===0){const f=blob(.72,.8);f[4]=(g=>(X,V_)=>g(X,V_)&&X>x0-.02&&X<x1+.02)(f[4]);if(!peel(a,[0,1],...f))return false;bits(a,U,Y,.6,'osb',true,8)}
+    else{const h=.5,r0=Math.floor(Y/h)*h;peel(a,[0,1],x0-.02,x1+.02,r0,r0+h,()=>true);bits(a,U,Y,.6,'board',true,4)}
+    return o([cons?'A deck board is out between the rafters.':'Deck is open between the trusses. Keep going to widen it.',.5,240])}
+  if(a.kind==='wall'&&front){if(cons===3){spark(...pt(a,U,Y).map((q,i)=>q+a.N[i]*.2),a.N[0]*8,4,a.N[2]*8,[1,.8,.4],.3);return o(['Brick. The hook will not open it.',.4,900])}
+    if(!l[k]){const e=cons===2?.33:cons===1?.67:.42,r0=Math.floor(Y/e)*e;peel(a,[0],U-1.5,U+1.5,r0-e,r0+e*2,(X,V_,x)=>{const w_=Math.floor(V_/e);return Math.abs(X-U)<.75+noise(w_*31,7)*.7});bits(a,U,Y,.7,'side',true,4);return o([cons?'Siding is off. Boards are behind it.':'Vinyl siding pulled off. Sheathing is behind it.'])}
+    if(!l[k+1]){if(cons===2){peel(a,[1],U-1.4,U+1.4,Y-1.1,Y+1.1,(X,V_)=>{const w_=Math.floor((X+V_)/.72);return w_===Math.floor((U+Y)/.72)||w_===Math.floor((U+Y)/.72)+1&&Math.abs(X-U)<1});bits(a,U,Y,.7,'board',true,5)}else{peel(a,[1],...blob(.8));bits(a,U,Y,.6,cons?'board':'osb',true,7)}return o(['Sheathing is open. You can see the studs.',.45,260])}}
+  if(a.kind==='wall'&&!front&&l[k+2]&&l[k+3]&&a.io[j]){if(cons===3)return o(['Solid brick behind the plaster.',.35,800]);if(!l[k+1]){peel(a,[1],...blob(.75));bits(a,U,Y,.6,cons?'board':'osb',true,6);return o(['Sheathing punched out from inside.',.45,260])}peel(a,[0],...blob(.8));bits(a,U,Y,.6,'side',true,4);return o(['Siding is out. The wall is open to the outside.',.4,300])}
+  // finish, then lath, then insulation, then whatever is on the far side
+  if(!l[k+nF]){
+    if(cons===0){const f=bay(rnd(1.5,.9),rnd(1.5,.9));peel(a,[nF,nL],...f);bits(a,U,Y,1,'gyp',front,10);
+      if(a.kind==='dry'&&insul<.5){peel(a,0,f[0],f[1],f[2],f[3],(X,V_,x,y)=>l[((y*a.mw)+x)*4+2]>0,true);bits(a,U,Y,1.1,'blow',front,18);return o(['Drywall is down in that bay. The blown insulation came with it.',.4,320])}
+      return o([a.kind==='dry'?'Drywall is down. Batts are still up between the trusses.':a.kind==='wall'?'Drywall is off. Insulation is still in the bay.':'Drywall is off. Studs and wiring are showing.',.35,360])}
+    peel(a,[nF],...blob(rnd(.95,.7),.9));bits(a,U,Y,.7,'plas',front,14);return o([cons===1?'Plaster is off. Gypsum lath is behind it.':cons===2?'Plaster is off. Wood lath is behind it.':'Plaster is off. Wire lath is behind it.',.4,420])}
+  if(!l[k+nL]){
+    if(cons===1){peel(a,[nF,nL],...bay(rnd(.8,.6),rnd(.8,.6),.12));bits(a,U,Y,.7,'gyp',front,7);if(a.kind==='dry'&&insul<.5){peel(a,0,U-1.2,U+1.2,Y-1.2,Y+1.2,(X,V_,x,y)=>l[((y*a.mw)+x)*4+3]>0,true);bits(a,U,Y,.9,'blow',front,14)}return o(['Gypsum lath is off.'])}
+    if(cons===2){const e=.15,w_=[x0-.03,x1+.03];peel(a,[nF,nL],w_[0]-s,w_[1]+s,Y-.62,Y+.62,(X,V_)=>{const r=Math.floor(V_/e),h=noise(r*17+a.w,5);return X>(h>.62?w_[0]-s:w_[0]+(h<.25?.35:0))&&X<(h<.36?w_[1]+s:w_[1]-(h>.7?.4:0))&&Math.abs(V_-Y)<.45+h*.2});bits(a,U,Y,.8,'lath',front,9);if(a.kind==='dry'){peel(a,0,U-2,U+2,Y-1,Y+1,(X,V_,x,y)=>l[((y*a.mw)+x)*4+3]>0,true);bits(a,U,Y,.8,'blow',front,8)}return o(['Lath is pulled off the '+(a.kind==='dry'?'joists':'studs')+'.',.4,520])}
+    a.hits=(a.hits||0)+1;if(a.hits%3){bits(a,U,Y,.4,'plas',front,5);return o([a.hits%3===1?'Wire lath. It bends but holds. Keep pulling.':'The wire is letting go of the nails.',.3,1500])}
+    peel(a,[nF,nL],x0-s-.03,x1+s+.03,Y-.95,Y+.95,(X,V_)=>Math.abs(V_-Y)<.8+jag(X*8,9,.3));bits(a,U,Y,1.1,'wire',front,3);bits(a,U,Y,1.1,'plas',front,12);if(a.kind==='dry')peel(a,0,x0-s,x1+s,Y-1,Y+1,(X,V_,x,y)=>l[((y*a.mw)+x)*4+3]>0,true);return o(['A whole sheet of wire lath came down.',.6,300])}
+  if(!a.io[j]){peel(a,0,x0-.03,x1+.03,Y-1.6,Y+1.6,()=>true,true);bits(a,U,Y,.7,'batt',front,3);return o([INS_N()+' is out of the bay. '+(a.kind==='dry'?'You can see into the attic.':'Check the studs and the wiring.'),.2,200])}
+  if(a.kind==='part'){const fF=front?2:0,fL=front?3:1;peel(a,[fF,fL],...blob(.7));bits(a,U,Y,.6,cons?'plas':'gyp',!front,8);return o(['Through to the next room.',.4,340])}
+  return false}
 
 /* ---------- WebGL ---------- */
 const cv=$('view'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
@@ -625,7 +684,7 @@ const HF=!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_colo
 const HD=`#version 300 es
 precision highp float;precision highp int;precision highp sampler3D;precision highp sampler2DShadow;
 `;
-const UNIT={uA:0,uC:0,uB:1,uD:1,uM:2,uAo:2,uBl:2,uN:3,uS:4,uSt:5,uV:6,uSh:7,uK3:8,uLv:9};
+const UNIT={uA:0,uC:0,uB:1,uD:1,uM:2,uAo:2,uBl:2,uN:3,uS:4,uSt:5,uV:6,uSh:7,uK3:8,uLv:9,uY:10};
 function prog(vs,fs){const g=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,HD+s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(h)+'\n'+s.slice(0,120));gl.attachShader(g,h)}
   gl.linkProgram(g);if(!gl.getProgramParameter(g,gl.LINK_STATUS))console.error(gl.getProgramInfoLog(g));const U={};gl.useProgram(g);for(let i=0,n=gl.getProgramParameter(g,gl.ACTIVE_UNIFORMS);i<n;i++){const k=gl.getActiveUniform(g,i).name.replace('[0]','');U[k]=gl.getUniformLocation(g,k);if(k in UNIT)gl.uniform1i(U[k],UNIT[k])}return{g,U}}
 const tex=(t,f,w=gl.CLAMP_TO_EDGE)=>{const x=gl.createTexture();gl.bindTexture(t,x);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(t,k,f);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R])gl.texParameteri(t,k,w);return x};
@@ -647,7 +706,7 @@ const bakeF=gl.createFramebuffer();
  gl.bindFramebuffer(gl.FRAMEBUFFER,bakeF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,nTex,0);gl.viewport(0,0,512,512);gl.bindVertexArray(none);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindTexture(gl.TEXTURE_2D,nTex);mips()}
 
 /* ---------- building materials, painted once per surface at 24 pixels a foot. rgb colour, a relief ---------- */
-const MAT=prog(FS,NS+`in vec2 uv;out vec4 o;uniform vec2 uSz;uniform vec3 uO,uU,uW,uNo;uniform float uK,uSide,uIns;uniform vec4 uR[16];uniform float uRt[16];uniform int uRn;
+const MAT=prog(FS,NS+`in vec2 uv;out vec4 o;uniform vec2 uSz;uniform vec3 uO,uU,uW,uNo;uniform float uK,uSide,uIns,uCn;uniform vec4 uR[16];uniform float uRt[16];uniform int uRn;
 #define S smoothstep
 float N(vec2 p){return vn(p,4096.);}float F(vec2 p){return fb(p,4096.);}
 float ln(float x,float w){return 1.-S(0.,w,abs(x));}
@@ -664,10 +723,11 @@ vec4 room(vec3 w,float a,float y){ // wall finish of the room at w
 vec4 shingle(vec2 p){float e=.42,rw=floor(p.y/e),fy=fract(p.y/e);float x=p.x+h1(vec2(rw,1.))*7.;float g=floor(x/.92),fx=fract(x/.92),cut=.35+.45*h1(vec2(g,rw));float tb=step(cut,fx),id=h1(vec2(g*2.+tb,rw+9.));
  float lam=h1(vec2(g,rw+31.))>.35?tb:1.-tb;vec3 a=mix(vec3(.185,.178,.176),vec3(.315,.29,.262),id*id*.9+.1*F(p*.5));a*=.86+.2*F(p*.22+7.);float gr=h1(floor(p*24.));a*=.80+gr*.42;
  float edge=min(abs(fx-cut),min(fx,1.-fx))*.92;a*=mix(.62,1.,S(.0,.035,edge));a*=mix(.38,1.,S(.0,.16,1.-fy));a*=lam>.5?1.05:.9;return vec4(a,.25+(1.-fy)*.45+lam*.14+gr*.05);}
-vec4 siding(vec2 p){float e=.42,rw=floor(p.y/e),fy=fract(p.y/e);float s=abs(fract((p.x+rw*5.3)/12.)-.5)*12.;float gr=F(vec2(p.x*1.3,p.y*20.));vec3 c=vec3(.80,.795,.765)*(.95+.07*gr)*(.97+.05*h1(vec2(rw,3.)));c*=mix(.42,1.,S(.0,.11,1.-fy));c*=mix(.7,1.,S(.0,.02,s));c*=.9+.12*S(.0,2.5,p.y+F(p*.8)*1.2);return vec4(c,.2+(1.-fy)*.6+gr*.03);}
+vec4 bricks(vec2 p){float h=.225,w=.70,rw=floor(p.y/h);vec2 q=vec2(p.x+mod(rw,2.)*w*.5,p.y);float hd=step(5.5,mod(rw,6.5));float ww=hd>.5?.35:w;vec2 i=vec2(floor(q.x/ww),rw),f=vec2(fract(q.x/ww)*ww,fract(q.y/h)*h);float m=min(min(f.x,ww-f.x),min(f.y,h-f.y)),k=h1(i);vec3 b=mix(vec3(.40,.17,.12),vec3(.58,.28,.20),k*k)*(.82+.3*F(p*7.));b=mix(b,vec3(.24,.13,.11),step(.90,h1(i+9.)));float mo=S(.012,.03,m);vec3 c=mix(vec3(.60,.57,.52)*(.85+.25*N(p*30.)),b,mo);c*=.88+.14*S(0.,2.5,p.y);return vec4(c,.35+.4*mo+.1*k);}
+vec4 siding(vec2 p){if(uCn>2.5)return bricks(p);float e=uCn>1.5?.33:uCn>.5?.67:.42,rw=floor(p.y/e),fy=fract(p.y/e);float s=abs(fract((p.x+rw*5.3)/12.)-.5)*12.;float gr=F(vec2(p.x*1.3,p.y*20.));vec3 c=(uCn>1.5?vec3(.735,.70,.58):uCn>.5?vec3(.70,.755,.76):vec3(.80,.795,.765))*(.95+.07*gr)*(uCn>1.5?.86+.2*F(p*vec2(.8,5.)):1.)*(.97+.05*h1(vec2(rw,3.)));c*=mix(.42,1.,S(.0,.11,1.-fy));c*=mix(.7,1.,S(.0,.02,s));c*=.9+.12*S(.0,2.5,p.y+F(p*.8)*1.2);return vec4(c,.2+(1.-fy)*.6+gr*.03);}
 void main(){vec2 p=uv*uSz;vec3 w=uO+uU*p.x+uW*p.y;vec4 c=vec4(.5);bool fr=uSide<.5;
  if(uK<.5){if(fr){c=shingle(vec2(p.x,p.y*1.118));float rd=p.y-uSz.y;if(rd>-.55){float t=fract(p.x/.9);c.rgb*=mix(.5,1.05,S(0.,.12,t));c.a=.8;}}
-  else{c=osb(vec2(p.x,p.y*1.118));float s=abs(fract(p.y*1.118/4.)-.5)*4.;c.rgb*=mix(.35,1.,S(0.,.03,abs(s)));float r=abs(fract(p.x/2.)-.5)*2.;r=1.-r;if(r<.075){c=wood(vec2(p.y,p.x*3.),vec3(.70,.53,.33));c.a=.95;}else c.rgb*=mix(.45,1.,S(.075,.42,r));}}
+  else{float rs=uCn<.5?2.:1.333;if(uCn<.5){c=osb(vec2(p.x,p.y*1.118));float s=abs(fract(p.y*1.118/4.)-.5)*4.;c.rgb*=mix(.35,1.,S(0.,.03,abs(s)));}else{float y_=p.y*1.118/.56,b=floor(y_);c=wood(vec2(p.x+b*7.3,p.y*1.118*1.6),mix(vec3(.50,.37,.23),vec3(.62,.47,.30),h1(vec2(b,3.))));float s=abs(fract(y_)-.5);c.rgb*=mix(.18,1.,1.-S(.46,.49,s));}float r=abs(fract(p.x/rs)-.5)*rs+1.-rs*.5;r=1.-r;if(r<.075){c=wood(vec2(p.y,p.x*3.),vec3(.70,.53,.33));c.a=.95;}else c.rgb*=mix(.45,1.,S(.075,.42,r));}}
  else if(uK<1.5){if(fr){c=siding(p);float ed=min(p.x,uSz.x-p.x);if(ed<.36){c=vec4(vec3(.90,.895,.87)*(.97+.04*F(p)),.75);if(ed>.33)c.rgb*=.7;}
    if(uSz.y>9.){vec2 q=vec2(p.x-13.,p.y-11.6);if(abs(q.x)<.95&&abs(q.y)<1.15){c=vec4(vec3(.90,.895,.87),.8);if(abs(q.x)<.75&&abs(q.y)<.95){float l=fract(q.y/.17);c=vec4(vec3(.80,.79,.76)*mix(.22,1.,S(.0,.55,l)),.4+l*.3);}}}
    else if(p.y>7.55)c=vec4(vec3(.90,.895,.87)*(p.y<7.6?.6:1.),.8);if(p.y<.16){c.rgb*=.55;}}
@@ -693,7 +753,7 @@ let insul=0;
 const KN={roof:0,wall:1,steel:2,part:3,dry:4,floor:5};
 function bakeMat(a,side){const t=tex(gl.TEXTURE_2D,gl.LINEAR),W=a.w*24,H=a.h*24;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindFramebuffer(gl.FRAMEBUFFER,bakeF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.viewport(0,0,W,H);gl.useProgram(MAT.g);const U=MAT.U,R_=[],K=[];
   for(const q of HOUSE.wins)if(P[q.p]===a){R_.push(q.u0,q.u1,q.v0,q.v1);K.push(1)}for(const q of[...HOUSE.doors,...HOUSE.gaps])if(P[q.p]===a){R_.push(q.u0,q.u1,0,q.v1);K.push(2)}if(a.n==='front'){R_.push(HOUSE.gdoor.u0,HOUSE.gdoor.u1,0,HOUSE.gdoor.v1);K.push(3)}
-  gl.uniform2f(U.uSz,a.w,a.h);gl.uniform3f(U.uO,...a.o);gl.uniform3f(U.uU,...a.U);gl.uniform3f(U.uW,...a.V);gl.uniform3f(U.uNo,...a.N);gl.uniform1f(U.uK,KN[a.kind]);gl.uniform1f(U.uSide,side);gl.uniform1f(U.uIns,insul);gl.uniform1i(U.uRn,K.length);if(K.length){gl.uniform4fv(U.uR,R_);gl.uniform1fv(U.uRt,K)}
+  gl.uniform2f(U.uSz,a.w,a.h);gl.uniform3f(U.uO,...a.o);gl.uniform3f(U.uU,...a.U);gl.uniform3f(U.uW,...a.V);gl.uniform3f(U.uNo,...a.N);gl.uniform1f(U.uK,KN[a.kind]);gl.uniform1f(U.uSide,side);gl.uniform1f(U.uIns,insul);gl.uniform1f(U.uCn,cons);gl.uniform1i(U.uRn,K.length);if(K.length){gl.uniform4fv(U.uR,R_);gl.uniform1fv(U.uRt,K)}
   gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.bindVertexArray(none);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);mips();return t}
 
 /* ---------- shared light: sun with shadows, sky, fire ---------- */
@@ -710,12 +770,59 @@ vec3 burnt(vec3 c,float ch,vec2 q,sampler2D nz,out float ck){float f=texture(nz,
 vec3 gyp(vec3 c,float ch,vec2 q,sampler2D nz){float f=texture(nz,q/9.).r,f2=texture(nz,q/2.6+.2).r;float e=ch+(f-.5)*.30;c=mix(c,c*vec3(.42,.36,.31),smoothstep(.02,.34,e));c=mix(c,vec3(.030,.021,.015)*(.6+f2),smoothstep(.30,.56,e+(f2-.5)*.2));float w=smoothstep(.74,.93,e+(f2-.5)*.22);return mix(c,vec3(.50,.475,.44)*(.72+.45*f2)*(1.-.5*smoothstep(.10,.02,texture(nz,q/4.7).g)),w);}
 `;
 const PSH=prog(`layout(location=0)in vec3 a;layout(location=1)in vec2 b;uniform mat4 uVP;out vec3 wp;out vec2 uv;void main(){wp=a;uv=b;gl_Position=uVP*vec4(a,1.);}`,
-`in vec3 wp;in vec2 uv;out vec4 o;uniform float uSnow;uniform sampler2D uA,uB,uM,uS,uN;uniform vec3 uNo,uU,uW,uPud;uniform vec2 uSz;uniform float uGhost,uBoth,uKind,uTicK;${LIT}
-void main(){ivec2 sz=textureSize(uM,0),q=clamp(ivec2(uv*vec2(sz)),ivec2(0),sz-1);vec2 m=texture(uM,uv).rg;if(m.r>.5)discard;
+`in vec3 wp;in vec2 uv;out vec4 o;uniform float uSnow;uniform sampler2D uA,uB,uM,uS,uN,uY;uniform vec3 uNo,uU,uW,uPud;uniform vec2 uSz;uniform float uGhost,uBoth,uKind,uTicK,uCn,uPn,uBat;${LIT}
+float nt(vec2 p){return texture(uN,p).r;}
+vec3 wdc(vec2 p,vec3 c){return c*(.62+.62*nt(vec2(p.x*1.9,p.y*.05))+.24*nt(vec2(p.x*7.3,p.y*.17)));}
+vec3 brk(vec2 p){float h=.225,w=.70,rw=floor(p.y/h);float x=p.x+mod(rw,2.)*.35;vec2 f=vec2(fract(x/w)*w,fract(p.y/h)*h);float m=min(min(f.x,w-f.x),min(f.y,h-f.y)),k=hs(vec2(floor(x/w),rw));return mix(vec3(.55,.52,.47),mix(vec3(.40,.19,.14),vec3(.54,.29,.21),k)*(.7+.5*nt(p*.9)),smoothstep(.008,.035,m+(nt(p*2.)-.5)*.02));}
+/* look into the wall: a ray is traced through the stud bay behind the finish */
+bool cav(vec2 P,vec3 rd,vec2 um,bool fr,bool opn,vec4 Y,out vec3 c,out vec3 nn,out float dp,out float gs,out float bn){
+ vec2 sl=rd.xy/max(rd.z,.05);nn=vec3(0.,0.,-1.);gs=.04;bn=1.;bool rf=uKind<1.5,wl=uKind>1.5&&uKind<2.1,dr=uKind>3.9,pt_=!rf&&!wl&&!dr,la=uCn>.5&&!rf,br=wl&&uCn>2.5;
+ float tf=rf?.035:la?.06:.045;vec2 q=P+sl*tf;vec4 Yq=texture(uY,q*um);
+ if((fr?Yq.r:rf?0.:Yq.b)<.5&&texture(uM,q*um).r<.5){c=(rf||wl&&fr?vec3(.10,.095,.09):la?vec3(.60,.585,.54):vec3(.80,.79,.75))*(.75+.4*nt(q*2.3));dp=.02;bn=.6;return true;}
+ float n2=fr?Y.g:Y.a;
+ if(!opn&&n2<.5){vec2 l=P+sl*tf;dp=tf;
+  if(rf||wl&&fr){if(rf?uCn>.5:uCn>1.5){float a=rf?l.y/.5:(l.x+l.y)/.72,b=floor(a),f=fract(a);c=wdc(vec2(a*.5+b*.37,rf?l.x:l.x-l.y),mix(vec3(.50,.38,.24),vec3(.60,.46,.29),hs(vec2(b,4.))));c*=mix(.2,1.,smoothstep(0.,.05,min(f,1.-f)));}
+   else if(rf||uCn>.5){float a=0.;for(int i=0;i<3;i++){float t=float(i)*1.1+.3;vec2 g=floor(mat2(cos(t),-sin(t),sin(t),cos(t))*l*vec2(2.6,9.));a+=hs(g+float(i)*17.);}c=vec3(.60,.45,.28)*(.66+a*.2);vec2 e=abs(fract(l/vec2(8.,4.))-.5)*vec2(8.,4.);c*=mix(.3,1.,smoothstep(0.,.03,min(4.-e.x,2.-e.y)));}
+   else{c=vec3(.80,.82,.83)*(.9+.14*nt(l*.7));float t=fract(l.y/1.4+floor(l.x/3.)*.5);if(t<.10&&fract(l.x/3.)<.7)c=mix(c,vec3(.32,.45,.62),.55*step(.35,hs(floor(l*vec2(9.,1.)))));}
+   return true;}
+  if(uCn<1.5){c=vec3(.55,.52,.47)*(.86+.2*nt(l*1.7));vec2 e=abs(fract(l/vec2(4.,1.333)+vec2(floor(l.y/1.333)*.5,0.))-.5)*vec2(4.,1.333);c*=mix(.35,1.,smoothstep(0.,.03,min(2.-e.x,.6665-e.y)));vec2 h=(fract(l*3.)-.5)/3.;c*=mix(.28,1.,smoothstep(.028,.036,length(h)));return true;}
+  if(uCn<2.5){float s=.15,rw=floor(l.y/s),f=fract(l.y/s);if(f<.80){c=wdc(vec2(l.y*2.+rw*.31,l.x+rw*3.),mix(vec3(.42,.32,.21),vec3(.52,.41,.28),hs(vec2(rw,2.))));c*=mix(.45,1.,smoothstep(0.,.10,f)*smoothstep(.80,.68,f));float a=abs(mod(l.x+.6665,1.333)-.6665);if(length(vec2(a,(f-.4)*s))<.013)c=vec3(.16,.15,.15);if(a<.012&&hs(vec2(rw,floor(l.x/1.333+.5)))>.62)c*=.35;c=mix(c,vec3(.55,.53,.49),.35*smoothstep(.45,.7,nt(l*1.1)));return true;}
+   if(nt(l*vec2(1.7,.9))>.44){c=vec3(.47,.455,.42)*(.7+.4*nt(l*3.));dp=.09;return true;}}
+  else{if(nt(l*.83+.3)>.63){c=vec3(.56,.545,.50)*(.7+.5*nt(l*2.9));return true;}vec2 g=vec2(l.x+l.y*2.1,l.x-l.y*2.1)*9.;vec2 a=abs(fract(g)-.5);float w=fwidth(g.x)+fwidth(g.y),m=min(a.x,a.y);if(w>.8?hs(gl_FragCoord.xy)<.42:m<.11){c=vec3(.34,.325,.31)*(.8+.5*nt(l*2.));gs=.7;bn=0.;return true;}}
+ }
+ float s=(rf||dr)&&uCn<.5?2.:1.333,hw=uCn>1.5?.072:.0625,d0=.065,D=br?.07:(rf||dr)&&uCn>.5?.46:.29,d1=d0+D,best=9.;vec3 wc=uCn<.5?vec3(.70,.54,.34):uCn<1.5?vec3(.60,.45,.28):vec3(.45,.33,.21),bc=vec3(0.);
+ vec2 a0=P+sl*d0;float xa=mod(a0.x+.5*s,s)-.5*s,sd=floor(a0.x/s+.5);
+ if(abs(xa)<hw&&texture(uM,a0*um).a<.5){best=d0;bc=wdc(vec2(a0.x*1.3+sd*.37,a0.y),wc);float ny=(fract(a0.y*.8+.3)-.5)/.8;if(length(vec2(xa,ny))<.014)bc=vec3(.35,.35,.36);}
+ else{float g=sl.x>0.?(xa<0.?-hw-xa:s-hw-xa):(xa>0.?xa-hw:xa+s-hw);if(g<0.)g+=s;float t=g/max(abs(sl.x),1e-4);if(t<D){vec2 z=P+sl*(d0+t+.004)+vec2(sign(sl.x)*hw*.6,0.);if(texture(uM,z*um).a<.5){best=d0+t;bc=wdc(vec2((d0+t)*2.+sd*.21,z.y),wc)*.86;nn=vec3(-sign(sl.x),0.,0.);}}}
+ if((wl||pt_)&&!br){float e[3];e[0]=.0625;e[1]=7.87;e[2]=4.;for(int i=0;i<3;i++){if(i==1&&uCn>1.5&&uCn<2.5&&wl)continue;if(i==2&&(uCn<.5||uCn>1.5))continue;float h=i==1?.125:.0625,y=a0.y-e[i];if(texture(uM,vec2(P.x,e[i])*um).a>.5)continue;if(abs(y)<h){if(d0<best){best=d0;bc=wdc(vec2(a0.y*1.7+3.,a0.x),wc)*.96;nn=vec3(0.,0.,-1.);}}else{float t=sl.y*y<0.?(abs(y)-h)/max(abs(sl.y),1e-4):9.;if(t<D&&d0+t<best){best=d0+t;bc=wdc(vec2((d0+t)*2.+7.,P.x),wc)*.9;nn=vec3(0.,-sign(sl.y),0.);}}}}
+ // wiring, boxes and pipes
+ if(wl||pt_||dr){float dw=br?.075:.19;vec2 z=P+sl*dw;float r=uCn>1.5?.015:uCn>.5?.030:.026,ox=mod(z.x+6.,7.)-3.5,yr=2.42+.05*cos(z.x*4.713),h=9.,al=z.x;bool pw=false;vec3 wv=uCn<.5?vec3(.86,.80,.52):uCn<1.5?vec3(.52,.54,.55)*(.72+.5*step(.4,fract(z.x*26.))):vec3(.055,.05,.05);
+  if(dr){yr=6.9+.06*sin(z.x*2.1);h=z.y-yr;if(abs(z.y-19.3)<.5)h=z.y-19.3-.06*sin(z.x*1.7);}
+  else if(uCn>1.5){float y1=z.y-5.05,y2=z.y-5.62;h=abs(y1)<abs(y2)?y1:y2;float ks=abs(mod(z.x+.6665,1.333)-.6665);if(ks<.17){r=.045;pw=true;}if(abs(ox)>.02&&abs(abs(ox)-.09)<.016&&z.y>1.5&&z.y<5.05){h=0.;pw=false;r=.02;}}
+  else{h=z.y-yr;if(z.y>1.5&&z.y<yr){float v_=ox-.05;if(abs(v_)<r){h=v_;al=z.y;}}}
+  if(uCn>1.5&&dr){float ks=abs(mod(z.x+.6665,1.333)-.6665);if(ks<.13){r=.05;pw=true;}}
+  if(abs(h)<r&&dw<best&&texture(uM,z*um).a<.5){best=dw;bc=pw?vec3(.86,.85,.80):wv;float f=h/r;nn=normalize(vec3(0.,f,-sqrt(max(0.,1.-f*f))));gs=pw?.7:uCn>.5&&uCn<1.5?.7:.35;bn=pw?.2:.8;}
+  if(!dr){vec2 b=P+sl*.05;float bxx=mod(b.x+6.,7.)-3.5;if(abs(bxx)<.145&&abs(b.y-1.35)<.19&&texture(uM,b*um).a<.5){best=.05;vec2 e=abs(vec2(bxx,b.y-1.35))-vec2(.115,.16);float m=max(e.x,e.y);bc=uCn<.5?vec3(.13,.30,.55):vec3(.42,.43,.44);bc*=m>0.?1.:.35;nn=vec3(0.,0.,-1.);gs=.3;}}
+  if(uPn>.5&&uPn<1.5&&!br)for(int i=0;i<3;i++){float x0=i==0?23.75:i==1?24.55:25.35,rr=i==2?.125:uCn>1.5?.045:uCn>.5?.034:.036;vec2 y=P+sl*(i==2?.2:.14);float v_=y.x-x0;if(abs(v_)<rr&&(i==2?.1:.12)<best&&(i==2||y.y<3.4)){best=i==2?.1:.12;float f=v_/rr;bc=i==2?(uCn<.5?vec3(.84,.84,.82):vec3(.13,.125,.12)):uCn<.5?(i==0?vec3(.72,.12,.10):vec3(.12,.25,.62)):uCn<1.5?vec3(.66,.36,.20):vec3(.38,.38,.37);nn=normalize(vec3(f,0.,-sqrt(max(0.,1.-f*f))));gs=.75;bn=.25;}}
+ }
+ // insulation in the bay
+ if(!opn&&texture(uM,P*um).b<.5&&(wl||dr)){float di=d0+.012+.075*nt(P*.45);vec2 z=P+sl*di;if(di<best){best=di;float f=nt(z*2.7),f2=nt(z*.37+.2);if(wl&&!fr&&uCn<.5&&f2<.62){bc=vec3(.60,.47,.31)*(.86+.2*f);bc*=mix(.8,1.,smoothstep(0.,.02,abs(fract(z.y*.75)-.5)*.6));}else bc=(uCn<.5?vec3(.83,.47,.52):uCn<1.5?vec3(.70,.62,.36):vec3(.45,.44,.42))*(.55+.75*f);nn=normalize(vec3((nt(z*1.3)-.5)*1.2,(nt(z*1.3+.4)-.5)*1.2,-1.));gs=0.;}}
+ float df=d1+.012;vec2 z=P+sl*df;vec4 Yf=texture(uY,z*um);bool mo=texture(uM,z*um).r>.5;
+ if(best<df){c=bc;dp=best;return true;}
+ if(rf||dr)return false;
+ if(br){if(mo&&texture(uM,z*um).a>.5||opn)return false;c=brk(z);dp=d1;bn=.35;return true;}
+ float f1=fr?Yf.b:Yf.r,f2=fr?Yf.a:Yf.g;if(mo||f1>.5&&f2>.5)return false;dp=df;nn=vec3(0.,0.,-1.);
+ if(wl&&!fr){if(f2>.5){c=vec3(.62,.62,.60)*(.8+.3*nt(z));return true;}if(uCn>1.5){float a=(z.x+z.y)/.72,b=floor(a),f=fract(a);c=wdc(vec2(a*.6+b*.3,z.x-z.y),mix(vec3(.44,.33,.21),vec3(.55,.42,.27),hs(vec2(b,8.))))*mix(.12,1.,smoothstep(0.,.05,min(f,1.-f)));}else{float a=0.;for(int i=0;i<3;i++){float t=float(i)*1.1+.3;vec2 g=floor(mat2(cos(t),-sin(t),sin(t),cos(t))*z*vec2(2.6,9.));a+=hs(g+float(i)*17.);}c=(uCn<.5?vec3(.62,.47,.29):vec3(.55,.42,.27))*(.66+a*.2);}return true;}
+ if(uCn<.5)c=vec3(.50,.45,.38)*(.85+.25*nt(z*1.1));else if(uCn<1.5)c=vec3(.52,.49,.44)*(.85+.25*nt(z*1.3));
+ else if(uCn<2.5){float f=fract(z.y/.15);c=f<.78?wdc(vec2(z.y*2.,z.x),vec3(.44,.34,.23)):vec3(.52,.50,.46)*(.7+.5*nt(z*3.));c*=f<.78?mix(.5,1.,smoothstep(0.,.12,f)):1.08;}else c=vec3(.50,.48,.44)*(.62+.6*nt(z*3.1));
+ return true;}
+void main(){ivec2 sz=textureSize(uM,0),q=clamp(ivec2(uv*vec2(sz)),ivec2(0),sz-1);vec4 m4=texture(uM,uv);vec2 m=m4.rg;bool opn=m.r>.5,cv_=false;if(opn&&(m4.a>.5||uGhost>.5||uKind>4.5||uKind>2.5&&uKind<3.5))discard;
  if(uGhost>.5){float e=texelFetch(uM,clamp(q+ivec2(1,0),ivec2(0),sz-1),0).r+texelFetch(uM,clamp(q-ivec2(1,0),ivec2(0),sz-1),0).r+texelFetch(uM,clamp(q+ivec2(0,1),ivec2(0),sz-1),0).r+texelFetch(uM,clamp(q-ivec2(0,1),ivec2(0),sz-1),0).r;
   bool bd=uKind<1.5&&(q.x<1||q.y<1||q.x>=sz.x-1||q.y>=sz.y-1);if(e<.4&&!bd)discard;o=vec4(bd?vec3(.85):vec3(.9,.55,.08),1.);return;}
  bool f=gl_FrontFacing;vec4 s=texture(uS,uv);vec4 A=f?texture(uA,uv):texture(uB,uv);float ins=max(uBoth,f?0.:1.),T=s.g*800.;if(uKind>4.5)ins=1.;
  if(uTic>.5){float t=T*(f&&uBoth<.5?uTicK:1.);t+=(hs(gl_FragCoord.xy)-.5)*9.;o=vec4(heatc(t)*(.72+.4*dot(A.rgb,vec3(.33))),1.);return;}
+ if(uKind<4.5&&!(uKind>2.5&&uKind<3.5)){vec4 Yy=texture(uY,uv);float n1=f?Yy.r:uKind<1.5?0.:Yy.b;if(opn||n1>.5){vec2 sc=vec2(length(uU),length(uW));vec3 vd=normalize(wp-uCam),nv=f?-uNo:uNo,rd=vec3(dot(vd,uU)/sc.x,dot(vd,uW)/sc.y,dot(vd,nv)),cc,nn;float dp,gs,bn;if(!cav(uv*uSz*sc,rd,1./(uSz*sc),f,opn,Yy,cc,nn,dp,gs,bn))discard;
+  float hc=max(s.r,s.b);hc=uKind<1.5?hc:clamp((hc-.40)*1.7,0.,1.);float ck;vec3 cb=burnt(L3(cc),hc*bn,uv*uSz,uN,ck);cb*=mix(1.12,.55,smoothstep(.04,.42,dp))*mix(1.,.62,s.a*.6);vec3 nw=normalize(uU/sc.x*nn.x+uW/sc.y*nn.y+nv*nn.z),sp;vec3 l=lit(wp+vd*dp,nw,ins,gs*(1.-hc*bn),sp);cb=cb*l+sp*.3;cb+=vec3(3.0,.55,.06)*smoothstep(360.,640.,T)*smoothstep(.4,.8,hc*bn)*(1.-ck)*.7;o=vec4(cb,1.);return;}}
  vec2 e=vec2(.05)/uSz;float hu=f?texture(uA,uv+vec2(e.x,0.)).a-texture(uA,uv-vec2(e.x,0.)).a:texture(uB,uv+vec2(e.x,0.)).a-texture(uB,uv-vec2(e.x,0.)).a,hv=f?texture(uA,uv+vec2(0.,e.y)).a-texture(uA,uv-vec2(0.,e.y)).a:texture(uB,uv+vec2(0.,e.y)).a-texture(uB,uv-vec2(0.,e.y)).a;
  vec3 n0=f?uNo:-uNo,n=normalize(n0-(uU*hu+uW*hv)*.95);vec3 c=L3(A.rgb);
  float ch=f&&uBoth<.5?s.b:s.r;if(uKind>3.5&&uKind<4.5)ch=f?s.b:s.r;vec2 fp=uv*uSz;float ck=1.,gloss=uKind>4.5?(wp.x<13.?.05:wp.z<13.&&wp.x<29.?.5:wp.x<29.?.28:0.):uKind>2.5&&uKind<3.5?.35:.03;
@@ -876,7 +983,7 @@ function volUp(){for(const i of L){const j=i*4,s=S[i]+.004;kBuf[i*2]=Math.min(25
 const KIND={roof:1,wall:2,steel:3,dry:4,part:2.2,floor:5};
 for(const a of panels){a.vao=gl.createVertexArray();a.vb=gl.createBuffer();a.nx=a.kind==='roof'?44:1;a.ny=a.kind==='roof'?14:1;a.vd_=F32(a.nx*a.ny*30);gl.bindVertexArray(a.vao);gl.bindBuffer(gl.ARRAY_BUFFER,a.vb);gl.bufferData(gl.ARRAY_BUFFER,a.vd_.byteLength,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12);
   gl.activeTexture(gl.TEXTURE0);a.tA=bakeMat(a,0);a.tB=a.kind==='floor'?a.tA:bakeMat(a,1);
-  a.tM=tex(gl.TEXTURE_2D,gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RG8,a.mw,a.mh,0,gl.RG,gl.UNSIGNED_BYTE,null);a.tS=tex(gl.TEXTURE_2D,gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,a.w,a.h,0,gl.RGBA,gl.UNSIGNED_BYTE,null)}
+  a.tM=tex(gl.TEXTURE_2D,gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,a.mw,a.mh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);a.tY=tex(gl.TEXTURE_2D,gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,a.mw,a.mh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);a.tS=tex(gl.TEXTURE_2D,gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,a.w,a.h,0,gl.RGBA,gl.UNSIGNED_BYTE,null)}
 const sagAt=(x,z)=>{const e=clamp((x-1)/2,0,20),k=Math.floor(e),f=e-k,s=lerp(truss[k].sag,truss[Math.min(20,k+1)].sag,f);const m=1-Math.abs(z-13)/13;return x<=0||x>=42?0:s*Math.max(0,Math.sin(clamp(m,0,1)*1.57))};
 function mesh(a){let n=0;const d=a.vd_,q=(i,j)=>{const U=i/a.nx,Y=j/a.ny,b=pt(a,U*a.w,Y*a.h);if(a.kind==='roof')b[1]-=sagAt(b[0],b[2]);d[n++]=b[0];d[n++]=b[1];d[n++]=b[2];d[n++]=U;d[n++]=Y};
   for(let j=0;j<a.ny;j++)for(let i=0;i<a.nx;i++){q(i,j);q(i+1,j);q(i+1,j+1);q(i,j);q(i+1,j+1);q(i,j+1)}gl.bindBuffer(gl.ARRAY_BUFFER,a.vb);gl.bufferSubData(gl.ARRAY_BUFFER,0,d)}
@@ -1037,7 +1144,7 @@ let tool='look',liq='gas',item='pallets',speed=1,paused=false,gallons=0,tic=fals
 const ptr={x:0,y:0,on:false,seen:false};let hit=null,emit=0;const sawS={a:null,u:0,v:0,busy:0,dir:[1,0,0],on:false};
 const TL=()=>TOOLS.find(t=>t.id===tool);
 const CUT={k12:{roof:5.6,wall:3.8,part:5,steel:4.8,dry:8,floor:0},saw:{roof:9.5,wall:7,part:9,steel:0,dry:10,floor:0}};
-function kerf(a,U,Y){const x=Math.round(U*PP),y=Math.round(Y*PP);let n=0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const X=x+i,Z=y+j;if(X<0||Z<0||X>=a.mw||Z>=a.mh)continue;const k=Z*a.mw+X;if(i>=-1&&i<1&&j>=-1&&j<1){if(!a.mask[k*2]){a.mask[k*2]=255;n++}}else if(!a.mask[k*2])a.mask[k*2+1]=255}if(n){a.dm=true;dirty=true}return n}
+function kerf(a,U,Y){const x=Math.round(U*PP),y=Math.round(Y*PP);let n=0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const X=x+i,Z=y+j;if(X<0||Z<0||X>=a.mw||Z>=a.mh)continue;const k=Z*a.mw+X;if(i>=-1&&i<1&&j>=-1&&j<1){if(!a.mask[k*2]){a.mask[k*2]=255;if(a.kind!=='roof'&&a.kind!=='dry')a.fr[k]=255;n++}}else if(!a.mask[k*2])a.mask[k*2+1]=255}if(n){a.dm=true;dirty=true}return n}
 const PXM=Math.max(...panels.map(a=>a.mw*a.mh)),vis=new Uint8Array(PXM),stk=new Int32Array(PXM+8);
 function detach(a){if(a.kind==='floor')return;const W=a.mw,H=a.mh,N=W*H;vis.fill(0,0,N);let n=0;const sol=j=>!a.vd[j]&&!a.mask[j*2],add=j=>{if(!vis[j]&&sol(j)){vis[j]=1;stk[n++]=j}};
   for(let x=0;x<W;x++){add((H-1)*W+x);if(a.kind!=='steel')add(x)}for(let y=0;y<H;y++){add(y*W);add(y*W+W-1)}
@@ -1045,15 +1152,15 @@ function detach(a){if(a.kind==='floor')return;const W=a.mw,H=a.mh,N=W*H;vis.fill
   while(n){const j=stk[--n],x=j%W;if(x)add(j-1);if(x<W-1)add(j+1);if(j>=W)add(j-W);if(j<N-W)add(j+W)}
   let tot=0;for(let j=0;j<N;j++){if(vis[j]||!sol(j))continue;let m=0,k=0;stk[m++]=j;vis[j]=1;const cells=[];while(m){const q=stk[--m],x=q%W;cells.push(q);if(x)addI(q-1);if(x<W-1)addI(q+1);if(q>=W)addI(q-W);if(q<N-W)addI(q+W)}
     function addI(q){if(!vis[q]&&sol(q)){vis[q]=1;stk[m++]=q}}
-    for(const q of cells)a.mask[q*2]=255;tot+=cells.length;const s=a.kind==='steel'?1:a.kind==='roof'||a.kind==='dry'?-1:1;
+    for(const q of cells){a.mask[q*2]=255;if(a.kind!=='roof'&&a.kind!=='dry')a.fr[q]=255}tot+=cells.length;const s=a.kind==='steel'?1:a.kind==='roof'||a.kind==='dry'?-1:1;
     for(let q=0,c_=Math.min(16,1+cells.length/70|0);q<c_;q++){const e=cells[Math.random()*cells.length|0],b=pt(a,(e%W)/PP,(e/W|0)/PP),g=Math.min(1.5,Math.sqrt(cells.length)/PP*.55);chunk(b[0],b[1],b[2],a.N[0]*s*rnd(3,1),a.kind==='roof'?-2:rnd(1),a.N[2]*s*rnd(3,1),a.kind==='steel'?'#dededa':a.kind==='roof'?(q%2?'#37312f':'#b58b55'):a.kind==='dry'?'#e4dfd3':'#cdbf98',rnd(g,g*.5),.12,rnd(g,g*.5),a.kind==='steel'?40:18)}}
   if(tot){a.dm=true;dirty=true;if(tot>90){bang(.7,a.kind==='steel'?900:260);say(a.kind==='steel'?'Garage door section removed.':a.kind==='roof'?'Roof opened. Open the ceiling below to vent the rooms.':'Section removed.')}}}
 function pull(a,U,Y,r){let n=0;eachPx(a,U-r,U+r,Y-r,Y+r,(j,x,y)=>{const d=Math.hypot(x/PP-U,y/PP-Y)/r;if(d+noise(x*3,y*3)*.45<1.15&&!a.mask[j*2]&&!a.vd[j]){a.mask[j*2]=255;n++}});if(!n)return false;a.dm=true;dirty=true;debris(a,U,Y,r);bang(.3,380);return true}
 function doorTap(h){const e=h?.el;if(!e||!e.door||e.gone)return false;setDoor(e,!e.open);say(e.n+(e.open?' is open.':' is closed.')+(e.open&&hrrS>.4?' Flow path changed.':''));return true}
 function useHook(){if(ptr.on&&chop===0&&utilTap())return;const h=cast(...ray(),200,{els:true});if(doorTap(h))return;if(h?.el?.win)return breakWin(h.el,h.el.n+' cleared.');
-  if(camM==='lab'){const o=ray(),t=(8-o[0][1])/o[1][1],x=o[0][0]+o[1][0]*t,z=o[0][2]+o[1][2]*t;if(t>0&&x>0&&x<42&&z>0&&z<26&&pull(P.ceil,x,26-z,1.7))return say('Ceiling opened. Heat now has a path to the attic.','pull',6)}
-  if(!h?.a)return;const a=h.a;if(a.kind==='dry'){if(pull(a,h.u,h.v,1.6))say('Ceiling opened.','pull',6)}else if(a.kind==='part'){if(pull(a,h.u,h.v,1))say('Wall opened.','pw',6)}else if(a.kind==='steel')say('Garage door is locked. Cut it with the K-12.');else if(a.kind==='roof'&&!a.gh){if(pull(a,h.u,h.v,.62)){shake=Math.max(shake,.05);say('Roof opened with the axe. Keep chopping to widen it.','ax',10)}}else if(a.kind==='wall'){if(pull(a,h.u,h.v,.7))say('Wall opened.','pw',6)}else if(a.kind==='floor')say('Nothing to pull there.','nf',6)}
-let chop=0;function holdHook(dt){if(tool!=='hook'||!ptr.on)return;chop+=dt;if(chop>.38){chop=0;const h=cast(...ray(),200,{els:true});if(h&&!h.el)useHook()}}
+  if(camM==='lab'){const o=ray(),t=(8-o[0][1])/o[1][1],x=o[0][0]+o[1][0]*t,z=o[0][2]+o[1][2]*t;if(t>0&&x>0&&x<42&&z>0&&z<26){const J_=((26-z)*PP|0)*P.ceil.mw+(x*PP|0);if(!P.ceil.mask[J_*2]&&hookPull(P.ceil,x,26-z,o[1]))return}}
+  if(!h?.a)return;const a=h.a;if(a.kind==='dry'||a.kind==='part'||a.kind==='wall'||a.kind==='roof'&&!a.gh){if(a.kind==='roof')shake=Math.max(shake,.05);hookPull(a,h.u,h.v,ray()[1])}else if(a.kind==='steel')say('Garage door is locked. Cut it with the K-12.');else if(a.kind==='floor')say('Nothing to pull there.','nf',6)}
+let chop=0;function holdHook(dt){if(tool!=='hook'||!ptr.on)return;chop+=dt;if(chop>.42){chop=0;const h=cast(...ray(),200,{els:true});if(h&&!h.el)useHook()}}
 function light(x,y,z,r,k=1){for(let Y=Math.floor(y-r);Y<=y+r;Y++)for(let Z=Math.floor(z-r);Z<=z+r;Z++)for(let X=Math.floor(x-r);X<=x+r;X++){const i=cellAt(X+.5,Y+.5,Z+.5);if(i<0||(X+.5-x)**2+(Y+.5-y)**2+(Z+.5-z)**2>r*r+.6)continue;T[i]=Math.max(T[i],620*k);G[i]+=.25;cW[i]=0;if(cM[i]>0||qM[i]>0)cT[i]=Math.max(cT[i],430*k)}}
 function useFlare(){const h=hit;if(!h)return;if(h.ex||h.tr)return lightSite(h);const q=h.p,N=h.a?h.a.N:[0,0,0];if(h.a){const s=N[0]*(q[0]-eye[0])+N[1]*(q[1]-eye[1])+N[2]*(q[2]-eye[2])>0?-1:1;const j=(h.v|0)*h.a.w+(h.u|0);if(h.a.K)h.a.T[j]=Math.max(h.a.T[j],430);light(q[0]+N[0]*s*.5,q[1]+N[1]*s*.5,q[2]+N[2]*s*.5,1.1)}else light(q[0],q[1]+.2,q[2],1.2)}
 function usePour(dt){const h=hit;if(!h||!ptr.on)return;const q=h.p,L_=LIQ[liq];if(h.ground||h.ex||h.tr)return say('Pour it inside the house.','pg',5);const i=cellAt(q[0],Math.max(.2,q[1]+(h.a?.kind==='floor'?.2:-.2)),q[2]);if(i<0)return;
@@ -1158,7 +1265,7 @@ function sceneA(tc){
   gl.useProgram(BSH.g);setLit(BSH.U,tc);gl.uniform4f(BSH.U.uOff,0,0,0,0);for(const b of[still,stillR,objB,debB,live]){if(b===stillR&&camM==='lab')continue;gl.uniform1f(BSH.U.uMode,b===objB?1:0);gl.bindVertexArray(b.vao);gl.drawArrays(gl.TRIANGLES,0,b.n)}
   drawSite(BSH.U,tc);
   gl.useProgram(PSH.g);const U=PSH.U;setLit(U,tc);gl.uniform3f(U.uPud,...pud);
-  for(const a of panels){if(a.gh&&tc)continue;gl.bindVertexArray(a.vao);bind(0,gl.TEXTURE_2D,a.tA);bind(1,gl.TEXTURE_2D,a.tB);bind(2,gl.TEXTURE_2D,a.tM);bind(4,gl.TEXTURE_2D,a.tS);K3(U.uNo,a.N);K3(U.uU,a.U);K3(U.uW,a.V);gl.uniform2f(U.uSz,a.w,a.h);gl.uniform1f(U.uGhost,a.gh?1:0);gl.uniform1f(U.uBoth,a.kind==='part'||a.kind==='dry'||a.kind==='floor'?1:0);gl.uniform1f(U.uKind,a.kind==='part'?3.8:KIND[a.kind]);gl.uniform1f(U.uTicK,a.kind==='roof'?.75:a.kind==='steel'?1:.3);gl.drawArrays(gl.TRIANGLES,0,a.nx*a.ny*6)}
+  for(const a of panels){if(a.gh&&tc)continue;gl.bindVertexArray(a.vao);bind(0,gl.TEXTURE_2D,a.tA);bind(1,gl.TEXTURE_2D,a.tB);bind(2,gl.TEXTURE_2D,a.tM);bind(4,gl.TEXTURE_2D,a.tS);bind(10,gl.TEXTURE_2D,a.tY);gl.uniform1f(U.uCn,cons);gl.uniform1f(U.uPn,PLAN[a.n]||0);K3(U.uNo,a.N);K3(U.uU,a.U);K3(U.uW,a.V);gl.uniform2f(U.uSz,a.w,a.h);gl.uniform1f(U.uGhost,a.gh?1:0);gl.uniform1f(U.uBoth,a.kind==='part'||a.kind==='dry'||a.kind==='floor'?1:0);gl.uniform1f(U.uKind,a.kind==='part'?3.8:KIND[a.kind]);gl.uniform1f(U.uTicK,a.kind==='roof'?.75:a.kind==='steel'?1:.3);gl.drawArrays(gl.TRIANGLES,0,a.nx*a.ny*6)}
   if(site){gl.useProgram(GSH.g);setLit(GSH.U,tc);gl.uniform1f(GSH.U.uNight,night?1:0);gl.uniform4f(GSH.U.uRd,ROAD.z,ROAD.h,ROAD.k,SITE.clim==='dry'?1:SITE.clim==='cold'?.22:0);gl.uniform1f(GSH.U.uWet,wetG);gl.uniform1f(GSH.U.uOv,WX[wx].ov||0);gl.bindVertexArray(none);{const lk=SITE.area==='lake',N=small_?84:140;gl.uniform1f(GSH.U.uLk,lk?1:0);gl.uniform1i(GSH.U.uGn,N);if(lk)gl.drawArrays(gl.TRIANGLES,0,N*N*6);else gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}}
 }
 function camU(U){K3(U.uCam,eye);K3(U.uFw,FW);K3(U.uRt,RT);K3(U.uUp,UP);if(U.uTan)gl.uniform2f(U.uTan,tx,ty)}
@@ -1172,7 +1279,7 @@ function draw(dt,now){
   target();if(!RW)return;camera(dt);if(shake>.01){for(let k=0;k<3;k++)eye[k]+=rnd(shake,-shake)*(camM==='in'?.12:.6);shake*=Math.exp(-dt*3.2)}
   rayD=ray()[1];if(ptr.on||ptr.seen||frameN%6===0)hit=ptr.seen||ptr.on?cast(eye,rayD,320):null;
   if(sagV){sagV=0;mesh(P.roofF);mesh(P.roofB)}
-  for(const a of panels){if(a.dm){a.dm=false;a.dc=true;shAge=99;bind(2,gl.TEXTURE_2D,a.tM);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,a.mw,a.mh,gl.RG,gl.UNSIGNED_BYTE,a.mask)}if(a.ds){a.ds=false;bind(4,gl.TEXTURE_2D,a.tS);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,a.w,a.h,gl.RGBA,gl.UNSIGNED_BYTE,a.st)}}
+  for(const a of panels){if(a.dm){a.dm=false;a.dc=true;shAge=99;bind(2,gl.TEXTURE_2D,a.tM);{const u_=a.up,m=a.mask,F_=a.fr,I_=a.io;for(let j=0,k=0,n=a.mw*a.mh;j<n;j++,k+=4){u_[k]=m[j*2];u_[k+1]=m[j*2+1];u_[k+2]=I_[j];u_[k+3]=F_[j]}}gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,a.mw,a.mh,gl.RGBA,gl.UNSIGNED_BYTE,a.up);bind(10,gl.TEXTURE_2D,a.tY);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,a.mw,a.mh,gl.RGBA,gl.UNSIGNED_BYTE,a.ly)}if(a.ds){a.ds=false;bind(4,gl.TEXTURE_2D,a.tS);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,a.w,a.h,gl.RGBA,gl.UNSIGNED_BYTE,a.st)}}
   volUp();objState();dyn(dt,now);upBox(live);
   const md=camM+panels.map(a=>a.gh?1:0).join('');if(++shAge>14||md!==shMode){shAge=0;shMode=md;shadows()}
   // fire light
@@ -2220,13 +2327,14 @@ function hum(){if(!ac)return;const t=ac.currentTime,on=sound&&!paused&&!document
 let warp=0;
 function reset(){
   for(const a of[Kb,Kn,Kb2,Kn2,cY,wd,u,v,w,u2,v2,w2,T,S,G,V,T2,S2,G2,V2,F,p,div,exp,wo,R,R2,cT,cM,c0,cK,cS,cC,cW,qM])a.fill(0);O.fill(1);O2.fill(1);cI.fill(250);
-  for(const a of panels){a.mask.fill(0);a.cov.fill(0);a.vd.fill(0);a.M.fill(a.M0);for(const k of['T','C','D','W','A','X','open'])a[k].fill(0);a.dm=a.dc=a.ds=true;pack(a)}
+  for(const a of panels){a.mask.fill(0);a.cov.fill(0);a.vd.fill(0);a.M.fill(a.M0);for(const k of['T','C','D','W','A','X','open'])a[k].fill(0);a.dm=a.dc=a.ds=true;pack(a)}layReset();
   srcs.length=fans.length=pins.length=cutQ.length=cutEnds.length=rockets.length=0;grease=sealed=vdrag=cut0=null;downLine=false;power=gasOn=true;debDirty=objDirty=true;shake=0;syncUtil();
   covs=[null];wins=HOUSE.wins.map(q=>({...q,win:true,open:false,heat:0,soot:0,lim:rnd(115,80),str:rnd(5200,3400)*(9/((q.u1-q.u0)*(q.v1-q.v0)))**.2}));doors=HOUSE.doors.map(q=>({...q,v0:0,door:true,open:!!q.open,str:q.p[0]==='w'?rnd(5600,4200):rnd(8200,6000)}));for(const q of[...wins,...doors]){const a=P[q.p],k=(4*a.w+(q.u0+q.u1)/2)|0;q.r=room[a.ia[k]];q.r2=a.ax?room[a.ib[k]]:-1}PR.fill(0);VD.fill(0);surge.length=0;ventOut=false;pFirst=gdShut=true;gdStr=rnd(4600,3200);
   const gd={gd:true,open:false,p:'front',v0:0,...HOUSE.gdoor};
   for(const q of[...wins,...doors,gd]){const n=covs.push(q)-1,a=P[q.p];eachPx(a,q.u0,q.u1,q.v0,q.v1,j=>{a.mask[j*2]=255;a.cov[j]=n})}
   for(const q of HOUSE.gaps)eachPx(P[q.p],q.u0,q.u1,q.v0,q.v1,j=>{P[q.p].mask[j*2]=255});
   for(const a of[P.left,P.right])for(let y=0;y<a.mh;y++)for(let x=0;x<a.mw;x++){const z=a.n==='left'?(x+.5)/PP:26-(x+.5)/PP;if((y+.5)/PP>roofY(z)){const j=y*a.mw+x;a.vd[j]=1;a.mask[j*2]=255}}
+  layOpen();
   for(const i of L)if(room[i]===5){const y=(i/SY|0)-1,z=(i/PX|0)%PZ-1;if(y===8||y===topA[z]){cM[i]=c0[i]=y===8&&y===topA[z]?110:75;cK[i]=.42;cS[i]=.45;cY[i]=1;cI[i]=245}}else if((i/SY|0)===1){const r=room[i];if(r!==0&&r!==1){cM[i]=c0[i]=22;cK[i]=.34;cS[i]=.9;cI[i]=235}}
   objs=[];for(const[d,x,y,z]of FURN)addObj(typeof d==='string'?STUFF[d]:d,x,y,z);
   truss.forEach(q=>{q.s=1;q.sag=0;q.down=false});sagV=1;siteSelf();crewReset();hydOpen=null;can=CAN;wetAt=-99;for(const s of stat){s.big=-99;s.wasWet=false}puffs.length=drops.length=chunks.length=sparks.length=curve.length=hot.length=0;hrr=hrrS=peak=0;simT=0;step=0;gallons=0;stage='Ready';for(const k in said)delete said[k];for(const s of stat)s.flash=false;
@@ -2294,6 +2402,8 @@ $('spd').onclick=e=>{const b=e.target.closest('button');if(!b)return;speed=+b.da
 $('callsB').onclick=()=>{drawer(0);$('calls').hidden=!$('calls').hidden};$('callX').onclick=()=>{$('calls').hidden=true};$('rand').onclick=()=>{audio();randomCall()};
 function syncUtil(){for(const[i,n,v_]of[['pwr','Power',power],['gasB','Gas',gasOn]]){const b=$(i);b.textContent=n+(v_?' on':' off');b.setAttribute('aria-pressed',v_)}}
 $('pwr').onclick=()=>{setUtil('pwr',!power);say(power?'Power restored.':'Power is cut. Arcing stops.')};$('wxS').onchange=()=>setWx($('wxS').value);$('gasB').onclick=()=>{setUtil('gas',!gasOn);say(gasOn?'Gas is back on.':'Gas is shut off.')};
+function setCons(i){cons=clamp(i|0,0,CONS.length-1);$('cnS').value=cons;$('ttl').querySelector('.sub').textContent=CN().sub;for(const a of panels){a.M0=a.M1*(CN().M[a.kind]||1);if(a.kind==='floor'||a.kind==='steel')continue;gl.deleteTexture(a.tA);gl.deleteTexture(a.tB);a.tA=bakeMat(a,0);a.tB=bakeMat(a,1)}}
+$('cnS').onchange=()=>{setCons(+$('cnS').value);reset();$('calls').hidden=true;say(CN().n+', '+CN().y+'. '+CN().tip,'',0,5)};
 $('ins').onchange=()=>{insul=+$('ins').value;gl.deleteTexture(P.ceil.tA);P.ceil.tA=bakeMat(P.ceil,0)};$('siteB').onclick=()=>{site=site?0:1;$('siteB').textContent=site?'Block on':'Block off'};
 {const h=$('pullH'),y=$('pullc');let y0=null,t0=0,done=false;h.onpointerdown=e=>{audio();h.setPointerCapture(e.pointerId);y0=e.clientY;t0=performance.now();done=false};h.onpointermove=e=>{if(y0==null)return;const d=clamp(e.clientY-y0,0,120);h.style.transform=`translateY(${d}px)`;$('cord').style.height=d+'px';if(!done&&d>62){done=true;pullStart()}};h.onpointerup=h.onpointercancel=()=>{if(y0!=null&&!done)say('Pull it farther.','pl',1);y0=null;h.style.transform='';$('cord').style.height='0'};h.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();audio();pullStart()}}}
 $('night').onclick=()=>{night=!night;$('night').setAttribute('aria-pressed',night);$('night').textContent=night?'Night':'Day'};
@@ -2359,7 +2469,7 @@ function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000||.016,dt=Ma
   if(openP){monitor(paused?0:dt);if(frameN%20===0&&stat)gauges()}else{draw(paused?0:dt,t/1000);teachTick(paused?0:dt);introTick(paused?0:dt)}if(frameN%10===0){gauges();curveDraw()}if(frameN%3===0)hum()}
 function boot(d){d=d||{};siteSync();if(d.wind!=null)$('wind').value=d.wind;setWind();if(d.wx)setWx(d.wx,true);pick(d.tool||'look',true);setCam(d.cam&&d.cam!=='in'?d.cam:'out',true);if(d.night)$('night').click();if(d.sound===false)$('snd').click();scene=d.scene||'none';reset();$('calls').hidden=true;if(!d.scene)introOpen();else document.body.classList.remove('intro');gauges();requestAnimationFrame(loop)}
 const hotr=window.claude?.hot;hotr?.snapshot?.(()=>({scene,wx,wind:+$('wind').value,tool,cam:camM,night,sound}));
-window.WF={get bags(){return bags},set vicK(v){vicK=v},set bagK(v){bagK=v},toFree,keys,intro,introOpen,introClose,introScene,introCam,INTRO_CAM,speedN:()=>speed,slide,teach,teachOpen,teachClose,teachTick,cutSide,SLIDES,hydTap,crews,dollStep,medStep,crewMode,sendAll,sendRig,order,give,crewTap,findPath,burning,nozOf,clear,MESH,CELL,get lvY(){return lvY},get teams(){return teams},get rigs(){return rigs},get ladd(){return ladd},setSel(t){selT=t;crewUI()},SITE,siteSync,get expo(){return expo},get ntr(){return ntr},get cars(){return cars},get folk(){return folk},siteB,exB,actB,get runs(){return runs},street,scr(w){const r=cv.getBoundingClientRect(),d=w.map((k,j)=>k-eye[j]),z=d[0]*FW[0]+d[1]*FW[1]+d[2]*FW[2];return[r.left+r.width*(.5+(d[0]*RT[0]+d[1]*RT[1]+d[2]*RT[2])/z/tx*.5),r.top+r.height*(.5-(d[0]*UP[0]+d[1]*UP[1]+d[2]*UP[2])/z/ty*.5)]},setWx,hitHouse,utilTap,setUtil,get power(){return power},get gasOn(){return gasOn},call,randomCall,CAUSE,eng,fans,cutQ,srcs,chunks,wd,tipSel,startCut,endCut,pullStart,useFan,lockLine,setCut(m){cutMode=m},get deb(){return debB.n},get vdrag(){return vdrag},ray,set site(v){site=v},gl,get objs(){return objs},nozzle,camera,get hit(){return hit},openMed,vicTap,act,press,get vics(){return vics},puffStep,water,sawing,hose,cast,useHook,sim,panels,P,stat,orb,walk,goRoom,setCam,pick,reset,ptr,kerf,detach,draw,say,truss,objs:()=>objs,doors:()=>doors,wins:()=>wins,setDoor,breakWin,blowOut,crack,PR,VD,OUT,zone,get can(){return can},cW,cM,cT,addObj,light,STUFF,qM,L,pull,info:()=>({hrr:hrrS,ms,fms,quality,simT,puffs:puffs.length,drops:drops.length,stage,maxW:Math.max(...L.map(i=>Math.abs(v[i]))),maxp:Math.max(...L.map(i=>p[i])),cam:camM,vics}),set paused(v){paused=v},set quality(v){quality=v},set night(v){night=v}};
+window.WF={hookPull,setCons,CONS,get bags(){return bags},set vicK(v){vicK=v},set bagK(v){bagK=v},toFree,keys,intro,introOpen,introClose,introScene,introCam,INTRO_CAM,speedN:()=>speed,slide,teach,teachOpen,teachClose,teachTick,cutSide,SLIDES,hydTap,crews,dollStep,medStep,crewMode,sendAll,sendRig,order,give,crewTap,findPath,burning,nozOf,clear,MESH,CELL,get lvY(){return lvY},get teams(){return teams},get rigs(){return rigs},get ladd(){return ladd},setSel(t){selT=t;crewUI()},SITE,siteSync,get expo(){return expo},get ntr(){return ntr},get cars(){return cars},get folk(){return folk},siteB,exB,actB,get runs(){return runs},street,scr(w){const r=cv.getBoundingClientRect(),d=w.map((k,j)=>k-eye[j]),z=d[0]*FW[0]+d[1]*FW[1]+d[2]*FW[2];return[r.left+r.width*(.5+(d[0]*RT[0]+d[1]*RT[1]+d[2]*RT[2])/z/tx*.5),r.top+r.height*(.5-(d[0]*UP[0]+d[1]*UP[1]+d[2]*UP[2])/z/ty*.5)]},setWx,hitHouse,utilTap,setUtil,get power(){return power},get gasOn(){return gasOn},call,randomCall,CAUSE,eng,fans,cutQ,srcs,chunks,wd,tipSel,startCut,endCut,pullStart,useFan,lockLine,setCut(m){cutMode=m},get deb(){return debB.n},get vdrag(){return vdrag},ray,set site(v){site=v},gl,get objs(){return objs},nozzle,camera,get hit(){return hit},openMed,vicTap,act,press,get vics(){return vics},puffStep,water,sawing,hose,cast,useHook,sim,panels,P,stat,orb,walk,goRoom,setCam,pick,reset,ptr,kerf,detach,draw,say,truss,objs:()=>objs,doors:()=>doors,wins:()=>wins,setDoor,breakWin,blowOut,crack,PR,VD,OUT,zone,get can(){return can},cW,cM,cT,addObj,light,STUFF,qM,L,pull,info:()=>({hrr:hrrS,ms,fms,quality,simT,puffs:puffs.length,drops:drops.length,stage,maxW:Math.max(...L.map(i=>Math.abs(v[i]))),maxp:Math.max(...L.map(i=>p[i])),cam:camM,vics}),set paused(v){paused=v},set quality(v){quality=v},set night(v){night=v}};
 if(hotr?.ready)hotr.ready(boot);else boot(hotr?.data);
 }
 </script>
