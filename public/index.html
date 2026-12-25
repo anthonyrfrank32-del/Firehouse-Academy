@@ -377,7 +377,7 @@ function openDept(id,tab){if(tab==='roster')delete joinQueues[id];go('dept',{dep
 function openProfile(u){go('profile',{profileId:u})}
 
 
-const dashIcons={home:'M3 10l9-7 9 7v10H3z M9 20v-7h6v7',departments:'M3 21V7l9-4 9 4v14 M8 21v-7h8v7 M8 9h1 M15 9h1',members:'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M20 21v-2a4 4 0 0 0-3-4',training:'M3 5h18v14H3z M7 9h10 M7 13h7',calendar:'M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4',cert:'M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12 M8 14l-2 7 6-3 6 3-2-7',sops:'M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h8',inventory:'M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10',fleet:'M3 6h12v12H3z M15 10h4l3 4v4h-7 M7 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4 M18 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4',requests:'M14 7l3-4 4 4-4 4-3-1L5 20l-2-2 9-9-1-3 3-3',shield:'M12 3l8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6z M8 12l3 3 5-6'};
+const dashIcons={fire:'M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-7 1 2 1 3 2 3 1-2 1-4 1-7z',home:'M3 10l9-7 9 7v10H3z M9 20v-7h6v7',departments:'M3 21V7l9-4 9 4v14 M8 21v-7h8v7 M8 9h1 M15 9h1',members:'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M20 21v-2a4 4 0 0 0-3-4',training:'M3 5h18v14H3z M7 9h10 M7 13h7',calendar:'M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4',cert:'M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12 M8 14l-2 7 6-3 6 3-2-7',sops:'M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h8',inventory:'M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10',fleet:'M3 6h12v12H3z M15 10h4l3 4v4h-7 M7 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4 M18 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4',requests:'M14 7l3-4 4 4-4 4-3-1L5 20l-2-2 9-9-1-3 3-3',shield:'M12 3l8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6z M8 12l3 3 5-6'};
 function dashIcon(key){const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','side-icon');s.setAttribute('aria-hidden','true');p.setAttribute('d',dashIcons[key]||dashIcons.home);s.append(p);return s}
 function activeDept(){const mine=myDepts();return mine.some(m=>m.deptId===ui.deptId)?ui.deptId:mine[0]?.deptId}
 function openModule(tab){const d=activeDept();if(d)openDept(d,tab);else{toast('Join or create a department first.');go('depts')}}
@@ -388,7 +388,7 @@ function sidebar(){
  h('div',{class:'side-label'},'Workspace'),
  item('Dashboard','home',()=>go('home'),ui.view==='home'),
  item('Departments','departments',()=>go('depts'),ui.view==='depts'),
- item('Members','members',()=>go('members'),ui.view==='members'),item('Training Workshop','training',()=>go('workshop'),ui.view==='workshop'),h('a',{class:'side-btn',href:'/community'},dashIcon('members'),'Community Wall'),
+ item('Members','members',()=>go('members'),ui.view==='members'),item('Training Workshop','training',()=>go('workshop'),ui.view==='workshop'),h('a',{class:'side-btn',href:'/community'},dashIcon('members'),'Community Wall'),h('a',{class:'side-btn',href:'https://bloxsolutions-firelab.up.railway.app/',target:'_blank',rel:'noopener'},dashIcon('fire'),'Fire Lab'),
  item('My certifications / account security','cert',()=>openProfile(uid),ui.view==='profile'),
  h('div',{class:'side-label'},'Department tools'),
  mine.length?sel('active-department',mine.map(m=>[m.deptId,S.depts[m.deptId].name]),d,{'aria-label':'Active department',onchange:e=>{ui.deptId=e.target.value;openDept(ui.deptId,'overview')}}):null,
