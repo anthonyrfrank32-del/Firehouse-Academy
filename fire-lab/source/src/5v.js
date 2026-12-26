@@ -1,0 +1,77 @@
+/* =====================================================================
+   SYSTEMS UNDER FIRE. Sprinkler pipe runs from a riser to a cross main to
+   branch lines, and every head hangs on one of those pieces. Pipe with
+   water in it stays cool. Dry pipe heats, sags, drops off its hangers and
+   breaks, and everything past the break goes dry. Pipe also goes when the
+   roof or floor holding it goes. Detectors and horns are plastic: they
+   quit, melt, hang by the wires and fall. The wiring shorts and the panel burns.
+   ===================================================================== */
+const PIPE=[],HN=[],EXPO=FLAT&&!HOUSE.like,HOMEY=HM||/Homes|Vacant/.test(HOUSE.cat||''),PLAS=HOMEY||TY===5&&!EXPO;
+for(const u of[0,1]){const H=HEADS.filter(h=>h.up===u);if(!H.length)continue;const mz=clamp(ZM+.6,3,23),y=H[0].y+.2,cols=new Map();for(const h of H){const k=Math.round(h.x);cols.has(k)?cols.get(k).push(h):cols.set(k,[h])}
+  const add=(ax,az,bx,bz,par,h)=>{PIPE.push({a:[ax,az],b:[bx,bz],l:Math.hypot(bx-ax,bz-az),par,up:u,y,h:h||null,main:!h});const k=PIPE.length-1;if(h)h.p=k;return k};
+  let x=.8,par=-1;for(const c of[...cols.keys()].sort((a,b)=>a-b)){const L_=cols.get(c),m=add(x,mz,c,mz,par);par=m;x=c;for(const s of[1,-1]){let z=mz,q=m;for(const h of L_.filter(h=>s>0?h.z>=mz:h.z<mz).sort((a,b)=>s*(a.z-b.z))){h.x=c;q=add(c,z,c,h.z,q,h);z=h.z}}}}
+for(const h of HEADS)h.k=h.up?5:HOUSE.rooms.indexOf(h.r);
+if(!HOMEY)for(const d of DETS)HN.push({x:d.x-1.2,y:d.y,z:d.z,r:d.r,up:d.up});
+// the panel hangs by the front door, on solid wall
+const PNL=(()=>{const d=HOUSE.doors.find(d=>d.p==='front');let x=wallAtF(d?d.u1+1.2:21,5.7,.6);for(const w of[X1,X2])if(Math.abs(x-w)<.75)x=w+(x<w?-.8:.8);return{x,y:4.7,z:25.7}})();
+function pipeReset(){for(const q of PIPE)Object.assign(q,{T:20,d:0,st:0,brk:false,w:false,ls:0,hold:false,th:0,om:0,ya:q.y,yb:q.y,va:0,vb:0,ta:0,tb:0,oa:[rnd(1.2,-1.2),rnd(1.2,-1.2)],ob:[rnd(1.6,-1.6),rnd(1.6,-1.6)],lt:0});
+  for(const h of HEADS){h.brk=false;h.bad=SET.spr==='weak'&&(h.p*7+3)%4===0}for(const d of DETS)Object.assign(d,{b:20,m:0,st:0,dead:false,cut:false,sw:rnd(6),c0:null});for(const n of HN)Object.assign(n,{b:20,m:0,st:0,dead:false,sw:rnd(6),c0:null});
+  Object.assign(PNL,{b:20,d:0});Object.assign(SYS,{over:null,ovT:0,loss:0,lk:0,op:0,lost:null,mute:false,nac:[true,true],nacT:[null,null],slcT:[null,null],stpB:false,stpT:20,stpL:0,low:false,drySay:false,shT:0})}
+const ceilO=(x,z,u)=>{const C_=u?P.ceil2:P.ceil;return C_?C_.open[(25-clamp(z|0,0,25))*42+clamp(x|0,0,41)]:0},
+ // has the framing that holds this spot come down?
+ noHold=(x,z,u)=>u===(TWO?1:0)?!OVER&&truss[clamp(x/2|0,0,20)].down:!!segAt(x,z)?.down,
+ plc=(r,up)=>TWO?`${r.n.toLowerCase()} on floor ${up?2:1}`:r.n.toLowerCase(),roomBy=(x,z,u)=>u?upAt(x,z):HOUSE.rooms.find(r=>!r.attic&&x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1);
+// where both ends of a piece are right now
+function pEnds(q){const[ax,az]=q.a,[bx,bz]=q.b;if(q.st<2)return[[ax,q.y,az],[bx,q.y,bz]];if(q.hold){const c=Math.cos(q.th)*q.l,s=Math.sin(q.th)*q.l,dx=(bx-ax)/(q.l||1),dz=(bz-az)/(q.l||1);return[[ax,q.y,az],[ax+dx*c,q.y-s,az+dz*c]]}
+  const f=clamp((q.y-q.ya)/7,0,1),g=clamp((q.y-q.yb)/7,0,1);return[[clamp(ax+q.oa[0]*f,.4,41.6),q.ya,clamp(az+q.oa[1]*f,.4,25.6)],[clamp(bx+q.ob[0]*g,.4,41.6),q.yb,clamp(bz+q.ob[1]*g,.4,25.6)]]}
+function pipeDrop(q,k,both){if(q.st>1)return;q.st=2;q.brk=true;q.hold=!both&&q.l>2&&(q.par<0||PIPE[q.par].st<2)&&Math.random()<.5;q.ta=rnd(1.1,.25);q.tb=0;if(both)q.ta=rnd(.3);for(const c of PIPE)if(c.par===k&&c.st<2)c.d+=.35;
+  const r=roomBy((q.a[0]+q.b[0])/2,(q.a[1]+q.b[1])/2,q.up),wet=SYS.lv&&(q.par<0||PIPE[q.par].w),n=HEADS.filter(h=>{let j=h.p;while(j>=0){if(j===k)return true;j=PIPE[j].par}return false}).length;
+  bang(.35,900);say(`Sprinkler pipe came down${r?` in the ${plc(r,q.up)}`:''}. ${wet?`${n===1?'One head':n+' heads'} past the break ${n===1?'has':'have'} no water.`:'The line was dry.'}`,'pipe',11,4);if(!SYS.pLog){SYS.pLog=true;logC?.('Sprinkler pipe is down. System is damaged.')}}
+function pipeStep(dt){const lk=[];for(let k=0;k<PIPE.length;k++){const q=PIPE[k],pw=SYS.lv&&(q.par<0||PIPE[q.par].w);q.w=pw&&!q.brk;if(q.brk&&pw)lk.push(q);const[ax,az]=q.a,[bx,bz]=q.b;
+    if(q.st<2){let am=0,lost=0;for(const t of[.1,.5,.9]){const x=ax+(bx-ax)*t,z=az+(bz-az)*t,i=cellAt(x,q.y-.8,z),j=cellAt(x,q.y+1.1,z);let e=i>=0?T[i]*(EXPO||ceilO(x,z,q.up)>.3?1:.13):0;if(j>=0&&!EXPO)e=Math.max(e,T[j]*(q.up===(TWO?1:0)?.95:.22));am=Math.max(am,e);if(noHold(x,z,q.up))lost+=1/3}
+      const hot_=q.w?Math.min(am,42):am;q.T+=(20+hot_-q.T)*Math.min(1,dt/(PLAS?7:20));if(PLAS?q.T>105:q.T>470)q.d+=dt*(PLAS?(q.T-95)/900:(q.T-450)/3000);
+      if(lost>.6){pipeDrop(q,k,true)}else if(lost>q.ls+.1){q.d+=(lost-q.ls)*1.1;q.ls=lost}if(q.d>=1&&q.st<2)pipeDrop(q,k,false);q.st=q.st<2?q.d>.12?1:0:q.st;continue}
+    if(q.st===2){let still=true;if(q.hold){const drop=q.y-.12-flrJ(bx,q.y-1,bz),mx=q.l>drop?Math.asin(clamp(drop/q.l,0,1)):9;q.om+=48/Math.max(2,q.l)*Math.cos(q.th)*dt;q.om*=Math.exp(-dt*.7);q.th+=q.om*dt;if(q.th>mx){q.th=mx;if(Math.abs(q.om)>1){bang(Math.min(.4,q.om*.1),1500);pipeHit(q)}q.om*=-.2}if(Math.abs(q.om)>.06||mx>2&&Math.abs(q.th-1.5708)>.06||mx<2&&q.th<mx-.03)still=false;if(q.par>=0&&PIPE[q.par].st>1){q.hold=false;q.ya=q.y;q.yb=q.y-Math.sin(q.th)*q.l;q.va=q.vb=0;q.ta=0;still=false}}
+      else for(const e of['a','b']){if((q['t'+e]-=dt)>0){still=false;continue}const p=q[e],f=flrJ(p[0],q['y'+e],p[1])+.12;if(q['y'+e]<=f&&!q['v'+e])continue;q['v'+e]+=32*dt;q['y'+e]-=q['v'+e]*dt;still=false;if(q['y'+e]<=f){q['y'+e]=f;if(q['v'+e]>5){bang(Math.min(.5,q['v'+e]*.025),1400);pipeHit(q);q['v'+e]*=-.17}else q['v'+e]=0}}
+      if(still)q.st=3}
+    else if((q.lt-=dt)<0){q.lt=1;if(!q.hold){if(q.ya>flrJ(q.a[0],q.ya,q.a[1])+.7||q.yb>flrJ(q.b[0],q.yb,q.b[1])+.7){q.st=2;q.va=q.vb=.1}}else if(noHold(q.a[0],q.a[1],q.up)){q.hold=false;q.ya=q.y;q.yb=q.y-Math.sin(q.th)*q.l;q.st=2;q.va=q.vb=.1}}}
+  return lk}
+// a length of pipe landing on somebody hurts
+function pipeHit(q){const h=q.h;if(h&&!h.on&&!h.brk)h.brk=true;const[A_,B_]=pEnds(q);for(let k=0;k<3;k++)puff(0,lerp(A_[0],B_[0],k/2),Math.min(A_[1],B_[1])+.3,lerp(A_[2],B_[2],k/2),rnd(2,-2),rnd(1),rnd(2,-2),.7,1.6,1.4,.3,.4,0,0,.3);if(q.hit||typeof teams==='undefined')return;q.hit=true;
+  for(const m of allMen()){if(!inside(m)||(m.lv?1:0)!==(TWO?q.up:0))continue;const dx=B_[0]-A_[0],dz=B_[2]-A_[2],t=clamp(((m.x-A_[0])*dx+(m.z-A_[2])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(m.x-A_[0]-dx*t,m.z-A_[2]-dz*t)<1.1){m.hp=Math.max(.35,(m.hp??1)-.15);if(!MAY&&Math.random()<.10)mayday(m,'trap');else say(`${m.nm} was hit by falling pipe. Still working.`,'ph',9,3);break}}}
+/* ---------- detectors, horns, wiring, panel ---------- */
+function devDrop(d,cl){const y=d.y-(d.st===2?1.1:.25);d.st=3;d.dead=true;chunk(d.x,y,d.z,rnd(.8,-.8),-1,rnd(.8,-.8),cl,.36,.12,.34,260);if(Math.random()<.6)chunk(d.x,d.y-.2,d.z,rnd(1.2,-1.2),-.5,rnd(1.2,-1.2),cl,.16,.07,.2,260);bang(.07,1700)}
+// wiring only keeps burning while there is still fire or heat on that floor
+function zoneHot(u){for(let k=0;k<stat.length;k++)if((k===5?1:0)===(TWO?u:0)||!TWO){if(stat[k]&&(stat[k].F>.02||stat[k].top>120))return true}return false}
+function devStep(dt){const heat_=(d,tau)=>{const i=cellAt(d.x,d.y-.4,d.z);d.b+=((i>=0?T[i]:0)+20-d.b)*Math.min(1,dt/tau)},life=(d,cl)=>{if(d.st>2)return;heat_(d,4.5);if(d.b>98)d.dead=true;if(d.b>118)d.m+=dt*(d.b-105)/520;
+      if(noHold(d.x,d.z,d.up))return devDrop(d,cl);const co=ceilO(d.x,d.z,d.up);d.c0??=co;if(co>d.c0+.4&&!d.st){d.st=2;if(Math.random()<.4)return devDrop(d,cl)}if(d.m>.75&&!d.st){d.st=2;if(Math.random()<.45)return devDrop(d,cl)}if(d.st===2&&d.m>1.7)devDrop(d,cl)};
+  for(const d of DETS)life(d,'#c9c4b6');for(const n of HN)life(n,'#7d221b');if(SYS.alm!=='on')return;
+  for(const u of[0,1]){if(HOMEY)break;if(SYS.nac[u]){if(SYS.nacT[u]==null&&HN.some(n=>n.up===u&&n.dead))SYS.nacT[u]=rnd(26,9);else if(SYS.nacT[u]!=null&&zoneHot(u)&&(SYS.nacT[u]-=dt)<0){SYS.nac[u]=false;if(SYS.t!=null&&SYS.lost==null&&!SYS.mute)say(TWO?`Horns on floor ${u?2:1} went quiet. Fire is in the alarm wiring.`:'The horns are cutting out. Fire is in the alarm wiring.','',0,4)}}
+    if(SYS.slcT[u]==null){if(DETS.some(d=>d.up===u&&d.dead))SYS.slcT[u]=rnd(34,12)}else if(SYS.slcT[u]>0&&zoneHot(u)&&(SYS.slcT[u]-=dt)<=0)for(const d of DETS)if(d.up===u&&!d.on)d.cut=true}
+  if(!HOMEY&&SYS.lost==null){const i=cellAt(PNL.x,PNL.y,24.8);PNL.b+=((i>=0?T[i]:0)+20-PNL.b)*Math.min(1,dt/9);if(PNL.b>82)PNL.d+=dt*(PNL.b-70)/900;if(PNL.d>=1||P.front.lean>=1e9){SYS.lost=simT;SYS.mute=true;say(SYS.t!=null?'The alarm panel is destroyed. The horns are off and nothing else will report.':'The alarm panel is destroyed. No alarm will sound.','',0,5);logC?.('Fire alarm panel lost.')}}
+  if(SYS.t!=null&&!SYS.quiet&&!SYS.mute&&!sounding()[0]){SYS.mute=true;say(HOMEY?'The smoke alarms burned up. The house is quiet now.':'The fire alarm went silent. Every horn is lost.','',0,4);logC?.('Fire alarm stopped sounding.')}}
+const sounding=()=>{if(HOMEY)return[DETS.filter(d=>!d.dead).length,DETS.length];return[SYS.lost!=null?0:HN.filter(n=>!n.dead&&SYS.nac[n.up]).length,HN.length]};
+/* ---------- the standpipe riser ---------- */
+function stpStep(dt){if(SYS.stp==='none'||!STQ)return;const p=SPO()[0];if(!SYS.stpB){const i=cellAt(p[0],6,p[2]);SYS.stpT+=((i>=0?T[i]:0)+20-SYS.stpT)*Math.min(1,dt/38);const dn=[-1.5,0,1.5].filter(d=>noHold(p[0]+d,p[2],0)||noHold(p[0]+d,p[2],1)).length;if(dn>1||SYS.stpT>610){SYS.stpB=true;SYS.dead=true;SYS.stpL=SYS.stp==='on'?22:0;const L_=typeof teams==='undefined'?[]:teams.filter(t=>t.src===SPS);SPS.wet=SPS.pump=false;for(const t of L_){t.line=false;t.chg=0;t.chgOn=false;t.flow=null;t.trail=[];t.noSP=true;gear(t)}bang(.7,420);say(`The standpipe riser broke.${L_.length?` ${L_.map(t=>t.n).join(' and ')} lost water. Stretching a new line.`:''}`,'',0,5);logC?.('Standpipe riser broke.')}}
+  else if(SYS.stpL>0){SYS.stpL-=dt;gush(p[0],7.4,p[2],rnd(6.28),1,dt*80)}}
+function gush(x,y,z,a,f,n){SYS.gs=(SYS.gs||0)+n*f;while(SYS.gs>1&&drops.length<540){SYS.gs--;const b=a+rnd(.5,-.5),v=rnd(13,5)*f;drops.push({x,y:y-.1,z,vx:Math.cos(b)*v,vy:rnd(1,-2.5),vz:Math.sin(b)*v,m:.44,k:1,l:1.8,e:0,cap:3600,g:.02})}SYS.gs=Math.min(SYS.gs,20)}
+
+/* ---------- drawing ---------- */
+const PRED=hex('#a3231b'),PORG=hex('#b9632b'),PWIR=hex('#8f2b22');
+function pipeDraw(b,cut,show){for(const q of PIPE){if(q.up&&!show(q))continue;const mx=(q.a[0]+q.b[0])/2,mz=(q.a[1]+q.b[1])/2;if(q.st<2&&(cut||!EXPO&&ceilO(mx,mz,q.up)<.3))continue;const[A_,B_]=pEnds(q),ch=clamp((q.T-140)/(PLAS?90:420),0,.95),r=q.main?.095:.07,c=PLAS?PORG:PRED,ht=q.T>430?q.T:0;MT=PLAS?MATS.paint:MATS.metal;
+    if(q.st===1){const s=clamp(q.d,0,1)*(PLAS?1.5:1.0);let L_=A_;for(let k=1;k<=4;k++){const t=k/4,N=[lerp(A_[0],B_[0],t),A_[1]-s*4*t*(1-t),lerp(A_[2],B_[2],t)];cyl(b,L_,N,r,r,c,ch,ht,1,6);L_=N}}else cyl(b,A_,B_,r,r,c,ch,ht,1,6);
+    if(q.st<2&&EXPO&&!cut){MT=MATS.metal;for(const t of q.l>5?[.25,.75]:[.5]){const x=lerp(A_[0],B_[0],t),z=lerp(A_[2],B_[2],t);cyl(b,[x,q.y,z],[x,q.y+(TWO&&!q.up?.12:.3),z],.025,.025,HBR,ch,0,1,5)}}
+    if(q.st>1&&!q.hold){MT=MATS.metal;ell(b,A_,[.12,0,0],[0,.12,0],[0,0,.12],c,ch,0,1)}}MT=0}
+function headDraw(b,h,cut){const q=PIPE[h.p];if(cut&&!h.on&&q.st<2)return;const p=q.st>1?pEnds(q)[1]:[h.x,h.y+.2-(q.st===1?0:0),h.z],ch=clamp((q.T-200)/420,0,.9);MT=MATS.chrome;if(q.st>1){ell(b,[p[0],p[1]+.02,p[2]],[.1,0,0],[0,.1,0],[0,0,.1],HBR,ch,0,1);return}cyl(b,p,[p[0],p[1]-.32,p[2]],.05,.05,HBR,ch,0,1,6);cyl(b,[p[0],p[1]-.4,p[2]],[p[0],p[1]-.43,p[2]],.16,.16,HBR,ch,0,1,8)}
+// one ceiling device: straight, drooping, or swinging on its wires
+function devDraw(b,d,now,horn_,f){if(d.st>2)return;const m=clamp(d.m,0,1.6),ch=clamp((d.b-150)/260+m*.18,0,.9);let x=d.x,y=d.y,z=d.z;if(d.st===2){const s=Math.sin(now*2.1+d.sw)*.12;MT=MATS.paint;for(const k of[-.04,.04])cyl(b,[x+k,y+.2,z],[x+s+k,y-.86,z+s*.6],.012,.012,k<0?PWIR:hex('#26282a'),ch,0,1,4);x+=s;z+=s*.6;y-=1}
+  MT=MATS.paint;const O=(u,v,w)=>[x+u,y+v,z+w];if(horn_){const k=1-m*.35;obb(b,O(0,.02,0),[.24,0,m*.05],[m*.05,.045+m*.05,0],[0,0,.17*k],HRED,ch,0,1);obb(b,O(.11,-.055-m*.05,0),[.085,0,m*.04],[0,.045+m*.05,0],[0,0,.13*k],hex(ch>.3?'#5b544b':'#dfe3e4'),ch,0,1);for(const w of[-.09,-.03,.03,.09])obb(b,O(-.1,-.03-m*.04,w*k),[.085,0,0],[0,.012,0],[0,0,.011],hex('#3a0f0c'),ch,0,1);if(m>.5)cyl(b,O(.1,-.1,0),O(.11,-.14-m*.22,.02),.03,.01,HRED,ch,0,1,5);if(f&&!d.dead&&SYS.nac[d.up]&&SYS.lost==null)ell(b,O(.11,-.09,0),[.13,0,0],[0,.06,0],[0,0,.12],[5,5,5]);return}
+  const r=1-m*.2;cyl(b,O(0,.16,0),O(0,.08,0),.21,.21,HWT,ch,0,1,14);cyl(b,O(0,.08,0),O(0,.045,0),.165*r,.165*r,hex('#4d5254'),ch,0,1,14);cyl(b,O(0,.045,0),O(0,-.03-m*.14,0),.185*r,(.15-m*.05)*r,HWT,ch,0,1,14);if(m>.35)cyl(b,O(.05,-.1,0),O(.06,-.12-m*.34,0),.035,.012,HWT,ch,0,1,5);if(d.on&&!d.dead)ell(b,O(.11,-.03,0),[.025,0,0],[0,.02,0],[0,0,.025],[3,.2,.1])}
+function panelDraw(b){if(HOMEY||SYS.alm==='none'||P.front.lean>=1e9||P.front.gh)return;const ch=clamp(PNL.d*.8+(PNL.b-160)/400,0,.95);MT=MATS.paint;obb(b,[PNL.x,PNL.y,25.76],[.5,0,0],[0,.72,0],[0,0,.13],PRED,ch,0,1);obb(b,[PNL.x,PNL.y+.28,25.61],[.34,0,0],[0,.17,0],[0,0,.03],hex(SYS.lost!=null||SYS.alm==='bad'?'#15181a':'#4d6b52'),ch,0,1);if(SYS.alm==='on'&&SYS.lost==null)ell(b,[PNL.x-.26,PNL.y-.08,25.6],[.04,0,0],[0,.04,0],[0,0,.03],SYS.t!=null?[4,.3,.1]:[.2,2.4,.4]);MT=0}
+// the spray itself: strands of water thrown out from the deflector, and a solid gush from a broken end
+function sprayFx(now){if(!SYS.lv||SYS.spr==='none')return;const cut=camM==='lab',f=SYS.ps||0,hid=u=>cut&&TWO&&cutLv===1&&u,V_=(p,o)=>fv(p[0],p[1],p[2],.80,.87,.92,o);
+  // soft ribbon through points: bright down the middle, clear at both edges, turned to face the eye
+  const rib=(Q,w,O)=>{let L0=null;for(let j=0;j<Q.length;j++){const p=Q[j],n=Q[Math.min(j+1,Q.length-1)],m=Q[Math.max(j-1,0)],X=n[0]-m[0],Y=n[1]-m[1],Z=n[2]-m[2],a=p[0]-eye[0],b_=p[1]-eye[1],c_=p[2]-eye[2];let u_=Y*c_-Z*b_,v_=Z*a-X*c_,w_=X*b_-Y*a;const k=w[j]/(Math.hypot(u_,v_,w_)||1);u_*=k;v_*=k;w_*=k;const G_=[p,[p[0]+u_,p[1]+v_,p[2]+w_],[p[0]-u_,p[1]-v_,p[2]-w_],O[j]];if(L0)for(const s of[1,2]){V_(L0[0],L0[3]);V_(L0[s],0);V_(G_[s],0);V_(L0[0],L0[3]);V_(G_[s],0);V_(p,O[j])}L0=G_}};
+  const run=HEADS.filter(h=>h.on&&PIPE[h.p].w&&PIPE[h.p].st<2&&!hid(h.up)),N=run.length?clamp(230/run.length|0,12,46):0,T_=[0,.07,.2,.42,.7,1];
+  for(const h of run){const e_=Math.min(1,f),R=1.5+6*e_,y0=h.y-.22,fl=h.up?8.1:.1,r_=h.r,fr=now*3.1;for(let k=0;k<N;k++){const c_=Math.floor(fr+k*.37),rn=noise(k*3.1+c_*7.7,h.x+h.z),r2=noise(c_*2.3+k*9.1,h.z*1.7),a=k*2.39996+rn*.9,rr=R*(.25+.75*Math.sqrt(r2)),ph=(fr+k*.37)%1,Q=[],w=[],O=[];for(const t of T_){const q=rr*(1.45*t-.45*t*t);Q.push([clamp(h.x+Math.cos(a)*q,r_.x0+.06,r_.x1-.06),lerp(y0,fl,t*t*.84+t*.16),clamp(h.z+Math.sin(a)*q,r_.z0+.06,r_.z1-.06)]);w.push(.011+.017*t);O.push((.07+.30*Math.max(0,1-Math.abs(t-ph*1.25)*2.4))*(.4+.6*e_)*(t===1?.2:1))}rib(Q,w,O)}}
+  for(const q of PIPE){if(!q.brk||!(q.par<0||PIPE[q.par].w)||hid(q.up))continue;const a=Math.atan2(q.b[1]-q.a[1],q.b[0]-q.a[0]),v=3+7*Math.min(1,f*1.3),fl=q.up?8.1:.1,T1=Math.sqrt((q.y-fl)/16);for(let k=0;k<11;k++){const b_=a+(k-5)*.07+Math.sin(now*11+k*2.1)*.05,v1=v*(.78+.06*(k%4)),w0=.055+.03*(k%3),Q=[],w=[],O=[];for(let j=0;j<=6;j++){const t=T1*j/6;Q.push([clamp(q.a[0]+Math.cos(b_)*v1*t,.1,41.9),q.y-16*t*t,clamp(q.a[1]+Math.sin(b_)*v1*t,.1,25.9)]);w.push(w0*(.6+j*.16));O.push(.36*(1-j/6*.62))}rib(Q,w,O)}}}
