@@ -22,7 +22,7 @@ function greaseFlash(){if(!grease||simT-greaseT<2.2)return;const i=cellAt(...gre
   pourAt(grease[0]+rnd(1,-1),grease[2]+1.8,'oil',16,.8);for(let n=0;n<40;n++)spark(grease[0],grease[1],grease[2],rnd(9,-9),rnd(13,3),rnd(9,-2),[1,.7,.25],rnd(1,.4));shake=Math.max(shake,.3);bang(.9,180);say('Water on burning grease. It flashed to steam and threw burning oil.','grease',3)}
 const PAN={n:'Pan of oil',M:2,K:.3,ign:300,soot:1,metal:1,b:[cv_(0,0,0,.42,.2,'#26282a','metal',.48),bx(-.06,.1,.4,.12,.06,.8,'#1b1c1d','rubber',.02),cv_(0,.15,0,.41,.03,'#8a6a24','glass')]};
 const CAUSES=[
- ['Start it yourself',[['none','Light it yourself','Use Ignite, Liquid fuel and Fuel load to build your own fire.',()=>{}]]],
+ ['Start it yourself',[['none','No fire','Pick a call to get started.',()=>{}]]],
  ['Kitchen',[
   ['grease','Grease fire on the stove','Hot oil in a pan. Water will make it flash.',()=>{const x=fAt('Stove')[0]+.6,z=1.65;addObj(PAN,x,3,z);const i=cellAt(x,3.2,z);qM[i]=110;qK[i]=LK.indexOf('oil');grease=[x,3.2,z];light(x,3.4,z,.9);src(x,3.3,z,.4,{t:420,ramp:1,dur:25})}],
   ['cook','Unattended cooking','Towel and boxes too close to a lit burner.',()=>{addObj({...STUFF.boxes,b:[bx(0,0,0,1.1,1,1,'#a8855a','cloth',.02)]},fAt('Stove')[0]+1.4,2.98,.5);src(fAt('Stove')[0]+.9,3.4,1,1,{t:460,ramp:14,dur:60})}]]],
