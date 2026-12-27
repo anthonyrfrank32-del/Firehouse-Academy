@@ -77,7 +77,7 @@ function water(dt){
     const near=nx>-2.5&&nx<44.5&&nz_>-2.5&&nz_<28.5&&ny<16.5;if(site&&!dead&&(nx<-2||nx>44||nz_<-2||nz_>28)&&siteDrop(q,nx,ny,nz_)){dead=true;q.x=nx;q.y=ny;q.z=nz_;if(ny>G0&&Math.random()<.4)puff(-1,nx,ny,nz_,rnd(3,-3),rnd(3,.5),rnd(3,-3),rnd(.6,.3),rnd(2.4,1.4),rnd(.6,.3),.18,0,0)}
     if(!dead&&ny<7&&!q.nv&&vehDrop(q,nx,ny,nz_)){dead=true;q.x=nx;q.y=ny;q.z=nz_}
     if(near&&!dead){const h=cast([q.x,q.y,q.z],[dx/L_,dy/L_,dz/L_],L_+.02);
-      if(h){dead=true;q.x=h.p[0];q.y=h.p[1];q.z=h.p[2];
+      if(h){dead=true;q.x=h.p[0];q.y=h.p[1];q.z=h.p[2];if(q.fm&&q.k<2)foamHit(q.x-dx/L_*.4,q.y-dy/L_*.4,q.z-dz/L_*.4,q.fm,q.m*3);
         if(h.el?.win&&q.big&&q.k===0&&(h.el.cv||'glass')==='glass'){breakWin(h.el,h.el.n+' broken by hose stream.')}else if(h.el?.door)h.el.wet=Math.min(2.5,(h.el.wet||0)+.12*q.m);
         if(h.a&&h.a.kind==='dry'&&q.vy<0){const j=(h.v|0)*h.a.w+(h.u|0);h.a.M[j]-=q.g*1.9;h.a.T[j]=Math.max(h.a.T[j],h.a.M[j]<h.a.M0*.55?230:0)}
         {const b=cellAt(h.p[0]-dx/L_*.3,Math.max(.05,h.p[1]-dy/L_*.3),h.p[2]-dz/L_*.3);if(b>=0&&room[b]<5)spill(h.p[0]-dx/L_*.3,h.p[2]-dz/L_*.3,q.g*clamp(1-q.e/q.cap,.25,1));if(grease&&Math.hypot(h.p[0]-grease[0],h.p[1]-grease[1],h.p[2]-grease[2])<2.2)greaseFlash()}
@@ -103,6 +103,7 @@ const TOOLS=[
   {id:'h2',n:'2½" line',gpm:1,big:true,tips:[['ss','Combination, straight stream',250],['fog','Combination, fog',250],['sb','1-1/8" smooth bore',265,1.125],['sb','1-1/4" smooth bore',325,1.25]],tip:'2½" line. More water and reach. Will break glass.'},
   {id:'dg',n:'Deck gun',gpm:1,big:true,tips:[['sb','1-3/8" tip',500,1.375],['sb','1-1/2" tip',600,1.5],['sb','1-3/4" tip',800,1.75],['sb','2" tip',1000,2],['fog','Master fog',750]],tip:'Deck gun. Exterior master stream. Keep crews and victims clear.'},
   {id:'can',n:'Water can',can:true,gpm:1,tips:[['ss','Stream',2.7],['fog','Fan spray',2.7]],tip:'Water can, 2.5 gallons. Hold to spray. Soak a doorway, trim or a small fire. About 55 seconds of water.'},
+  {id:'xt',n:'Extinguisher',xt:true,tray:[],tip:'Extinguishers. Match the class to the fire: A wood and paper, B fuel, C live electrical, D metal and batteries, K cooking oil.'},
   {id:'k12',n:'K-12',tip:'K-12 rotary saw. Drag to cut steel, roof or walls. Close the shape to remove the section.'},
   {id:'saw',n:'Chainsaw',tip:'Chainsaw. For roof decking and walls. Will not cut the steel garage door.'},
   {id:'hook',n:'Forcible',tip:'Irons, axe and hook. Tap doors or glass. Hold on a roof, wall or ceiling to open it up.'},
@@ -146,9 +147,9 @@ let pud=[1,1,1];
 function usePlace(){const h=hit,d=STUFF[item];if(!h)return;if(h.ground||h.ex||h.tr||h.a&&h.a.kind!=='floor'&&h.a.kind!=='dry')return say('Tap a floor inside the house.','pf',3);const w_=Math.max(...d.b.map(b=>b[0]+b[3])),e=Math.max(...d.b.map(b=>b[2]+b[5])),x=clamp(h.p[0]-w_/2,.6,41.4-w_),z=clamp(h.p[2]-e/2,.3,25.7-e);if(objs.length>40)return say('Fuel load limit reached. Reset to clear.');addObj(d,x,Math.max(0,h.p[1]),z);bang(.2,220);say(d.n+' placed.')}
 function line_(id,sel,n,g,dt,acc){const t=TOOLS.find(q=>q.id===id),[k,,gpm]=t.tips[sel],fg=k==='fog',sb=k==='sb',rate=t.can?46:Math.min(190,gpm*.52),hv=t.can?.62:clamp(gpm/60/rate/.032,1,2.7);if(t.can){if(can<=0){say('The can is empty. Tap Refill.','ce',4);return}can=Math.max(0,can-gpm/60*dt);if(can<=0){ptr.on=false;trayFor(t);say('The can is empty. Tap Refill.')}}gallons+=gpm/60*dt;acc.e+=rate*dt;
   while(acc.e>1){acc.e--;if(drops.length>620)break;const sp=t.can?(fg?34:52):(fg?48:sb?96:80)*(gpm>450?1.2:1),sc=t.can?(fg?.17:.012):fg?.21:sb?.0045:.013,dx=g[0]-n[0],dy=g[1]-n[1],dz=g[2]-n[2],L_=Math.hypot(dx,dy,dz)||1,tt=L_/sp,j=()=>rnd(sc,-sc)*sp,f=Math.random()*dt;
-    drops.push({x:n[0]+dx/L_*sp*f,y:n[1]+dy/L_*sp*f,z:n[2]+dz/L_*sp*f,vx:dx/tt+j(),vy:dy/tt+16*tt+j(),vz:dz/tt+j(),m:t.can?.24:(fg?.72:sb?1.02:.86)*Math.sqrt(hv),can:t.can,k:fg?1:0,l:2.6,e:0,cap:(fg?6800:5600)*hv,big:t.big||sb&&gpm>200,sb,g:gpm/60/rate})}}
+    drops.push({x:n[0]+dx/L_*sp*f,y:n[1]+dy/L_*sp*f,z:n[2]+dz/L_*sp*f,vx:dx/tt+j(),vy:dy/tt+16*tt+j(),vz:dz/tt+j(),m:t.can?.24:(fg?.72:sb?1.02:.86)*Math.sqrt(hv),can:t.can,k:fg?1:0,l:2.6,e:0,cap:(fg?6800:5600)*hv*(curFoam?1.4:1),big:t.big||sb&&gpm>200,sb,g:gpm/60/rate,fm:curFoam})}}
 const mainE={e:0};
-function hose(dt){for(const q of pins)line_(q.id,q.sel,q.n,q.g,dt,q);const t=TL();if(!t.tips||!ptr.on)return;const n=nozzle(),g=hit?hit.p:[0,1,2].map(k=>eye[k]+rayD[k]*60);lastAim={id:t.id,n,g};line_(t.id,tipSel[t.id],n,g,dt,mainE)}
+function hose(dt){for(const q of pins)line_(q.id,q.sel,q.n,q.g,dt,q);const t=TL();if(!t.tips||!ptr.on)return;const n=nozzle(),g=hit?hit.p:[0,1,2].map(k=>eye[k]+rayD[k]*60);lastAim={id:t.id,n,g};curFoam=t.can?null:pFoam;line_(t.id,tipSel[t.id],n,g,dt,mainE);curFoam=null}
 function lockLine(){if(!lastAim||lastAim.id!==tool)return say('Flow the line on a target first, then lock it.');if(pins.length>2)return say('Three lines are already locked.');const t=TL();pins.push({id:tool,sel:tipSel[tool],n:lastAim.n.slice(),g:lastAim.g.slice(),e:0});say(t.n+' locked on that spot. Pick another tool and keep working.')}
 
 /* ---------- camera ---------- */
@@ -279,7 +280,7 @@ function draw(dt,now){
   for(const q of drops){const wd=(q.k===1?.045:q.k===2?.035:q.big?.13:.085),X=q.x-q.px,Y=q.y-q.py,Z=q.z-q.pz,vx=q.x-eye[0],vy_=q.y-eye[1],vz=q.z-eye[2];let a=Y*vz-Z*vy_,c_=Z*vx-X*vz,e=X*vy_-Y*vx;const m=wd*(q.k===1?.85:1.4)/(Math.hypot(a,c_,e)||1);a*=m;c_*=m;e*=m;const k=q.k===2?.42:q.k===1?.34:.66,h=q.k===0?.75:.5,W_=(x,y,z,o)=>fv(x,y,z,.80,.87,.92,o);
     // a streak: solid down the middle, nothing at the edges
     const tx=q.px-X*h,ty=q.py-Y*h,tz=q.pz-Z*h,cx=lerp(tx,q.x,.68),cy=lerp(ty,q.y,.68),cz=lerp(tz,q.z,.68);for(const s of[-1,1]){const lx=cx+a*s,ly=cy+c_*s,lz=cz+e*s;W_(tx,ty,tz,0);W_(cx,cy,cz,k);W_(lx,ly,lz,0);W_(q.x+X*.12,q.y+Y*.12,q.z+Z*.12,0);W_(cx,cy,cz,k);W_(lx,ly,lz,0)}}
-  sprayFx(now);
+  sprayFx(now);streamFx(now);
   if(typeof wires==='function'&&!ACAD()&&!OWN)wires();
   const gn=fl.n;drawWx();const wn=fl.n;
   if(flowV)tracers(dt);cutPreview();const tn=fl.n;

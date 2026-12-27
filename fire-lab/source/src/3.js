@@ -117,7 +117,8 @@ function air(dt){
 const stat=RN.map(()=>({top:0,low:0,o:1,F:0,flux:0,flash:false,lv:[0,0,0,0,0],g:0,s:0,b:0,n:0,v:0,cf:0,rich:-99,pf:0}));
 let hrr=0,hrrS=0,step=0,simT=0,maxP=0,glowN=0;const hot=[];
 // a real contents fire grows with the square of time. This holds a new fire near that curve until it has the room
-const growQ=t=>.6+.00011*t*t;let grT=0,LEAK=.008;
+const growQ=t=>.6+.00011*t*t;const FBK=new Float32Array(T.length); // foam or powder clinging to a surface
+let grT=0,LEAK=.008;
 function fire(dt,gdt){let fq=1;if(gdt<dt*.9&&hrrS>growQ(grT))fq=Math.max(.12,(growQ(grT)/hrrS)**2);const gq=dt/gdt; // gdt: growth clock for solids, runs faster in time lapse
   let burned=0;hot.length=0;const n=L.length;
   for(let q=0;q<n;q++){const i=L[q];let t=T[i];const g0=G[i];
@@ -133,13 +134,13 @@ function fire(dt,gdt){let fq=1;if(gdt<dt*.9&&hrrS>growQ(grT))fq=Math.max(.12,(gr
     if(T[i]>1)T[i]-=T[i]*.03*dt;if(V[i]>0)V[i]*=1-.35*dt;
     // contents: furniture, framing, carpet
     if(cM[i]>0){let t=cT[i];const rad=R2[i],own=Math.min(1,F[i]*2.2+F[i+SY]*fy[i+SY]),nb=Math.min(1,(F[i-1]*fx[i]+F[i+1]*fx[i+1]+F[i-PX]*fz[i]+F[i+PX]*fz[i+PX]+F[i-SY]*fy[i])*.9);
-      t+=((T[i]-t)*.3+Math.min(1.4,rad)*120+own*84+nb*34)*gdt-t*.03*gdt;if(t>cI[i]+25&&G[i]>.015&&cW[i]<.1&&T[i]<300)T[i]=300;
+      t+=((T[i]-t)*.3+Math.min(1.4,rad)*120+own*84+nb*34)*gdt*(1-.75*FBK[i])-t*.03*gdt;if(t>cI[i]+25&&G[i]>.015&&cW[i]<.1&&T[i]<300)T[i]=300;
       if(cW[i]>0){const e=Math.min(cW[i],(.0012+Math.max(0,T[i]-25)*.00005+Math.min(1.4,rad)*.016+own*.012)*gdt);cW[i]-=e;if(T[i]>70){V[i]=Math.min(2.2,V[i]+e*.5);T[i]-=Math.min(T[i]-60,e*170)}if(t>78)t-=(t-78)*Math.min(1,(cW[i]>.1?7:1.5)*gdt)}
       if(t>105&&t<cI[i]&&cW[i]<.2){S[i]+=(t-105)*.0000042*gdt*c0[i]*.12;cC[i]=Math.min(Math.max(cC[i],.34),cC[i]+(t-105)*.000032*gdt)}
       if(t>cI[i]&&cW[i]<.1){const e=Math.min(cM[i],fq*cK[i]*Math.min(1.25,(t-cI[i])/210+.05)*(1-.45*Math.max(0,cC[i]-.34)*1.5)*gdt);cM[i]-=e;G[i]+=e*gq;{const sm=e*cS[i]*.5*gq,hot_=clamp((t-cI[i]-20)/70,0,1);S[i]+=sm;Kn[i]+=sm*cY[i]*(.35+.6*hot_);Kb[i]+=sm*cB[i]*hot_*.95}cC[i]=Math.min(1,1.15*(1-cM[i]/c0[i]));t-=35*gdt*fq}
       cT[i]=Math.min(t,720)}
     // poured liquids
-    if(qM[i]>0){const Lq=LIQ[LK[qK[i]]],x=(T[i]+Math.min(1.4,R2[i])*420)-Lq.ign;let e=Lq.amb;if(x>0&&F[i]+F[i+SY]>.02||x>60)e+=Lq.K*clamp(x/170,.08,1)*(cW[i]>.2?.35:1);e=Math.min(qM[i],e*dt);qM[i]-=e*(gdt/dt);G[i]+=e;S[i]+=e*Lq.soot*.45;Kb[i]+=e*Lq.soot*.42;if(e>.01&&cW[i]<.25)cT[i]=Math.max(cT[i],Math.min(420,cT[i]+260*dt));if(qM[i]<=0){qM[i]=0;puddleGone(i)}}
+    if(qM[i]>0){const Lq=LIQ[LK[qK[i]]],x=(T[i]+Math.min(1.4,R2[i])*420)-Lq.ign;let e=Lq.amb;if(x>0&&F[i]+F[i+SY]>.02||x>60)e+=Lq.K*clamp(x/170,.08,1)*(cW[i]>.2?.35:1);e=Math.min(qM[i],e*dt*(1-.985*FBK[i]));qM[i]-=e*(gdt/dt);G[i]+=e;S[i]+=e*Lq.soot*.45;Kb[i]+=e*Lq.soot*.42;if(e>.01&&cW[i]<.25)cT[i]=Math.max(cT[i],Math.min(420,cT[i]+260*dt));if(qM[i]<=0){qM[i]=0;puddleGone(i)}}
   }
   {const t=R;R=R2;R2=t}
   {const h=burned/dt*.07;hrr=h<12?h:12+26*(1-Math.exp((12-h)/75))}hrrS+=(hrr-hrrS)*.06}

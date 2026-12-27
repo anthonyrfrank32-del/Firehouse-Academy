@@ -24,7 +24,7 @@ const PAN={n:'Pan of oil',M:2,K:.3,ign:300,soot:1,metal:1,b:[cv_(0,0,0,.42,.2,'#
 const CAUSES=[
  ['Start it yourself',[['none','Light it yourself','Use Ignite, Liquid fuel and Fuel load to build your own fire.',()=>{}]]],
  ['Kitchen',[
-  ['grease','Grease fire on the stove','Hot oil in a pan. Water will make it flash.',()=>{const x=fAt('Stove')[0]+.6,z=1.65;addObj(PAN,x,3,z);const i=cellAt(x,3.2,z);qM[i]=110;qK[i]=LK.indexOf('oil');grease=[x,3.2,z];light(x,3.4,z,.9);src(x,3.3,z,.4,{t:420,ramp:1,dur:25})}],
+  ['grease','Grease fire on the stove','Hot oil in a pan. Water will make it flash.',()=>{const x=fAt('Stove')[0]+.6,z=1.65;addObj(PAN,x,3,z);const i=cellAt(x,3.2,z);qM[i]=190;qK[i]=LK.indexOf('oil');grease=[x,3.2,z];light(x,3.4,z,1.2);src(x,3.5,z,.9,{t:470,ramp:1,dur:75})}],
   ['cook','Unattended cooking','Towel and boxes too close to a lit burner.',()=>{addObj({...STUFF.boxes,b:[bx(0,0,0,1.1,1,1,'#a8855a','cloth',.02)]},fAt('Stove')[0]+1.4,2.98,.5);src(fAt('Stove')[0]+.9,3.4,1,1,{t:460,ramp:14,dur:60})}]]],
  ['Electrical',[
   ['outlet','Overloaded outlet','Behind the TV stand. Smolders, then takes the plastic.',()=>src(13.8,1.4,19.4,1,{t:460,ramp:20,dur:90,arc:2.2})],
