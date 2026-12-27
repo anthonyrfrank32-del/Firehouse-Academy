@@ -16,9 +16,9 @@ const unresp=q=>q.av==='U'||q.rh!=='sinus',arrest=q=>q.rh!=='sinus',gag=q=>q.av=
 const airway=q=>{let a=q.av==='A'||q.av==='V'?1:.3;if(q.pos.open)a=Math.max(a,.78);if(q.opa)a=Math.max(a,q.pos.open?.92:.7);if(q.gelIn)a=Math.max(a,q.gelIn===q.gel?1:.5);if(q.soot>.35&&!q.suct&&!q.gelIn)a*=.72;return a};
 const FIO={0:.21,nc:.34,nrb:.88,bvm:.95};
 const rate=(a,s)=>{const t=clockT;while(a.length&&t-a[0]>s)a.shift();return a.length<2?0:(a.length-1)/(a[a.length-1]-a[0])*60};
-function medStep(dt){
+function medStep(dt0){
   for(const q of vics){
-    if(q.st==='gone')continue;
+    if(q.st==='gone'||q.ic&&SCN&&BM.os==null)continue;const dt=q.ic?dt0*.5:dt0;
     let fresh=1;
     if(q.st==='in'){const i=at(clamp(q.x|0,0,41),0,clamp(q.z|0,0,25)),t=T[i],s=S[i]+S[i+SY]*.5,fl=R[i]*150;fresh=clamp(O[i],.2,1);q.co=Math.min(.62,q.co+s*(.75+.75*clamp(Kb[i]/(S[i]+.02),0,1))*(q.rr/18)*.0085*dt);q.soot=Math.min(1,q.soot+s*.02*dt);
       if(t>50||fl>2.2)q.burn=Math.min(.95,q.burn+(Math.max(0,t-50)*.00006+Math.max(0,fl-2.2)*.0016)*dt)}

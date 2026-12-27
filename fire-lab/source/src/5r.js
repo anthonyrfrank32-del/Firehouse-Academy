@@ -21,7 +21,7 @@ function manStep(t,m,dt){if(t.kd==='ems')return;const in_=inside(m)&&m.y<9,j=in_
   m.st=clamp(m.st+dt*(wk>.2?-.0034*(1+wk):.012),.05,1);
   if(j>=0){const d=Math.max(0,Ta-(m.g===3?170:75))/1500+(m.g<3||m.air<=0?Math.max(0,S[j]-.18)*.055:0);m.hp=clamp(m.hp-d*dt,0,1)}else m.hp=Math.min(1,m.hp+dt*.0015);
   // off air once they are clear of the building with nothing to do
-  if(m.g===3&&!in_&&AUTO&&(!t.o||!IDLH[t.o.k])&&(m.z>43||!smokey())){if((m.ck=(m.ck||0)+dt)>3){m.g=0;m.ck=0}}else m.ck=0}
+  if(m.g===3&&!m.hz&&!t.o?.T?.msk&&!in_&&AUTO&&(!t.o||!IDLH[t.o.k])&&(m.z>43||!smokey())){if((m.ck=(m.ck||0)+dt)>3){m.g=0;m.ck=0}}else m.ck=0}
 function chirp(){for(let k=0;k<3;k++)setTimeout(()=>bang(.22,3200),k*110)}
 const RSPD=[.6,1,1.4],spdOf=m=>(m.role==='Rescue tech'||m.role==='Hazmat tech'?1.12:1)*RSPD[m.sp??1]*(.62+.38*clamp(m.st*1.4,0,1))*(m.hp<.4?.6:1);
 /* bottle change at the engine */
