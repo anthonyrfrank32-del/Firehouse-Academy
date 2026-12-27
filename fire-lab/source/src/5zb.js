@@ -92,7 +92,7 @@ function bayOut(r,dt){const q=r.bay,pz=parkZ(),blk_=rigs.some(o=>o!==r&&o.st==='
   if(!(r.bs>0)&&rigs.some(o=>o!==r&&(o.bay?o.bs>0||o.px<r.px:o.st!=='on'&&o.st!=='away'&&o.x>q.x-75&&o.x<q.x+Math.max(130,(o.v||0)*5.5)&&o.z>55))){r.v=0;return}
   if(r.zE==null){r.zE=zE;r.R_=R}const zs=r.zE-r.R_,L1=zs-q.z,L2=r.R_*Math.PI/2;r.v+=clamp(17*RSPD[r.sp??1]-r.v,-20*dt,8*dt);r.bs=(r.bs||0)+Math.max(.5,r.v)*dt;const s=r.bs;
   if(s<L1){r.x=q.x;r.z=q.z+s;r.yaw=0}else if(s<L1+L2){const a=(s-L1)/r.R_;r.x=q.x-r.R_+r.R_*Math.cos(a);r.z=zs+r.R_*Math.sin(a);r.yaw=-a}else{r.x=q.x-r.R_-(s-L1-L2);r.z=r.zE;r.yaw=-Math.PI/2;r.bay=null;r.outT=0}}
-function stationDraw(U,dr){if(!ACAD())return;for(const q of zb_ST.bays)if(!rigOf(q.k)){const d=RIGS[q.k];dr(d.m,q.x,G0+.1,q.z,0,hex('#8e1b16'));if(d.dec)dr(d.dec,q.x,G0+.1,q.z,0);if(q.k==='lad'){dr('ljs',q.x,G0+.1,q.z,0);const T_=rp({x:q.x,z:q.z,yaw:0},0,0,0);ladBed(U,dr,q)}}}
+function stationDraw(U,dr){if(!ACAD())return;for(const q of zb_ST.bays)if(!rigOf(q.k)){const d=RIGS[q.k];dr(d.m,q.x,G0+.1,q.z,0,rigTint(d.m));if(d.dec)dr(d.dec,q.x,G0+.1,q.z,0);if(q.k==='lad'){dr('ljs',q.x,G0+.1,q.z,0);const T_=rp({x:q.x,z:q.z,yaw:0},0,0,0);ladBed(U,dr,q)}}}
 function ladBed(U,dr,q){if(typeof aerBed==='function')aerBed(U,dr,q)}
 // doors, exhaust hose, shore power: the parts that move
 function stationLive(b){if(!ACAD())return;const X=hex,Y0=G0,z1=zb_ST.z1;

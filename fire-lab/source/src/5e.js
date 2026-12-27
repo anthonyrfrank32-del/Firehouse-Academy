@@ -35,7 +35,7 @@ function chev(b,z,x0,x1,y0,y1,cA,cB,w_=1.05){const clip=P_=>{for(const[ax,s,v_]o
 const RIGS={med:{n:'Medic 1',m:'ambo',dec:'dM1',L:13.5,px:62,al:1,sn:1,crew:[['ems','Medic 1 crew',2,'ems',['Firefighter/paramedic','Firefighter/EMT']]]},
   eng:{n:'Engine 1',m:'eng1',dec:'dE1',L:17.8,px:-34,fg:30,al:1,sn:1,cap:750,pcap:1500,crew:[['atk','E1 Attack',2,'hose',['Nozzle','Lieutenant']],['bak','E1 Backup',2,'hose',['Nozzle','Backup']],['dr1','E1 Driver',1,'drv',['Driver/operator']]]},
   lad:{n:'Ladder 1',m:'ladder',dec:'dL1',L:20.6,px:8,cap:300,pcap:1500,fg:20,al:1,sn:1,crew:[['sea','L1 Search',2,'truck',['Captain','Firefighter'],['irn','hok']],['rof','L1 Roof',2,'truck',['Roof','Firefighter'],['axe','hok']]]},
-  bc:{n:'Battalion 1',m:'suv',L:9,px:128,al:1,sn:1,crew:[['bch','Battalion 1',1,'cmd',['Chief']]]},
+  bc:{n:'Battalion 1',m:'suv',dec:'dBC',L:9,px:128,al:1,sn:1,crew:[['bch','Battalion 1',1,'cmd',['Chief']]]},
   en2:{n:'Engine 2',m:'eng2',dec:'dE2',L:17.8,px:98,fg:30,al:1,sn:2,cap:750,pcap:1500,crew:[['rit','E2 RIT',2,'rit',['Lieutenant','Firefighter'],['irn','bRt']],['e2h','E2 Crew',2,'hose',['Nozzle','Backup']],['dr2','E2 Driver',1,'drv',['Driver/operator']]]},
   me2:{n:'Medic 2',m:'ambo',dec:'dM2',L:13.5,px:154,al:2,sn:2,crew:[['em3','Medic 2 crew',2,'ems',['Firefighter/paramedic','Firefighter/EMT']]]},
   res:{n:'Heavy Rescue 1',m:'rescue',dec:'dR3',L:17.8,px:190,fb:20,al:2,sn:3,crew:[['r3a','R1 Rescue',2,'truck',['Captain','Rescue tech'],['irn','hok']],['r3b','R1 Support',2,'truck',['Rescue tech','Rescue tech'],['saw','hok']],['r3c','R1 Tech',2,'truck',['Rescue tech','Hazmat tech'],['axe','irn']]]},
@@ -205,7 +205,8 @@ function groundHit(o,d){const G_=(y)=>{const t=(y-o[1])/d[1];return t>0?[o[0]+d[
 
 /* ---------- drawing ---------- */
 const HELM={hose:'#1d1c1b',truck:'#8f1a16',ems:'#d9d8d1'};
-function drawCrew(U,dr){for(const r of rigs){if(r.st==='away')continue;dr(r.m,r.x,G0+(r.hy||0),r.z,r.yaw,hex('#8e1b16'));if(r.dec)dr(r.dec,r.x,G0+(r.hy||0),r.z,r.yaw);if(r.m==='tender'&&!r.tk)dr('tdf',r.x,G0+(r.hy||0),r.z,r.yaw);if(r.m==='suv')dr('lbr',r.x,G0+(r.hy||0),r.z,r.yaw)}drawAerial(U,dr);if(DTq&&DTq.up>.4)dr('tdd',DTq.x,G0,DTq.z,0);if(MAY?.bag)dr('bRt',...MAY.bag,.6);if(typeof incDraw==='function')incDraw(U,dr);for(const g of bags)dr(BAGS[g.k].m,g.x,g.y,g.z,g.yaw);
+const rigTint=m=>hex(m==='suv'?'#c6cac9':'#8e1b16');
+function drawCrew(U,dr){for(const r of rigs){if(r.st==='away')continue;dr(r.m,r.x,G0+(r.hy||0),r.z,r.yaw,rigTint(r.m));if(r.dec)dr(r.dec,r.x,G0+(r.hy||0),r.z,r.yaw);if(r.m==='tender'&&!r.tk)dr('tdf',r.x,G0+(r.hy||0),r.z,r.yaw);if(r.m==='suv')dr('lbr',r.x,G0+(r.hy||0),r.z,r.yaw)}drawAerial(U,dr);if(DTq&&DTq.up>.4)dr('tdd',DTq.x,G0,DTq.z,0);if(MAY?.bag)dr('bRt',...MAY.bag,.6);if(typeof incDraw==='function')incDraw(U,dr);for(const g of bags)dr(BAGS[g.k].m,g.x,g.y,g.z,g.yaw);
   for(const t of XT.length?[...teams,...XT]:teams)t.men.forEach((m,k)=>{if(hideUp(m.y))return;const ins=inside(m)&&(m.y<7||m.lv)?1:0;gl.uniform1f(U.uInO,ins);let p_=m.pose;if(p_==='fl')p_='fl'+((m.ph|0)&3);else if(!p_)p_=m.mv>0?m.low?'fc'+((m.ph|0)&3):'f'+((m.ph*1.05|0)&7):m.low?'fn':'fs';const sk=hex(['#e3b896','#8d5a3c','#c98f6a','#6b432c'][(t.no*3+k)%4]);
     ffDraw(U,dr,m,p_,HCOL[m.role]||HCOL.f,sk,t)});gl.uniform1f(U.uInO,0)}
 // a firefighter: body in its pose, then head, mask, helmet and whatever is in the right hand. m.g: 0 mask hanging, 1 mask on, 2 mask and hood, 3 on air

@@ -61,7 +61,7 @@ function shoulder(b,t,cl){const n=flakesN(t);t.men.slice(0,2).forEach((m,i)=>{co
 const hoseSync=r=>r?._hg&&(r._hg=null);
 /* the water itself: a solid, slightly see-through rope of water from the tip to where it lands. It holds together near the
    tip, spreads with distance and throws mist where it hits. Drops still do the cooling. */
-function streamDraw(n,g,sp,r0,r1,now,fog,fm){const d=[g[0]-n[0],g[1]-n[1],g[2]-n[2]],L=Math.hypot(...d);if(L<1.5)return;const tt=L/sp,N=fog?6:18,n_=night?.42:1,C=fm?[.96*n_,.97*n_,.96*n_]:[.83*n_,.91*n_,.97*n_],cut=cutY()+.3,q=[];
+function streamDraw(n,g,sp,r0,r1,now,fog,fm){const d=[g[0]-n[0],g[1]-n[1],g[2]-n[2]],L=Math.hypot(...d);if(L<1.5)return;const tt=L/sp,N=fog?6:18,n_=nd(.42,1),C=fm?[.96*n_,.97*n_,.96*n_]:[.83*n_,.91*n_,.97*n_],cut=cutY()+.3,q=[];
   for(let k=0;k<=N;k++){const f=k/N,t=f*tt,w=(fog?.0:1)*f*f*.5*r1,y=n[1]+(d[1]/tt+16*tt)*t-16*t*t;q.push([n[0]+d[0]*f+Math.sin(now*17+k*2.1)*w*.35,y+Math.sin(now*21+k*1.7)*w*.3,n[2]+d[2]*f+Math.cos(now*15+k*1.9)*w*.35])}
   const side=k=>{const a=q[Math.max(0,k-1)],b=q[Math.min(N,k+1)],X=b[0]-a[0],Y=b[1]-a[1],Z=b[2]-a[2],v=[q[k][0]-eye[0],q[k][1]-eye[1],q[k][2]-eye[2]],c=[Y*v[2]-Z*v[1],Z*v[0]-X*v[2],X*v[1]-Y*v[0]],l=Math.hypot(...c)||1;return c.map(e=>e/l)};
   const V=(p,s,w,o)=>fv(p[0]+s[0]*w,p[1]+s[1]*w,p[2]+s[2]*w,C[0],C[1],C[2],o);let ps=side(0);
