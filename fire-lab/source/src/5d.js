@@ -4,7 +4,7 @@
    flame leaving the house, melt, light, and can be protected with water.
    ===================================================================== */
 const SITE={area:'suburb',homes:'mixed',woods:'some',clim:'temp'};
-const siteB=boxBuf(small_?140000:185000),exB=boxBuf(26000),actB=boxBuf(small_?620000:960000),G0=-.75;
+const siteB=boxBuf(small_?140000:185000),exB=boxBuf(26000),actB=boxBuf(small_?800000:1250000),G0=-.75;
 const AREA={academy:{z:93,h:13,k:1,cars:2,v:28,ppl:0,lane:5.6},rural:{z:90,h:10,k:0,cars:2,v:58,ppl:2,lane:5},suburb:{z:93,h:13,k:1,cars:4,v:35,ppl:6,lane:5.6},city:{z:88,h:18,k:2,cars:9,v:28,ppl:14,lane:5.4},lake:{z:88,h:10,k:0,cars:2,v:34,ppl:4,lane:5}};
 let ROAD=AREA.suburb,runs=[],sun_=[],expo=[],ntr=[],lamps=[],cars=[],folk=[],exDirty=true,exT=0,siteKey='';const extF=[];
 let sd=7;const Rn=(a=1,b=0)=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return b+sd/4294967296*(a-b)},pk=l=>l[Rn()*l.length|0];
@@ -214,7 +214,7 @@ function drawSite(U,tc,sh){const seen=sh?nearSun:seen_;if(!site)return;if(exDirt
   for(const q of cars)if(camM==='in'||Math.hypot(q.x-eye[0],carZ(q)-eye[2],eye[1]-3)>q.L+13)dr(q.t,q.x,G0,carZ(q),q.d*1.5708,q.c);
   if(ROAD.k>1)for(let k=0;k<(small_?6:11);k++){const x=-140+k*31+(k*17%9),s=k%2?1:-1;if(x>-12&&x<54&&s<0||rigs.length&&s<0&&x>-72&&x<126)continue;dr(['sedan','suv','sedan','van','pickup'][k%5],x,G0,ROAD.z+s*(ROAD.h-4),s*1.5708,Hx(PAINT[(k*5+3)%PAINT.length]))}
   const cold=SITE.clim==='cold'||WX[wx].snow,wet=WX[wx].rain;for(const q of folk){if(!q.on)continue;const z=swZ(q),y=yawOf(q);dr(q.st==='w'?'w'+((q.ph|0)&7):q.st,q.x,G0,z,y,q.cs[0],SITE.clim==='dry'&&!cold&&q.u<.4?q.cs[2]:q.cs[1],q.cs[2]);if(cold)dr('coat',q.x,G0,z,y,q.cs[0].map(k=>k*.75),q.cs[1]);if(wet&&q.u<.75&&q.st!=='p')dr('umb',q.x,G0,z,y,null,q.cs[1].map((k,j)=>k*.6+q.cs[0][j]*.4))}
-  wDraw(U,sh);if(OWN){wCarsDraw(dr);if(!sh||pzF<1)wParked(dr)}civDraw(dr);if(!(sh&&small_)){drawCrew(U,dr);stationDraw(U,dr)}gl.uniform4f(U.uOff,0,0,0,0)}
+  wDraw(U,sh);if(OWN){wCarsDraw(dr);if(!sh||pzF<1)wParked(dr,U)}civDraw(dr);if(!(sh&&small_)){drawCrew(U,dr);stationDraw(U,dr)}gl.uniform4f(U.uOff,0,0,0,0)}
 // soft shadows, lamp light and headlights, in the blended pass
 function siteFx(){if(!site)return;crewFx();const ov=WX[wx].ov||0,y=SITE.area==='lake'?null:G0+.05,k_=night?.0:1-.93*ov;if(k_>.03&&!PXA)for(let k=0;k<sun_.length;k+=3)fv(sun_[k],y??gh(sun_[k],sun_[k+1])+.07,sun_[k+1],0,0,0,sun_[k+2]*k_);
   const yF=G0+.05,sh=(x,z,rx,rz,a)=>{for(let k=0;k<8;k++){const p=k/8*6.2832,q=(k+1)/8*6.2832;fv(x,yF+.02,z,0,0,0,a);fv(x+Math.cos(p)*rx,yF+.02,z+Math.sin(p)*rz,0,0,0,0);fv(x+Math.cos(q)*rx,yF+.02,z+Math.sin(q)*rz,0,0,0,0)}};
