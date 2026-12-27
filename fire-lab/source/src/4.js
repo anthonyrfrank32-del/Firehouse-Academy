@@ -222,7 +222,7 @@ void main(){if(uCut<90.&&wp.x>-2.2&&wp.x<44.2&&wp.z>-2.2&&wp.z<33.){if(wp.y>uCut
  if(uSnow>0.&&ins<.5&&no.y>.6)c=mix(c,vec3(.76,.79,.84),smoothstep(.1,.5,uSnow*1.3-n3(p*1.7)*.6));
  float ck;c=burnt(c,ch,vec2(p.x+p.z*.7,p.y+p.z*.35)*1.3,uN,ck);float kk=smoothstep(.15,.6,ch);g*=1.-kk;env*=1.-kk;
  vec3 sp;c*=lit(wp,n,ins,g,sp);if(env>0.){vec3 r=reflect(-v,n);float fr=.12+.88*pow(1.-max(dot(n,v),0.),4.);vec3 k=ins>.5?uIn*vec3(.75,.73,.7)*(.5+.5*r.y):envm(r);if(mt>10.5&&mt<11.5)c=c*.20+k*L3(co)*(ins>.5?.75:.95)*env*1.1;else c=mix(c,k,clamp(env*fr*(ins>.5?1.:1.25),0.,1.));}
- c+=sp*.3;c+=vec3(2.6,.46,.05)*smoothstep(410.,680.,ht)*smoothstep(.35,.7,ch)*((1.-ck)*.8+.03);if(mt>18.5&&mt<19.5)c+=L3(co)*.10*pow(max(dot(n,v),0.),2.);if(wn)c+=uWin*step(co.g,.46)*(.55+.45*n3(p*.9));if(mt>24.5)c=co*co*2.4;if(ins<.5)c=mix(c,uHz.rgb,smoothstep(130.,640.,ds)*uHz.a);o=vec4(c,1.);}`);
+ c+=sp*.3;c+=vec3(2.6,.46,.05)*smoothstep(410.,680.,ht)*smoothstep(.35,.7,ch)*((1.-ck)*.8+.03);if(mt>18.5&&mt<19.5)c+=L3(co)*.10*pow(max(dot(n,v),0.),2.);if(wn)c+=uWin*step(co.g,.46)*(.55+.45*n3(p*.9));if(mt>24.5)c=co*co*2.4;if(st.x<0.)c+=L3(co)*uWin*vec3(.25,.29,.38)*-st.x;if(ins<.5)c=mix(c,uHz.rgb,smoothstep(130.,640.,ds)*uHz.a);o=vec4(c,1.);}`);
 /* what the sun can see */
 const SSP=prog(`layout(location=0)in vec3 a;layout(location=1)in vec2 b;uniform mat4 uVP;out vec2 uv;void main(){uv=b;gl_Position=uVP*vec4(a,1.);}`,`in vec2 uv;uniform sampler2D uM;void main(){if(texture(uM,uv).r>.5)discard;}`);
 const SSB=prog(BVS+`uniform vec4 uOff;uniform float uPch;void main(){vec4 st;vec3 w=place(st);float cp=cos(uPch),sq=sin(uPch);w=vec3(w.x,w.y*cp+w.z*sq,w.z*cp-w.y*sq);float cs=cos(uOff.w+aI.w),sn=sin(uOff.w+aI.w);w=vec3(w.x*cs+w.z*sn,w.y,w.z*cs-w.x*sn)+uOff.xyz+aI.xyz;gl_Position=uVP*vec4(w,1.);}`,`void main(){}`);
@@ -303,6 +303,10 @@ void wroads(vec2 p,float a,float b,float f,float g,inout vec3 c,inout float gl,i
   if(iE&&(sg||kE<mV+.1)){float s=abs(u.x)-V;if(sg&&s>3.5&&s<10.5&&abs(u.y)<E-.6)k=mix(k,w2,step(.5,fract(u.y/4.))*am);if(s>R-2.4&&s<R-.8&&u.y*u.x<0.&&abs(u.y)>.6&&abs(u.y)<E-.8)k=mix(k,w2,am);}
   if(iV&&(sg||kV<mE+.1&&!(kV==mE&&n<3.5&&false))){float s=abs(u.y)-E;if(sg&&s>3.5&&s<10.5&&abs(u.x)<V-.6)k=mix(k,w2,step(.5,fract(u.x/4.))*am);if(s>R-2.4&&s<R-.8&&u.y*u.x>0.&&abs(u.x)>.6&&abs(u.x)<V-.8)k=mix(k,w2,am);}}
  c=mix(c,k,r);gl=mix(gl,.05,r);rs=max(rs,r);}
+// pools of light under the street lamps, which stand at set steps down each street
+float wPool(vec2 q){float d=dot(q,q);return 1.05/(1.+d*.0022)*smoothstep(4200.,900.,d);}
+float wLamp(){vec2 W=gW;if(W.x<0.||W.y<0.||W.x>8960.||W.y>4960.)return 0.;float o=0.;int c=int(floor(W.x/640.)),r=int(floor((W.y-124.)/248.+.5));float k=wk(c,r,false);if(k>1.5){float s=k>2.5?80.:120.,x=W.x-float(c)*640.;for(int j=-1;j<=1;j++){float i=floor((x-60.)/s+.5)+float(j),X=60.+i*s;if(i<0.||X>=620.)continue;float sd=mod(floor(X/40.),2.)>.5?1.:-1.;o+=wPool(vec2(x-X,W.y-float(r)*248.-124.-sd*(hwk(k)-6.)));}}
+ int cb=int(floor(W.x/640.+.5)),r0=int(floor((W.y-124.)/248.));k=wk(cb,r0,true);if(k>1.5){float s=k>2.5?80.:110.,z=W.y-124.-float(r0)*248.;for(int j=-1;j<=1;j++){float i=floor((z-50.)/s+.5)+float(j),Z=50.+i*s;if(i<0.||Z>=210.)continue;float sd=mod(floor(Z/40.),2.)>.5?1.:-1.;o+=wPool(vec2(z-Z,W.x-float(cb)*640.-sd*(hwk(k)-6.)));}}return o;}
 // what covers the ground away from the streets, and water. Gives back 1 for open water
 float wland(vec2 p,float a,float b,float f,float g,inout vec3 c){vec2 W=clamp(gW,vec2(3.),vec2(8957.,4957.));
  vec2 jt=vec2(b-.5,f-.5)*3.;vec4 m=texture(uWm,(W+jt)/vec2(8960.,4960.));float ty=floor(texelFetch(uWm,ivec2(W/5.),0).a*12.75+.5);{float a2=texture(uN,W*.0031).r,a3=texture(uN,W*.0009+.3).r;c=mix(c,mix(vec3(.066,.100,.028),vec3(.098,.135,.042),a2*.6+a3*.5),.45+.5*smoothstep(.4,1.8,uPxl-1.));}float zf=smoothstep(.5,1.6,uPxl-1.);
@@ -331,7 +335,7 @@ ${FLAT?` {float ze=re-(uRd.z>1.5?12.:uRd.z>.5?5.2:0.);vec2 a0=vec2(-13.,30.2),a1
 `:''} if(uLk>.5)c=mix(c,vec3(.30,.245,.165)*(.7+.5*f+.2*g),smoothstep(-39.,-43.,p.y+3.*(b-.5)));float rs=0.;if(uWw.w>.5)wroads(p,a,b,f,g,c,gl,rs);else{rside(vec2(p.x,p.y-uRd.x),uRd,b,f,g,d,1.,c);rtop(vec2(p.x,p.y-uRd.x),uRd,b,f,g,d,p,0.,c,gl,rs);}
  {float pd=smoothstep(.50,.66,texture(uN,p*.06).r*.6+texture(uN,p*.21).r*.4)*uWet;c*=1.-.38*uWet;gl=max(gl,uWet*.35+pd*.6);float sn=smoothstep(.0,.35,uSnow*1.35-texture(uN,p*.05).r*.45-texture(uN,p*.37).r*.35);{float rz=abs(p.y-uRd.x),tk=smoothstep(1.7,.5,abs(abs(rz-uRd.y*(uRd.z>1.5?.3:.43))-2.6));sn*=1.-rs*(.45+.5*tk);}c=mix(c,vec3(.76,.79,.84)*(.93+.1*b),sn);}
  if(wat>0.&&rs<.5){vec2 W=gW;float k1=texture(uN,W*.012+vec2(uTime*.004,uTime*.007)).r,k2=texture(uN,W*vec2(.017,.031)+vec2(uTime*.006,-uTime*.008)).r*.62+texture(uN,W*vec2(.061,.047)-vec2(uTime*.009,uTime*.004)).r*.38;vec3 wc=mix(vec3(.016,.085,.125),vec3(.032,.150,.200),k1);wc+=vec3(.20,.27,.30)*smoothstep(.62,.80,k2)*.16*(1.-smoothstep(.45,1.1,uPxl-1.));if(uSnow>.3)wc=mix(wc,vec3(.62,.68,.74),.85);c=mix(c,wc,wat);}
- vec3 sp;vec3 l=lit(wp,n,0.,gl,sp);l*=mix(.34,1.,smoothstep(-.2,3.4,length(max(h,0.))));c=c*l+sp*.16+uWet*.05*uSky;
+ vec3 sp;vec3 l=lit(wp,n,0.,gl,sp);l*=mix(.34,1.,smoothstep(-.2,3.4,length(max(h,0.))));if(uNight>.5&&uWw.w>.5)l+=wLamp()*vec3(1.35,.92,.50);c=c*l+sp*.16+uWet*.05*uSky;
  vec3 hz=mix(vec3(.66,.74,.80),vec3(.40,.43,.46),uOv);if(uNight>.5)hz*=vec3(.02,.028,.05);c=mix(c,hz,smoothstep(130.,640.,d)*mix(.8,1.,uOv));o=vec4(c,1.);}`);
 /* contact shading from the depth picture, half size */
 const ASH=prog(FS,`in vec2 uv;out vec4 o;uniform float uAs,uAsM;${CAMU}
