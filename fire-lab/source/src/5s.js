@@ -70,6 +70,7 @@ function pickAt(any){const[o,d]=ray();return under(o,d,1)||(any?under(o,d):null)
 function crewTap(act,add,mouse){const[o,d]=ray(),hm=pickAt(!act&&(mouse||!SEL.men.size&&!SEL.rig));
   if(!act){if(hm?.m){const m=hm.m,t=teamOf(m);if(add){SEL.men.has(m)?SEL.men.delete(m):SEL.men.add(m);SEL.rig=null;syncSel();return crewUI()}if(SEL.men.size===1&&SEL.men.has(m)&&t.men.length>1)return pickMen(t.men);return pickMen([m])}
     if(hm?.r&&!(arm==='rel')){return SEL.rig===hm.r&&!mouse?pickRig(null):pickRig(hm.r)}
+    if(OWN&&!arm){const k=wParkedAt(o,d);if(k){SEL.men.clear();SEL.rig=null;SEL.av=k;syncSel();return crewUI()}}
     if(mouse&&!arm){const h=cast(o,d,RAYM,{els:true,vic:true});if(h?.vic?.st==='out')return openMed(h.vic);if(!SEL.men.size&&!SEL.rig){if(utilTap()||hydTap()||h&&doorTap(h))return}return pickMen([])}}
   // orders
   if(SEL.rig)return rigAt(SEL.rig,o,d,hm);const ts=cmdTeams();if(!ts.length){const h=cast(o,d,RAYM,{els:true,vic:true});if(h?.vic?.st==='out')return openMed(h.vic);if(utilTap()||hydTap()||h&&doorTap(h))return;return}
@@ -110,7 +111,7 @@ function rigOrder(r,k){const s=r.n;if(k==='lights'){r.lights=!r.lights;if(!r.lig
 /* ---------- the panel ---------- */
 const bar=(v,c)=>`<i class="br"><b style="width:${Math.round(clamp(v,0,1)*100)}%;background:${c||(v<.34?'#d3352a':v<.6?'#f0cf5a':'#8fdca4')}"></b></i>`;
 const whereM=m=>inside(m)&&m.lv?(upAt(m.x,m.z)?.n||'Upstairs'):inside(m)&&m.y<9?RN[HOUSE.rooms.findIndex(r=>!r.attic&&m.x>=r.x0&&m.x<r.x1&&m.z>=r.z0&&m.z<r.z1)]||'Inside':m.y>7?'Roof':m.z>ROAD.z-ROAD.h-6?'Street':m.z>=26?'Side A':m.z<=0?'Side C':m.x<=0?'Side B':m.x>=42?'Side D':'Yard';
-const stOf=k=>{const r=rigOf(k);return!r?(oos[k]?'Out of service':'Available'):r.st==='go'?`Responding, ${Math.max(1,Math.round((r.x-r.px)/55))} s`:r.st==='ret'?'Returning':r.st==='away'?'At the fill site':r.job==='dump'?'Dumping':r.st==='mv'?'Moving':'On scene'};const oos={};
+const stOf=k=>{const r=rigOf(k);return!r?(oos[k]?'Out of service':'Available'):r.st==='go'?`Responding, ${wEta(r)} s`:r.st==='ret'?'Returning':r.st==='away'?'At the fill site':r.job==='dump'?'Dumping':r.st==='mv'?'Moving':'On scene'};const oos={};
 const seeMan=m=>{const p_=projM([m.x,m.y+3,m.z]);if(camM!=='in'&&(!p_||p_[0]<40||p_[0]>innerWidth-40||p_[1]<60||p_[1]>innerHeight*.5))lookAtQ(m.x,m.z-4)};
 function mobBox(){const b=$('boxB');if(b){b.hidden=!crewOn||!rigs.length||matchMedia('(pointer:fine)').matches;b.setAttribute('aria-pressed',SEL.box)}}
 let ctN=0;function crewTick(){if(!crewOn&&!cmdOn)return;if(++ctN%6===0){cpLive();if(cmdOn)cmdDraw()}}
@@ -184,4 +185,4 @@ const dispN=()=>C9?.u||['eng','lad','med','en2','bc',...(hydSt().length?[]:['ten
 function draw9(){const e=$('n9');if(!C9){e.hidden=true;return}e.hidden=false;e.innerHTML=`<h3>911 call <span>${C9.who}</span></h3><p class="q">What is the address of your emergency?</p><p>${ADDR()}. ${C9.t.join(' ')}</p><p><b>${C9.n}</b>. Recommended: ${dispN().map(unitOf).join(', ')}.</p><div class="two"></div>`;const w=e.lastChild,B=(n,f,c)=>{const b=document.createElement('button');b.textContent=n;b.onclick=f;if(c)b.className=c;w.append(b)};B('Dispatch',()=>disp9(),'go');B('Pick units',()=>{C9.done=true;e.hidden=true;crewMode(true);say('Pick the units to send.','',0,2)});B('Not yet',()=>{C9.done=true;e.hidden=true})}
 function disp9(){const L_=dispN();$('n9').hidden=true;C9.done=true;audio();for(const k of L_)if(!oos[k])sendRig(k);if(!crewOn)crewMode(true);tones();say(`${L_.map(unitOf).slice(0,3).join(', ')}${L_.length>3?' and others':''}, respond to ${ADDR()}, ${C9.n.toLowerCase()}.`,'',0,5);logC(`911: ${C9.n}, ${ADDR()}. ${C9.t[0]}`)}
 function tones(){if(!ac||!sound)return;try{[[853,0,.55],[960,.55,.55],[853,1.2,.9]].forEach(([f,t,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.05;g.gain.setValueAtTime(0,ac.currentTime+t+d);o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+d)})}catch{}}
-function step9(dt){sysStep(dt);vehStep(dt);if(rigs.length&&!$('n9').hidden)$('n9').hidden=true;call9(dt);if(C9&&!C9.done&&AUTO&&crewOn&&clockT-C9.t0>6)disp9()}
+function step9(dt){sysStep(dt);vehStep(dt);if(OWN){if(!paused)wTraffic(dt);if(rigs.length&&!$('n9').hidden)$('n9').hidden=true;return owTick(dt)}if(rigs.length&&!$('n9').hidden)$('n9').hidden=true;call9(dt);if(C9&&!C9.done&&AUTO&&crewOn&&clockT-C9.t0>6)disp9()}

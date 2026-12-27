@@ -40,7 +40,46 @@ h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:60
 .two.tri3{grid-template-columns:1fr 1fr 1fr}
 </style>
 </head>
-<body class="intro">
+<body>
+<style>
+#mn{position:fixed;inset:0;z-index:40;display:flex;color:#f1f2f0;overflow:hidden}
+#mnBg{position:absolute;inset:0;background:#15171a url(%%img:world%%) 60% 50%/cover;image-rendering:pixelated;opacity:0;transition:opacity .5s}#mn.ld #mnBg{opacity:1}
+#mnF{position:absolute;inset:0;background:#0d0e0f;opacity:0;pointer-events:none}
+#mnG{position:absolute;inset:0;background:linear-gradient(90deg,#0d0e0ff2 0,#0d0e0fd9 26%,#0d0e0f66 46%,transparent 62%);pointer-events:none}#mn.pz #mnG{background:#0d0e0fa6}
+/* the stripes on the back of a rig */
+#mn::before{content:"";position:absolute;z-index:1;left:0;top:0;bottom:0;width:16px;background:repeating-linear-gradient(135deg,#c1271d 0 17px,#e8c81e 17px 34px)}
+#mnL{position:relative;z-index:1;width:min(520px,100%);padding:clamp(24px,7vh,76px) 24px 28px clamp(44px,5vw,84px);display:flex;flex-direction:column}
+#mnL h1{font:700 clamp(52px,6.2vw,96px)/.86 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:-.005em;margin:0;color:#fff}
+#mnL .by{margin:0 0 10px;font-size:18px;font-weight:600;color:#e8c81e}#mnL .tg{margin:14px 0 0;font-size:19px;color:#d5d8d6;max-width:20em}
+#mnN{margin-top:auto;display:grid;justify-items:start;gap:2px;padding-top:28px}
+#mnN button{border:0;background:none;padding:4px 18px 6px 0;min-height:56px;font:600 40px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;color:#dfe2e0;position:relative;transition:padding .16s,color .16s;text-align:start}
+#mnN button::before{content:"";position:absolute;left:0;top:11px;bottom:9px;width:6px;background:var(--red);transform:scaleY(0);transition:transform .16s}
+#mnN button:hover,#mnN button:focus-visible{color:#fff;padding-left:20px;background:none;outline:0}#mnN button:hover::before,#mnN button:focus-visible::before{transform:none}
+#mnV{margin:22px 0 0;font-size:15px;color:#a9adae}
+#mnP{position:relative;z-index:1;align-self:center;width:min(600px,calc(100vw - 40px));max-height:calc(100% - 40px);overflow-y:auto;background:#17191bf5;border:1px solid #45494b;border-top:4px solid var(--red);border-radius:3px;padding:20px 24px 24px;margin-left:12px}
+#mnP header{display:flex;justify-content:space-between;align-items:center;gap:12px}#mnP>header h2{font-size:38px;line-height:1}#mnC{margin-top:14px}
+#mnC article{padding:16px 0;border-top:1px solid #3a3e40}#mnC article h3{font-size:28px;line-height:1.05}#mnC article p{margin:5px 0 12px;font-size:17px;line-height:1.35;color:#c5c9c7;max-width:34em}#mnC .go{background:var(--red);border-color:var(--red);font-size:18px;font-weight:600;min-height:48px;padding:0 22px}#mnC .go:hover{background:#e5493d}
+#mnC .nt{margin:0 0 14px;padding:9px 13px;border-left:4px solid #e8c81e;background:#24272a;font-size:17px;line-height:1.35}
+.rm{background:#212426;border:1px solid #3a3e40;border-radius:3px;font-size:17px}.rm header{padding:9px 14px;color:#a9adae;font-size:15px}.rm header b{font-weight:600}.rm div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid #34383a}.rm .op span{color:#8f9496}.rm b{font-weight:600}
+.md{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.md div{background:#212426;border:1px solid #3a3e40;border-radius:3px;padding:10px 13px}.md b{display:block;font-weight:600;font-size:18px}.md span{color:#a9adae;font-size:15px}
+#mnC .two{margin-top:12px;gap:8px}#mnC .two button{min-height:48px;font-size:17px}
+.st{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;align-items:center;padding:9px 0;border-top:1px solid #34383a;font-size:17px}.st>div{display:flex;gap:4px;flex-wrap:wrap}.st button{flex:1 1 auto;min-height:44px;font-size:16px}
+#mnW{position:absolute;z-index:2;left:clamp(44px,5vw,84px);bottom:40px;display:none;align-items:center;gap:14px;font:600 26px/1 "Barlow Condensed","Arial Narrow",sans-serif}#mnW i{width:120px;height:6px;background:#ffffff2e;overflow:hidden;position:relative}#mnW i::after{content:"";position:absolute;inset:0;width:40%;background:#e8c81e;animation:mnw 1.1s infinite linear}@keyframes mnw{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+#mn.ld #mnW{display:flex}#mn.ld #mnN,#mn.ld #mnV,#mn.ld #mnP{visibility:hidden}
+#mn.call #mnL,#mn.call #mnG,#mn.call::before{display:none}#mn.call #mnBg{background-position:50% 50%}#mn.call #mnW{left:0;right:0;bottom:0;padding:18px 24px;background:#141617eb;border-top:4px solid var(--red);justify-content:center;font-size:30px}
+#mn.bye{opacity:0;transition:opacity .45s;pointer-events:none}
+#mn[data-p=sub] #mnN,#mn[data-p=sub] #mnV{opacity:.35}
+body.menu .panel,body.menu #hints,body.menu #radio,body.menu .stk,body.menu #alt,body.menu #tags,body.menu #pins,body.menu #n9,body.menu #owB,body.menu #owD,body.menu #cvB,body.menu #crew,body.menu #boxB,body.menu #flB,body.menu #may,body.menu #cmd{display:none!important}
+@media(max-width:899px){#mn{flex-direction:column}#mnG{background:linear-gradient(180deg,#0d0e0fd9 0,#0d0e0f40 34%,#0d0e0f40 48%,#0d0e0fe6 78%)}#mnL{width:100%;flex:1;padding:max(26px,env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom,0px)) 38px}#mnL h1{font-size:clamp(50px,16.5vw,84px)}#mnL .tg{font-size:18px}#mnN button{font-size:35px;min-height:52px}#mnW{left:38px;bottom:32px}
+ #mnP{position:absolute;left:16px;right:0;top:0;bottom:0;margin:0;width:auto;max-height:none;border-width:0;padding:18px 18px calc(26px + env(safe-area-inset-bottom,0px))}#mn[data-p=sub] #mnL{visibility:hidden}.st{grid-template-columns:1fr;gap:6px}}
+@media(max-height:600px) and (min-width:560px){#mn{flex-direction:row}#mnL{padding-top:18px;padding-bottom:12px;width:46%}#mnL h1{font-size:44px}#mnL .tg,#mnV{display:none}#mnN{padding-top:10px}#mnN button{font-size:27px;min-height:44px}#mnP{position:relative;left:auto;width:52%}#mn[data-p=sub] #mnL{visibility:visible}}
+</style>
+<div id="mn" class="ld" hidden><div id="mnBg"></div><div id="mnF"></div><div id="mnG"></div>
+  <div id="mnL"><p class="by">BloxSolutions</p><h1>Project Fireground</h1><p class="tg">Command the scene. Every decision matters.</p><nav id="mnN" aria-label="Main menu"></nav><p id="mnV">Beta 0.9. For training and play, not for policy.</p></div>
+  <div id="mnP" hidden></div><div id="mnW" role="status"><i></i><span id="mnLt">Loading the city</span></div></div>
+<script>
+(()=>{const g=k=>{try{return sessionStorage.getItem(k)||''}catch{return''}},t=(location.hash.match(/t=(\w+)/)||[])[1]||g('bsfl_then'),m=document.getElementById('mn'),w=/^world/.test(t);if(t&&t!=='menu'&&!w){if(t==='intro')document.body.classList.add('intro');return}m.hidden=false;if(w){m.className='ld call';const u=g('bsfl_snap');if(u)document.getElementById('mnBg').style.backgroundImage='url('+u+')';document.getElementById('mnLt').textContent=g('bsfl_msg')||'Loading the city'}})()
+</script>
 <style>
 #stage{position:fixed;inset:0;background:#86a9cf;overflow:hidden}
 #view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;outline:0}
@@ -244,7 +283,7 @@ body.intro .panel,body.intro #hints,body.intro #radio,body.intro .stk,body.intro
 @media(prefers-reduced-motion:reduce){body.intro #intro{scroll-behavior:auto}}
 </style>
 <div id="intro">
-  <header id="iTop"><div class="iw"><span class="ibr"><svg aria-hidden="true"><use href="#bxl"/></svg>Project Fireground</span><a href="#iMode">Game modes</a><a href="#iWhat">What it does</a><a href="#iBld">Buildings</a><a href="#iArea">Neighborhoods</a><a href="#iTeach">Teach</a><a href="#iLim">Limits</a><button class="pr" data-go="calls">Start</button></div></header>
+  <header id="iTop"><div class="iw"><span class="ibr"><svg aria-hidden="true"><use href="#bxl"/></svg>Project Fireground</span><a href="#iMode">Game modes</a><a href="#iWhat">What it does</a><a href="#iBld">Buildings</a><a href="#iArea">Neighborhoods</a><a href="#iTeach">Teach</a><a href="#iLim">Limits</a><button class="pr" data-go="menu">Main menu</button></div></header>
   <section id="iHero"><div class="iw">
     <p class="by">BloxSolutions</p><h1>Project<br>Fireground</h1><p class="tg">Command the scene. Every decision matters.</p>
     <p class="ld">Real-time American firefighting: send the rigs, run the crews and fight a fire that burns, spreads and brings buildings down on its own.</p>

@@ -1,7 +1,9 @@
-let BT='house';try{const h=(location.hash.match(/b=(\w+)/)||[])[1]||sessionStorage.getItem('bsfl_b');if(Object.hasOwn(BLDS,h))BT=h}catch{}
+let BT='house';try{const t=(location.hash.match(/t=(\w+)/)||[])[1]||sessionStorage.getItem('bsfl_then')||'',h=(location.hash.match(/b=(\w+)/)||[])[1]||(t&&t!=='menu'?sessionStorage.getItem('bsfl_b'):'house');if(Object.hasOwn(BLDS,h))BT=h}catch{}
 SET=setRead(BT);let TY=SET.ty,RK=SET.rf;const HOUSE=setApply(BLDS[BT],SET),HM=BT==='house',X1=HOUSE.x1,X2=HOUSE.x2,ZM=HOUSE.zm,FLAT=HOUSE.roof==='flat',TWO=!!HOUSE.two,OVER=HOUSE.over||0,FH=TWO?16:8,RFH=TWO?(OVER?16.3:19.2):11.2,YB=HOUSE.bsmt?8:0,NR=HOUSE.rooms.length,PYN=(TWO?(FLAT?(OVER?19:22):25):17)+(HOUSE.bsmt?8:0),BZ=HOUSE.bsmt||null,EAVE=FLAT?RFH+1.1:FH-.38,RMAX=FLAT?RFH:FH+6.4,LKE=HOUSE.like||BT,UPS=HOUSE.up||[],FIN=!!HOUSE.fin,FURN=HOUSE.furn(),RN=HOUSE.rooms.map(r=>r.n),BN={house:0,strip:1,shop:2,apt:3,barn:4}[LKE],EXT=HOUSE.ex||{};openSpots(HOUSE,FURN);const fAt=(n,j=0)=>{const q=FURN.filter(f=>(typeof f[0]==='string'?STUFF[f[0]]:f[0]).n===n)[j]||FURN[0],D=typeof q[0]==='string'?STUFF[q[0]]:q[0],m=(k,e)=>(Math.min(...D.b.map(b=>b[k]))+Math.max(...D.b.map(b=>b[k]+b[e])))/2;return[q[1]+m(0,3),q[3]+m(2,5)]};
 const gf=v=>{const s=String(v);return s.includes('.')?s:s+'.'},RYG=z=>FLAT?gf(RFH):`(${FH}.+min(${z},26.-${z})*.5)`;
 let rfK=FLAT?RK==='bow'?'bow':'bar':'';const AT='the '+RN[5].toLowerCase();
 // a different building means a different grid of walls, so the page starts over with it
 function goBld(k,then,set){if(set)setSave(k,set);try{sessionStorage.setItem('bsfl_b',k);sessionStorage.setItem('bsfl_then',then||'calls');sessionStorage.setItem('bsfl_wx','')}catch{}try{location.hash='b='+k+'&t='+(then||'calls')}catch{}location.reload()}
 const thenK=(()=>{let v_='';try{v_=(location.hash.match(/t=(\w+)/)||[])[1]||sessionStorage.getItem('bsfl_then')||'';sessionStorage.removeItem('bsfl_then')}catch{}return v_})();
+// open world: which address on the map is loaded, or null when this is a single building. The menu runs over the same map
+const MENU=!thenK||thenK==='menu',OWK=MENU?'menu':/^world\d*$/.test(thenK)?thenK:null;
