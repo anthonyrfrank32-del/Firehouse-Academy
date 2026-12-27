@@ -1,14 +1,6 @@
-#!/usr/bin/env bash
-# Puts the pieces in src/ together into one page: ../public/index.html
-set -e
-cd "$(dirname "$0")/src"
-ORDER="2 2b 2c 2f 2e 2d 3 3b 3c 3d 3e 4 5 5b 5c 5d 5e 5m 5f 5g 5h 5i 5k 5l 5n 5p 5q 5r 5s 5t 5u 5w 5v 5x 5y 5zc 6"
-{ cat 1.html; for f in $ORDER; do cat $f.js; done; printf '</script>\n</body>\n</html>\n'; } > /tmp/fireground.html
-python3 - <<'P'
-import re,base64,os
-root=os.path.abspath('..')
-s=open('/tmp/fireground.html').read()
-s=re.sub(r'%%img:(\w+)%%',lambda m:'data:image/jpeg;base64,'+base64.b64encode(open(f'{root}/img/{m[1]}.jpg','rb').read()).decode(),s)
-open(f'{root}/../public/index.html','w').write(s)
+cd /home/claude/fire-lab/src && { cat 1.html 2.js 2b.js 2c.js 2f.js 2e.js 2d.js 3.js 3b.js 3c.js 3d.js 3e.js 4.js 5.js; cat 5b.js 5c.js 5d.js 5e.js 5m.js 5f.js 5g.js 5h.js 5i.js 5k.js 5l.js 5n.js 5p.js 5q.js 5r.js 5s.js 5t.js 5u.js 5w.js 5v.js 5x.js 5y.js 5zb.js 5zc.js 5zd.js 5ze.js 5zf.js 5zfw.js 5zh.js 5zm.js 5zg.js 5zq.js 5zs.js 5zx.js 5zu.js 5zy.js 5zsn.js 5zst.js 5zn.js; cat 6.js; printf '</script>\n</body>\n</html>\n'; } > ../index.html && python3 - <<'P'
+import re,base64
+p='/home/claude/fire-lab/'; s=open(p+'index.html').read()
+s=re.sub(r'%%snd:(\w+)%%',lambda m:base64.b64encode(open(p+'snd/'+m[1]+'.mp3','rb').read()).decode(),s); s=re.sub(r'%%img:(\w+)%%',lambda m:'data:image/jpeg;base64,'+base64.b64encode(open(p+'img/'+m[1]+'.jpg','rb').read()).decode(),s); open(p+'index.html','w').write(s)
 P
-echo "Built public/index.html"
+python3 -c "import re;s=open('/home/claude/fire-lab/index.html').read();open('/tmp/chk.js','w').write(s[s.rindex('\n<script>\n')+10:s.rindex('</script>')])" && node --check /tmp/chk.js && wc -c ../index.html

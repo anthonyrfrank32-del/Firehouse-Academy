@@ -86,6 +86,7 @@ const K_={
   bush(x,f,r,c){MT=0;blob(KB_.d,x,G0+r*.7,-f,r,r*.8,kH(c||pk(['#3a5a2a','#466a33','#2f4d28'])))},
   car(x,f,c,yaw=0){const b=KB_.d,p=(u,v)=>[x+(yaw?v:u),-f+(yaw?u:v)],bx_=(u0,u1,y0,y1,v0,v1,cl,m)=>{const A=p(u0,v0),B=p(u1,v1);kbx(b,Math.min(A[0],B[0]),Math.max(A[0],B[0]),y0,y1,Math.min(A[1],B[1]),Math.max(A[1],B[1]),cl,m)};bx_(-2.8,2.8,G0+.9,G0+3,-7,7,c,'metal');bx_(-2.4,2.4,G0+3,G0+4.6,-3.4,3.6,'#20272b','glass');bx_(-2.3,2.3,G0+4.6,G0+4.75,-2.8,3,c,'metal');for(const u of[-2.9,1.9])for(const v of[-5.4,3.8])bx_(u,u+1,G0,G0+1.9,v,v+1.9,'#17181a','rubber')}};
 /* one shot of the kit: set the scratch colors, draw, and store it as a mesh */
+const SBAY={fs1:{x0:46,n:7,d:68,c:'#b39b74',m:'brick',h:15.6,in:'#cfccbf'},fs2:{x0:27,n:2,d:60,c:'#8b2823',m:'brick',h:15.6,in:'#d3cfc0'},fs3:{x0:0,n:3,d:62,c:'#cfc09c',m:'stone',h:17.4,in:'#dcd8ca'}};
 const WPB={d:null,n:0,cap:0},WP={},KTY={};
 function kitDraw(name,v=0){const T=KTY[name];sd=(name.length*7919+name.charCodeAt(0)*131+name.charCodeAt(name.length-1)*17+v*977+11)>>>0;for(let k=0;k<3;k++)Rn();KB_.m=KB_.m||{d:F32(30000*BST),n:0};KB_.d=KB_.d||{d:F32(90000*BST),n:0};KB_.e=KB_.e||{d:F32(40000*BST),n:0};KB_.m.n=KB_.d.n=KB_.e.n=0;KB_.m.ov=KB_.d.ov=KB_.e.ov=0;kC={v,tr:'#ebe8df',wc:'#c9c4b6',wm:'lap',rc:pk(ROOF_),rm:'shg'};RR=0;MT=0;const R0=ROAD;T.f(v);MT=0;RR=0;ROAD=R0;if(KB_.d.ov||KB_.m.ov||KB_.e.ov)console.warn('kit overflow',name);return{w:T.w,d:T.d,h:T.h}}
 const ROOF_=['#3a3836','#4a423b','#42474a','#54483f','#3d3a42','#5a5047'];
