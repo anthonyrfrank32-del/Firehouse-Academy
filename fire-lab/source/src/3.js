@@ -116,7 +116,9 @@ function air(dt){
 /* ---------- burning, radiation and heat into fuel ---------- */
 const stat=RN.map(()=>({top:0,low:0,o:1,F:0,flux:0,flash:false,lv:[0,0,0,0,0],g:0,s:0,b:0,n:0,v:0,cf:0,rich:-99,pf:0}));
 let hrr=0,hrrS=0,step=0,simT=0,maxP=0,glowN=0;const hot=[];
-function fire(dt,gdt){ // gdt: growth clock for solids, runs faster in time lapse
+// a real contents fire grows with the square of time. This holds a new fire near that curve until it has the room
+const growQ=t=>.6+.00011*t*t;let grT=0,LEAK=.008;
+function fire(dt,gdt){let fq=1;if(gdt<dt*.9&&hrrS>growQ(grT))fq=Math.max(.12,(growQ(grT)/hrrS)**2);const gq=dt/gdt; // gdt: growth clock for solids, runs faster in time lapse
   let burned=0;hot.length=0;const n=L.length;
   for(let q=0;q<n;q++){const i=L[q];let t=T[i];const g0=G[i];
     if(t<=230&&g0>(t>35?.045:.11)&&(F[i-1]*fx[i]>.12||F[i+1]*fx[i+1]>.12||F[i-SY]*fy[i]>.12||F[i+SY]*fy[i+SY]>.12||F[i-PX]*fz[i]>.12||F[i+PX]*fz[i+PX]>.12))t=T[i]=330; // flash through vapor
@@ -124,6 +126,7 @@ function fire(dt,gdt){ // gdt: growth clock for solids, runs faster in time laps
     burned+=r;const f=r*18;F[i]=f>F[i]?F[i]*.3+f*.7:F[i]*.72+f*.28;exp[i]=r?Math.min(7,1500*r/(t+293)/dt*.24):0;
     if(F[i]>.06)hot.push(i);
     // radiation field
+    if(O[i]<.9)O[i]+=(.9-O[i])*LEAK*dt; // no house is airtight
     const T4=(T[i]+20)*.001,e=T4*T4*T4*T4*(.1+Math.min(.9,S[i]*1.3))+F[i]*.34;
     const a=fx[i],b=fx[i+1],d=fy[i],h=fy[i+SY],k=fz[i],l=fz[i+PX];
     R2[i]=(R[i-1]*a+R[i+1]*b+R[i-SY]*d+R[i+SY]*h+R[i-PX]*k+R[i+PX]*l+R[i]*.82*(6-a-b-d-h-k-l))*.1628+e*.026;
@@ -133,7 +136,7 @@ function fire(dt,gdt){ // gdt: growth clock for solids, runs faster in time laps
       t+=((T[i]-t)*.3+Math.min(1.4,rad)*120+own*84+nb*34)*gdt-t*.03*gdt;if(t>cI[i]+25&&G[i]>.015&&cW[i]<.1&&T[i]<300)T[i]=300;
       if(cW[i]>0){const e=Math.min(cW[i],(.0012+Math.max(0,T[i]-25)*.00005+Math.min(1.4,rad)*.016+own*.012)*gdt);cW[i]-=e;if(T[i]>70){V[i]=Math.min(2.2,V[i]+e*.5);T[i]-=Math.min(T[i]-60,e*170)}if(t>78)t-=(t-78)*Math.min(1,(cW[i]>.1?7:1.5)*gdt)}
       if(t>105&&t<cI[i]&&cW[i]<.2){S[i]+=(t-105)*.0000042*gdt*c0[i]*.12;cC[i]=Math.min(Math.max(cC[i],.34),cC[i]+(t-105)*.000032*gdt)}
-      if(t>cI[i]&&cW[i]<.1){const e=Math.min(cM[i],cK[i]*Math.min(1.25,(t-cI[i])/210+.05)*(1-.45*Math.max(0,cC[i]-.34)*1.5)*gdt);cM[i]-=e;G[i]+=e*(dt/gdt)*1;{const sm=e*cS[i]*.5*(dt/gdt),hot_=clamp((t-cI[i]-20)/70,0,1);S[i]+=sm;Kn[i]+=sm*cY[i]*(.35+.6*hot_);Kb[i]+=sm*cB[i]*hot_*.95}cC[i]=Math.min(1,1.15*(1-cM[i]/c0[i]));t-=35*gdt}
+      if(t>cI[i]&&cW[i]<.1){const e=Math.min(cM[i],fq*cK[i]*Math.min(1.25,(t-cI[i])/210+.05)*(1-.45*Math.max(0,cC[i]-.34)*1.5)*gdt);cM[i]-=e;G[i]+=e*gq;{const sm=e*cS[i]*.5*gq,hot_=clamp((t-cI[i]-20)/70,0,1);S[i]+=sm;Kn[i]+=sm*cY[i]*(.35+.6*hot_);Kb[i]+=sm*cB[i]*hot_*.95}cC[i]=Math.min(1,1.15*(1-cM[i]/c0[i]));t-=35*gdt*fq}
       cT[i]=Math.min(t,720)}
     // poured liquids
     if(qM[i]>0){const Lq=LIQ[LK[qK[i]]],x=(T[i]+Math.min(1.4,R2[i])*420)-Lq.ign;let e=Lq.amb;if(x>0&&F[i]+F[i+SY]>.02||x>60)e+=Lq.K*clamp(x/170,.08,1)*(cW[i]>.2?.35:1);e=Math.min(qM[i],e*dt);qM[i]-=e*(gdt/dt);G[i]+=e;S[i]+=e*Lq.soot*.45;Kb[i]+=e*Lq.soot*.42;if(e>.01&&cW[i]<.25)cT[i]=Math.max(cT[i],Math.min(420,cT[i]+260*dt));if(qM[i]<=0){qM[i]=0;puddleGone(i)}}
@@ -234,7 +237,8 @@ function chunk(x,y,z,vx,vy,vz,cl,sx,sy,sz,life=14){if(chunks.length>CHM)chunks.s
 function spark(x,y,z,vx,vy,vz,cl,l){if(sparks.length<360)sparks.push({x,y,z,vx,vy,vz,c:cl,l})}
 
 /* ---------- radio, stages ---------- */
-const said={};let sayHold=0;function say(t,key,gap=8,hold=0){const now=performance.now()/1000;if(key&&now<sayHold&&!hold)return;if(hold)sayHold=now+hold;if(key){if(now-(said[key]??-999)<gap)return;said[key]=now}$('radio').textContent=t}
+const said={};let sayHold=0,inSim=false;function say(t,key,gap=8,hold=0){if(inSim&&OWN&&!rigs.some(r=>r.st==='on'))return; // nobody is there to see it yet
+  const now=performance.now()/1000;if(key&&now<sayHold&&!hold)return;if(hold)sayHold=now+hold;if(key){if(now-(said[key]??-999)<gap)return;said[key]=now}$('radio').textContent=t}
 const curve=[];let stage='Ready',peak=0;
 function events(s,k){ // backdraft: hot, fuel rich and out of air, then air gets in
   if(s.o<.52&&s.g>.09&&s.top>150)s.rich=simT;
@@ -263,5 +267,7 @@ function watch(){
   s_roll:for(let k=0;k<5;k++){const s=stat[k];if(!s.flash&&s.cf>.16&&s.low<240&&s.top>330){say('Rollover in '+RN[k]+'. Flame is running the ceiling. Flashover is close.','ro'+k,25);break s_roll}}
   if(stat[5].top>230)say(`Fire is in ${AT}.`,'attic',120);
 }
-function sim(k){const dt=DT;step++;simT+=dt;if(dirty)rebuild();sources(dt*k);for(let q=surge.length-1;q>=0;q--){const e=surge[q];for(const i of L)if(e.z[room[i]])exp[i]+=e.q;if((e.t-=dt)<0)surge.splice(q,1)}air(dt);fire(dt,dt*k);if(step%3===0)pressure(dt*3);if(step&1){surfaces(dt*2*k);glassAndDoors(dt*2*k)}if(step%10===0)frame(dt*10*k);if(step%3===0){voidStep(dt*3*k);eaveStep(dt*3*k);skyVent(dt*3)}gdStep(dt,dt*6*k);if(step%3===0)pool(dt*3);plume(dt);exposures(dt*k);
-  if(step%8===0)watch();if(step%24===0)matWatch();if(step%30===7)floorChar();if(step%15===0){if(step%30===0){curve.push([simT,hrrS]);if(curve.length>900)curve.splice(0,curve.length-900)}}}
+// how fast a fire grows against the clock. 1 is the old quick fire, kept for the slides and for jumping ahead
+let FSP=.38;
+function sim(k){inSim=true;if(!(teach.on||intro.on||warp>0))k*=FSP;const dt=DT;grT+=warp>0?dt*12:dt;step++;simT+=dt;if(warp>0&&OW.pre&&hrrS>OW.pre)warp=0;if(dirty)rebuild();sources(dt*k);for(let q=surge.length-1;q>=0;q--){const e=surge[q];for(const i of L)if(e.z[room[i]])exp[i]+=e.q;if((e.t-=dt)<0)surge.splice(q,1)}air(dt);fire(dt,dt*k);if(step%3===0)pressure(dt*3);if(step&1){surfaces(dt*2*k);glassAndDoors(dt*2*k)}if(step%10===0)frame(dt*10*k);if(step%3===0){voidStep(dt*3*k);eaveStep(dt*3*k);skyVent(dt*3)}gdStep(dt,dt*6*k);if(step%3===0)pool(dt*3);plume(dt);exposures(dt*k);
+  if(step%8===0)watch();if(step%24===0)matWatch();if(step%30===7)floorChar();if(step%15===0){if(step%30===0){curve.push([simT,hrrS]);if(curve.length>900)curve.splice(0,curve.length-900)}}inSim=false}

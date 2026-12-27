@@ -43,7 +43,7 @@ function wPosts(add,sk,wet){for(let r=1;r<WNR;r++)for(let c=0;c<=WNC;c++){const 
   const E_=(n,c,r,f,d)=>{const k=WEK[r]?.[c];if(!k)return;const x=c*WCW+f*WCW,z=wrz(r)+d*(WRH[k]+3.4);if(!wet(x,z)&&!sk(x-2,x+2,z-2,z+2))add(n,0,x,0,z,d>0?-Math.PI/2:Math.PI/2,{k:'l'})},V_=(n,c,r,f,d)=>{const k=WVK[r]?.[c];if(!k)return;const x=c*WCW-d*(WRH[k]+3.4),z=wrz(r)+f*WCD;if(!wet(x,z)&&!sk(x-2,x+2,z-2,z+2))add(n,0,x,0,z,d>0?Math.PI:0,{k:'l'})};
   for(let r=1;r<WNR;r++)for(let c=0;c<WNC;c++){const k=WEK[r][c];if(k&&(c+r)%2===0){E_('spd'+['','55','25','35'][k],c,r,.2,1);E_('spd'+['','55','25','35'][k],c,r,.8,-1)}if(k===1){if((c*5+r)%3===0)E_('wcurv',c,r,.35,1);if((c+r*3)%4===0){E_('wdeer',c,r,.6,1);E_('wdeer',c,r,.45,-1)}}}
   E_('hsgn',4,4,.5,1);E_('hsgn',6,4,.6,-1);E_('hsgn',5,3,.4,1);E_('wschl',9,2,.12,1);E_('wschl',9,2,.88,-1);E_('wschl',12,1,.12,1);E_('wschl',10,6,.1,1);E_('wschl',10,6,.9,-1);E_('wschl',4,12,.12,1);E_('wschl',4,12,.9,-1);
-  E_('wfire',4,2,.3,1);E_('wfire',4,2,.95,-1);E_('wfire',8,4,.1,1);E_('wfire',8,4,.75,-1);E_('wfire',5,14,.06,1);E_('wfire',4,10,.2,1);E_('wfire',4,10,.85,-1);
+  E_('wfire',4,2,.3,1);E_('wfire',4,2,.95,-1);E_('wfire',8,4,.1,1);E_('wfire',8,4,.75,-1);E_('wfire',5,14,.06,1);
   E_('welc',3,14,.72,1);E_('welc',8,14,.12,-1);V_('welc',5,12,.3,1);
   V_('tb69W',5,9,.4,1);V_('tb69E',5,10,.2,1);V_('tb69E',5,12,.7,-1);V_('tb69W',5,12,.45,-1);for(const r of[3])for(const[n,c,f,d]of[['tb75N',7,.62,1],['tb75S',7,.72,1],['tb75N',8,.38,-1],['tb75S',8,.28,-1]])E_(n,c,r,f,d);for(const[n,c,f,d]of[['tb75N',7,.55,1],['tb75S',7,.66,1],['tb75N',8,.45,-1],['tb75S',8,.34,-1]])E_(n,c,17,f,d);
   // the railroad
