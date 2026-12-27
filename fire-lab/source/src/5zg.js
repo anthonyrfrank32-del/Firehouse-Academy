@@ -99,7 +99,7 @@ function wClear(){shutq.on=false;for(const r of rigs.slice())if(r.st!=='ret')rig
 function owTick(dt){if(!OWN||OW.menu)return;OW.t+=OW.ph==='quiet'?(rigs.length?0:-dt):dt;
   if(OW.ph==='quiet'&&OW.t<=0&&$('owD').hidden&&!openP){if(OW.rdy)wRing();else goWorld(wPick(),1,'911 call coming in')}
   if(OW.ph==='ring'&&rigs.length){OW.ph='run';wBar()}
-  if(OW.ph==='run'){const in_=vics.some(q=>q.st==='in'),calm=!in_&&hrrS<.05&&vHrr<.05&&rigs.some(r=>r.st==='on');OW.cm=calm&&(OW.veh||!teams.some(t=>t.o&&!['drv','cmd'].includes(t.kd)&&!['stay','stg','rsb'].includes(t.o.k)))?(OW.cm||0)+dt:0;{const w=teams.filter(idle).length;if(w!==OW.wn){OW.wn=w;wBar()}}if((BM.out!=null&&!in_||OW.cm>(OW.veh?14:80))&&OW.t>5&&$('owD').hidden&&!OW.sh){OW.sh=1;wEnd()}}
+  if(OW.ph==='run'){const in_=vics.some(q=>q.st==='in'),calm=!in_&&hrrS<.05&&vHrr<.05&&rigs.some(r=>r.st==='on');OW.cm=calm&&(OW.veh||!teams.some(t=>t.o&&!['drv','cmd'].includes(t.kd)&&!['stay','stg','rsb','reh','mnt'].includes(t.o.k)&&!(t.o.k==='treat'&&!t.o.q)&&!(t.o.k==='search'&&t.o.fin&&!t.o.q)))?(OW.cm||0)+dt:0;{const w=teams.filter(idle).length;if(w!==OW.wn){OW.wn=w;wBar()}}if((BM.out!=null&&(!in_||!off_&&simT-BM.out>12)||OW.cm>(OW.veh?14:40))&&OW.t>5&&$('owD').hidden&&!OW.sh){OW.sh=1;wEnd()}}
   if(OW.ph==='back'&&!rigs.some(r=>r.st!=='ret')&&OW.t>4&&(!rigs.length||OW.t>40)){OW.ph='quiet';OW.rdy=0;OW.t=[rnd(90,45),rnd(22,10),rnd(6,3)][MNS.pace];OW.sh=0;wBar()}}
 /* ---------- the buttons that move you around the map ---------- */
 const wGo=(X,Z,z)=>{CV.fol=null;lookAtQ(X-WO[0],Z-WO[1],{z:z||1.9})};
