@@ -191,7 +191,7 @@ float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h
 vec3 envm(vec3 r){float y=r.y,lm=dot(uSky,vec3(.34));vec2 d=normalize(r.xz+1e-4);float tl=.035+.10*n3(vec3(d*4.,1.))+.04*n3(vec3(d*17.,5.));vec3 sk=mix(uHz.rgb*1.02+uSky*.22,uSky*1.05,smoothstep(.03,.62,y)),tr=vec3(.115,.125,.085)*lm*(.55+.9*n3(vec3(d*23.,y*19.))),gd=mix(uGnd*1.25,uGnd*.5,smoothstep(0.,-.7,y))*(.8+.4*n3(vec3(d*5./(.12-min(y,0.)),2.)));return mix(gd,mix(tr,sk,smoothstep(tl-.012,tl+.02,y)),smoothstep(-.035,.01,y));}
 uniform vec4 uBnd;uniform float uFol;
 void main(){if(uCut<90.&&wp.x>-2.2&&wp.x<44.2&&wp.z>-2.2&&wp.z<33.){if(wp.y>uCut)discard;if(wp.y>-.04&&(uBnd.x>.5&&wp.z>25.9&&wp.z<27.5||uBnd.y>.5&&wp.z<.1&&wp.z>-1.5||uBnd.z>.5&&wp.x<.1&&wp.x>-1.5||uBnd.w>.5&&wp.x>41.9&&wp.x<43.5))discard;}
- float z=floor(st.w+.01);float mt=floor(z*.5),ins=max(z-mt*2.,uInO);bool lv=mt>15.5&&mt<18.5;float ch=lv||mt>19.5?0.:st.x,ht=lv?14.:st.y;vec2 l0=st.xy;vec3 n=normalize(no),v=normalize(uCam-wp);
+ float z=floor(st.w+.01);float mt=floor(z*.5),ins=max(z-mt*2.,uInO);bool lv=mt>15.5&&mt<18.5;float ch=lv||mt>19.5&&mt<22.5?0.:st.x,ht=lv?14.:st.y;vec2 l0=st.xy;vec3 n=normalize(no),v=normalize(uCam-wp);
  vec4 dl=vec4(1.);if(lv&&mt<17.5){dl=texture(uLv,l0);if(dl.a<.5)discard;}
  if(uTic>.5){float t=ht+(hs(gl_FragCoord.xy)-.5)*8.;o=vec4(heatc(t)*(.72+.2*n.y+.1*n.x+.2*dot(co,vec3(.33))),1.);return;}
  bool wn=co.r<-3.5;vec3 c=wn?vec3(.018,.022,.027):L3(co);float g=.04,env=0.;vec3 p=uPxl>.5?(floor(wp*4.+n*.01)+.5)/4.:wp;float ds=length(uCam-wp),fd=uPxl>.5?smoothstep(.10,.26,uPxl-1.):smoothstep(45.,130.,ds);
@@ -199,7 +199,7 @@ void main(){if(uCut<90.&&wp.x>-2.2&&wp.x<44.2&&wp.z>-2.2&&wp.z<33.){if(wp.y>uCut
  else if(mt<3.5){vec3 q=mt<1.5?p*vec3(1.1,15.,15.):mt<2.5?p*vec3(15.,1.1,15.):p*vec3(15.,15.,1.1);float r=n3(q)*.6+n3(q*2.3+4.)*.4;c*=.58+.72*r;c*=.94+.12*sin(r*21.);g=.16;}
  else if(mt<4.5){vec3 q=p*34.;float w=.5+.25*(sin(q.x+q.z)+sin(q.y*1.3+q.z*.4));c*=.74+.26*w+.2*(n3(p*5.)-.5);n=normalize(n+(vec3(n3(p*3.1),n3(p*3.1+7.),n3(p*3.1+13.))-.5)*.24);c+=c*pow(1.-max(dot(n,v),0.),3.)*.5;g=0.;}
  else if(mt<5.5){g=.75;env=.42;c*=.96+.05*n3(p*3.);}
- else if(mt<6.5){vec3 a=abs(n);vec2 q=a.y>.7?p.xz:a.x>.7?p.zy:p.xy;float lw=max(length(vec2(dFdx(q.y),dFdy(q.y)))/.24,length(vec2(dFdx(q.x),dFdy(q.x)))/.66);vec3 av=c*.67+vec3(.079,.074,.068);float rw=floor(q.y/.24);q.x+=mod(rw,2.)*.33;vec2 e=abs(fract(q/vec2(.66,.24))-.5)*vec2(.66,.24);float m=min(.33-e.x,.12-e.y);float k=h3(vec3(floor(q.x/.66),rw,3.));c=mix(vec3(.33,.31,.285),c*(.62+.62*k)*(.8+.3*n3(p*14.)),smoothstep(.012,.032,m));c=mix(c,av*(.95+.10*n3(p*1.3)),uPxl>.5?smoothstep(.12,.36,lw):smoothstep(.18,.55,lw));g=.02;}
+ else if(mt<6.5){vec3 a=abs(n);vec2 q=a.y>.7?wp.xz:a.x>.7?wp.zy:wp.xy;float lw=max(length(vec2(dFdx(q.y),dFdy(q.y)))/.225,length(vec2(dFdx(q.x),dFdy(q.x)))/.70),rw=floor(q.y/.225);vec3 av=(c*.47+vec3(.055,.050,.043))*(.84+.32*h3(vec3(floor(q.x/1.05+floor(q.y/.45)*.5),floor(q.y/.45),5.)));q.x+=mod(rw,2.)*.35;vec2 e=abs(fract(q/vec2(.70,.225))-.5)*vec2(.70,.225);float m=min(.35-e.x,.1125-e.y),k=h3(vec3(floor(q.x/.70),rw,3.)),b=mix(.70,1.02,k*k)*(.80+.34*n3(wp*7.))*(k>.9?.64:1.);c=mix(vec3(.30,.27,.22),c*pow(b,2.2),smoothstep(.010,.030,m));c=mix(c,av*(.95+.10*n3(p*1.3)),smoothstep(.25,.75,lw));g=.02;}
  else if(mt<7.5){c*=.72+.34*n3(p*2.1)+.16*n3(p*17.);g=.06;}
  else if(mt<8.5){c*=.93+.12*n3(p*7.);g=.10;c+=c*pow(1.-max(dot(n,v),0.),3.)*.35;}
  else if(mt<9.5){c*=.8+.3*n3(p*11.);g=.18;}
@@ -216,6 +216,8 @@ void main(){if(uCut<90.&&wp.x>-2.2&&wp.x<44.2&&wp.z>-2.2&&wp.z<33.){if(wp.y>uCut
  else if(mt<20.5){if(mod(floor(gl_FragCoord.x)+2.*floor(gl_FragCoord.y),4.)>.5)discard;c*=.8;g=0.;}
  else if(mt<21.5){float b=st.x,f1=n3(p*5.3),f2=n3(p*15.),f3=n3(p*38.),e=b+(f1-.5)*.34*smoothstep(0.,.2,b);c*=.93+.12*f2;c=mix(c,vec3(.50,.115,.075)*(.8+.4*f2),smoothstep(.06,.26,e)*.82);float bl=smoothstep(.60,.72,f2)*smoothstep(.26,.36,e)*(1.-smoothstep(.55,.68,e));c=mix(c,vec3(.60,.30,.20),bl*.8);n=normalize(n+(vec3(n3(p*15.+.3),n3(p*15.+7.),n3(p*15.+13.))-.5)*bl*1.1);g=.10+.55*smoothstep(.26,.40,e)*(1.-smoothstep(.56,.70,e));c=mix(c,mix(vec3(.46,.33,.22),vec3(.24,.12,.07),f1)*(.7+.5*f2),smoothstep(.55,.72,e));c=mix(c,vec3(.022,.017,.015)*(.6+f3),smoothstep(.72,.92,e+(f2-.5)*.4));}
  else if(mt<22.5){c*=.55+.9*n3(p*19.);g=.85;env=.12;}
+ else if(mt<23.5){vec2 q=abs(n.y)>.7?wp.xz:abs(n.x)>.7?wp.zy:wp.xy;float lw=max(length(vec2(dFdx(q.y),dFdy(q.y)))/.667,length(vec2(dFdx(q.x),dFdy(q.x)))/1.333),rw=floor(q.y/.667);q.x+=mod(rw,2.)*.6665;vec2 f=abs(fract(q/vec2(1.333,.667))-.5)*vec2(1.333,.667);float m=min(.6665-f.x,.3335-f.y);c*=(.88+.12*h3(vec3(floor(q.x/1.333),rw,3.))+.08*n3(p*3.))*mix(mix(.55,1.,smoothstep(.01,.045,m)),.95,smoothstep(.2,.6,lw));g=.04;}
+ else if(mt<24.5){float x=abs(n.y)>.7?wp.x:abs(n.x)>.7?wp.z:wp.x,lw=length(vec2(dFdx(x),dFdy(x))),r=abs(fract(x)-.5);c*=(.90+.12*n3(p*vec3(.6,.12,.6)))*mix(mix(1.,1.16,1.-smoothstep(.07,.13,r))*mix(.42,1.,smoothstep(0.,.05,abs(r-.12))),.95,smoothstep(.3,.9,lw));g=.5;env=.16;}
  if(uSnow>0.&&ins<.5&&no.y>.6)c=mix(c,vec3(.76,.79,.84),smoothstep(.1,.5,uSnow*1.3-n3(p*1.7)*.6));
  float ck;c=burnt(c,ch,vec2(p.x+p.z*.7,p.y+p.z*.35)*1.3,uN,ck);float kk=smoothstep(.15,.6,ch);g*=1.-kk;env*=1.-kk;
  vec3 sp;c*=lit(wp,n,ins,g,sp);if(env>0.){vec3 r=reflect(-v,n);float fr=.12+.88*pow(1.-max(dot(n,v),0.),4.);vec3 k=ins>.5?uIn*vec3(.75,.73,.7)*(.5+.5*r.y):envm(r);if(mt>10.5&&mt<11.5)c=c*.20+k*L3(co)*(ins>.5?.75:.95)*env*1.1;else c=mix(c,k,clamp(env*fr*(ins>.5?1.:1.25),0.,1.));}
@@ -376,7 +378,7 @@ function mesh(a){let n=0;const d=a.vd_,q=(i,j)=>{const U=i/a.nx,Y=j/a.ny,b=pt(a,
   for(let j=0;j<a.ny;j++)for(let i=0;i<a.nx;i++){q(i,j);q(i+1,j);q(i+1,j+1);q(i,j);q(i+1,j+1);q(i,j+1)}gl.bindBuffer(gl.ARRAY_BUFFER,a.vb);gl.bufferSubData(gl.ARRAY_BUFFER,0,d)}
 
 /* ---------- solid shapes: boxes with eased edges, cylinders, ellipsoids, rings, side profiles ---------- */
-const BST=12,MATS={paint:0,wx:1,wy:2,wz:3,cloth:4,metal:5,brick:6,stone:7,skin:8,rubber:9,glass:10,chrome:11,straw:12,lap:13,shg:14,leaf:15,dec:16,decm:17,plt:18,trm:19,ghost:20,flesh:21,wound:22};
+const BST=12,MATS={paint:0,wx:1,wy:2,wz:3,cloth:4,metal:5,brick:6,stone:7,skin:8,rubber:9,glass:10,chrome:11,straw:12,lap:13,shg:14,leaf:15,dec:16,decm:17,plt:18,trm:19,ghost:20,flesh:21,wound:22,blk:23,rib:24};
 function boxBuf(verts){const b={d:F32(verts*BST),n:0,vao:gl.createVertexArray(),vb:gl.createBuffer()};gl.bindVertexArray(b.vao);gl.bindBuffer(gl.ARRAY_BUFFER,b.vb);gl.bufferData(gl.ARRAY_BUFFER,b.d.byteLength,gl.DYNAMIC_DRAW);for(let k=0;k<4;k++){gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,3,gl.FLOAT,false,BST*4,k*12)}return b}
 let MT=0,RR=0; // material and edge radius for the shapes that follow
 const FACES=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].map(n=>{const a=Math.abs(n[0])?[0,1,0]:Math.abs(n[1])?[0,0,1]:[1,0,0],b=[n[1]*a[2]-n[2]*a[1],n[2]*a[0]-n[0]*a[2],n[0]*a[1]-n[1]*a[0]];return{n,a,b}});

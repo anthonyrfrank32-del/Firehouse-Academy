@@ -42,6 +42,9 @@ const setSave=(k,s)=>{try{s?sessionStorage.setItem('bsfl_set',JSON.stringify({k,
 const X_=H=>H.x1>8?H.x1:14;
 // the building as picked: same plan, different bones
 function setApply(H,s){const o={...H},R=FRM[s.rf];if(s.bsm!=='none'&&BSPEC[H.k])addBase(o,H.k,s.bsm==='fin');o.cons=[R.cons];if(H.two)o.over=Math.max(0,s.fl-2);if(H.two&&H.roof==='flat'&&!o.over&&H.over)o.over=0;if(s.occ==='vac')o.vacant=1;else if(H.vacant)o.vacant=0;
-  if(s.occ==='vac'&&!H.vacant){const f0=o.furn;o.furn=()=>{let n=0;return f0().filter(([d])=>{const D=typeof d==='string'?null:d;return D&&(D.metal||/Stair|Counter|tub|Rack|rack/i.test(D.n||''))||n++%4===0}).concat([['trash',2,0,2],['bags',X_(H)-4,0,2],['mattress',2,0,18]])}}
+  if(s.occ==='occ'&&H.k==='vac')o.furn=BLDS.frame.furn;
+  if(s.occ==='vac'&&!H.vacant){const f0=o.furn;o.furn=()=>{let n=0;const l=f0().filter(([d])=>{const D=typeof d==='string'?null:d;return D&&(D.metal||/Stair|Counter|tub|Rack|rack/i.test(D.n||''))||n++%4===0});return[...l,...fitIn(H,l,[['trash',2,2],['bags',X_(H)-4,2],['mattress',2,18]])]}}
   if(H.ex){const w=H.ex.w,soft=w==='siding'||w==='wood'||w==='metal';let ex={...H.ex};if((s.ty===3||s.ty===4)&&w!=='brick'&&w!=='block')ex={...ex,w:'brick',c:'#8a4a3a'};else if(s.ty===1&&soft)ex={...ex,w:'stucco',c:'#bdb8ac'};else if(s.ty===2&&(w==='siding'||w==='wood'))ex={...ex,w:H.roof==='flat'?'block':'metal',c:'#a9b0b3'};else if(s.ty===5&&w==='block')ex={...ex,w:'siding',c:'#b9b3a2'};o.ex=ex}
+  // the four first buildings have no outside material of their own, so a different type needs one
+  else if(H.k!=='house'){const g=H.k==='apt'||H.k==='barn';o.ex=s.ty===5?g?null:{w:'siding',c:'#b9b3a2'}:!g?null:s.ty===2?{w:'metal',c:'#a9b0b3'}:s.ty===1?{w:'block',c:'#b3afa6'}:{w:'brick',c:'#8a4a3a'};if(!o.ex)delete o.ex}
   return o}
