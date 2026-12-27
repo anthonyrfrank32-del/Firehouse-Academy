@@ -3,12 +3,12 @@ const hideUp=y=>TWO&&camM==='lab'&&cutLv===1&&y>6.4;let cutLv=1; // which floor 
 const RAYM=900;let lookQ=null;const lookAtQ=(x,z,o={})=>{if(camM==='in'||teach.on)return;lookQ={tx:clamp(x,-110,190),tz:clamp(z,-40,105),t:1.6,...o}};
 
 /* ---------- puffs: smoke, steam and flame leaving the house, flame inside ---------- */
-const puffs=[];let nFire=0,nSmoke=0;const extL=[];
-function puff(k,x,y,z,vx,vy,vz,sz,gr,life,al,den,ins,heat,br){if(k===1?nFire>420:nSmoke>700)return;k===1?nFire++:nSmoke++;
+const puffs=[],puffCap=small_?420:620;let nFire=0,nSmoke=0;const extL=[];
+function puff(k,x,y,z,vx,vy,vz,sz,gr,life,al,den,ins,heat,br){if(k===1?nFire>puffCap:nSmoke>700)return;k===1?nFire++:nSmoke++;
   const q_={k,x,y,z,vx,vy,vz,sz,gr,l:0,ml:life,al,den,ins,br:clamp((br||0)*.45,0,.45),h:heat||0,r:rnd(6.28),vr:rnd(.7,-.7),ox:Math.random(),oy:Math.random(),d:0};puffs.push(q_);return q_}
 function holePx(a,k){const U=k%a.w,Y=k/a.w|0;for(let t=0;t<9;t++){const x=U*PP+Math.random()*PP|0,y=Y*PP+Math.random()*PP|0,j=y*a.mw+x;if(a.mask[j*2]&&!a.vd[j]&&(!a.cov[j]||covs[a.cov[j]].open))return pt(a,(x+.5)/PP,(y+.5)/PP)}return null}
 function plume(dt){
-  const wx=Math.sin(windDir)*wind*.45,wz=-Math.cos(windDir)*wind*.45;extL.length=extF.length=0;vehGlow();acadGlow();
+  const wx=Math.sin(windDir)*wind*.45,wz=-Math.cos(windDir)*wind*.45;extL.length=extF.length=0;vehGlow();acadGlow();if(OWN)evGlow();
   for(const a of panels){if(!a.ext)continue;let fl=0,lx=0,ly=0,lz=0;const N=a.N,n=a.w*a.h;
     for(let k=0;k<n;k++){const o=a.open[k],i=a.ia[k];if(o<=.01||i<0)continue;const q=wo[i];if(q<.25)continue;
       const m=Math.min(1,o*2.6)*Math.min(q,14);
@@ -147,7 +147,7 @@ let pud=[1,1,1];
 function usePlace(){const h=hit,d=STUFF[item];if(!h)return;if(h.ground||h.ex||h.tr||h.a&&h.a.kind!=='floor'&&h.a.kind!=='dry')return say('Tap a floor inside the house.','pf',3);const w_=Math.max(...d.b.map(b=>b[0]+b[3])),e=Math.max(...d.b.map(b=>b[2]+b[5])),x=clamp(h.p[0]-w_/2,.6,41.4-w_),z=clamp(h.p[2]-e/2,.3,25.7-e);if(objs.length>40)return say('Fuel load limit reached. Reset to clear.');addObj(d,x,Math.max(0,h.p[1]),z);bang(.2,220);say(d.n+' placed.')}
 function line_(id,sel,n,g,dt,acc){const t=TOOLS.find(q=>q.id===id),[k,,gpm]=t.tips[sel],fg=k==='fog',sb=k==='sb',rate=t.can?46:Math.min(190,gpm*.52),hv=t.can?.62:clamp(gpm/60/rate/.032,1,2.7);if(t.can){if(can<=0){say('The can is empty. Tap Refill.','ce',4);return}can=Math.max(0,can-gpm/60*dt);if(can<=0){ptr.on=false;trayFor(t);say('The can is empty. Tap Refill.')}}gallons+=gpm/60*dt;acc.e+=rate*dt;
   while(acc.e>1){acc.e--;if(drops.length>620)break;const sp=t.can?(fg?34:52):(fg?48:sb?96:80)*(gpm>450?1.2:1),sc=t.can?(fg?.17:.012):fg?.21:sb?.0045:.013,dx=g[0]-n[0],dy=g[1]-n[1],dz=g[2]-n[2],L_=Math.hypot(dx,dy,dz)||1,tt=L_/sp,j=()=>rnd(sc,-sc)*sp,f=Math.random()*dt;
-    drops.push({x:n[0]+dx/L_*sp*f,y:n[1]+dy/L_*sp*f,z:n[2]+dz/L_*sp*f,vx:dx/tt+j(),vy:dy/tt+16*tt+j(),vz:dz/tt+j(),m:t.can?.24:(fg?.72:sb?1.02:.86)*Math.sqrt(hv),can:t.can,k:fg?1:0,l:2.6,e:0,cap:(fg?6800:5600)*hv*(curFoam?1.4:1),big:t.big||sb&&gpm>200,sb,g:gpm/60/rate,fm:curFoam})}}
+    drops.push({ev:curEv,x:n[0]+dx/L_*sp*f,y:n[1]+dy/L_*sp*f,z:n[2]+dz/L_*sp*f,vx:dx/tt+j(),vy:dy/tt+16*tt+j(),vz:dz/tt+j(),m:t.can?.24:(fg?.72:sb?1.02:.86)*Math.sqrt(hv),can:t.can,k:fg?1:0,l:2.6,e:0,cap:(fg?6800:5600)*hv*(curFoam?1.4:1),big:t.big||sb&&gpm>200,sb,g:gpm/60/rate,fm:curFoam})}}
 const mainE={e:0};
 function hose(dt){for(const q of pins)line_(q.id,q.sel,q.n,q.g,dt,q);const t=TL();if(!t.tips||!ptr.on)return;const n=nozzle(),g=hit?hit.p:[0,1,2].map(k=>eye[k]+rayD[k]*60);lastAim={id:t.id,n,g};curFoam=t.can?null:pFoam;line_(t.id,tipSel[t.id],n,g,dt,mainE);curFoam=null}
 function lockLine(){if(!lastAim||lastAim.id!==tool)return say('Flow the line on a target first, then lock it.');if(pins.length>2)return say('Three lines are already locked.');const t=TL();pins.push({id:tool,sel:tipSel[tool],n:lastAim.n.slice(),g:lastAim.g.slice(),e:0});say(t.n+' locked on that spot. Pick another tool and keep working.')}

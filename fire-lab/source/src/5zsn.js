@@ -11,7 +11,7 @@ function sndVoice(key,k,v,pan,rate=1){let s=SNV.get(key);if(s&&s.k!==k){sndStop(
   const t=ac.currentTime;s.g.gain.setTargetAtTime(v,t,k==='horn'?.02:.12);s.f.frequency.setTargetAtTime(2200+9000*Math.min(1,v*3.2),t,.2);s.p?.pan.setTargetAtTime(clamp(pan,-.85,.85),t,.15);s.o.playbackRate.setTargetAtTime(rate,t,.3);s.seen=frameN}
 function sndStop(key,q){const s=SNV.get(key);if(!s)return;SNV.delete(key);const t=ac.currentTime,c=s.k==='q'&&!q;if(c)s.o.playbackRate.setTargetAtTime(.45,t,1.3);s.g.gain.cancelScheduledValues(t);s.g.gain.setTargetAtTime(0,t,c?1.1:s.k==='horn'?.03:.09);try{s.o.stop(t+(c?5:.6))}catch{}}
 // what each rig runs until you pick something else
-const SRD={eng:['wail',1],en2:['yelp',1],en3:['wail',1],lad:['pc',1],res:['wail',1],ten:['wail',0],tn2:['yelp',0],bc:['yelp',0],med:['wail',0],me2:['yelp',0]};
+const SRD={eng:['wail',1],en2:['yelp',1],en3:['wail',1],lad:['pc',1],res:['wail',1],ten:['wail',0],tn2:['yelp',0],bc:['yelp',0],med:['wail',0],me2:['yelp',0],bru:['yelp',0]};
 const sirK=r=>r.srn??SRD[r.k]?.[0]??'wail',sirQ=r=>!isMed(r)&&(r.fq??!!SRD[r.k]?.[1]);
 function sirenTick(){if(!ac)return;const run=sound&&!paused&&!OW.menu&&!teach.on;if(run&&rigs.some(r=>r.siren||r.hrn>0||r.fqOn))sndLoad();const seen=new Set();
   if(run){const L_=rigs.filter(r=>r.st!=='away'&&(r.siren||r.fqOn||r.hrn>0)).map(r=>{const dx=r.x-orb.tx,dz=r.z-orb.tz;return{r,d:Math.hypot(dx,dz),px:(dx*Math.cos(orb.yaw)-dz*Math.sin(orb.yaw))/Math.max(60,pzF*RW*.6)}}).sort((a,b)=>a.d-b.d).slice(0,small_?3:5);

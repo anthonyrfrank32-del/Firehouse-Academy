@@ -7,13 +7,13 @@ const FLK={v0:{r:.0046},v1:{r:.0031},v2:{r:.0031},j3:{r:.0027},bow:{r:.0027},bar
 const FSEG=[];if(TWO)for(let k=0;k<21;k++)for(const h of[0,1])FSEG.push({k,h,s:1,sag:0,down:false,L:.3});
 const segAt=(x,z)=>TWO?FSEG[clamp(x/2|0,0,20)*2+(z>=13?1:0)]:null,segM=q=>q.s-q.L;
 function floorReset(){for(const q of FSEG){q.s=HOUSE.vacant?.86:1;q.sag=0;q.down=false;q.L=.3}ignT=null;FWT=0}
-let ignT=null,FWT=0;
-function floorStep(dt){if(!TWO)return;const R_=FLK[RK],C_=P.ceil,men=typeof teams==='undefined'?[]:allMen();let bad=0;
+let ignT=null,FWT=0,weakN=0;
+function floorStep(dt){if(!TWO)return;const R_=FLK[RK],C_=P.ceil,men=typeof teams==='undefined'?[]:allMen();let bad=0;weakN=0;
   for(const q of FSEG){if(q.down)continue;const x0=q.k*2,z0=q.h*13;let tu=0,ta=0,M=0,C=0,w=0,n=0;for(let z=z0;z<z0+13;z+=2)for(let x=x0;x<x0+2;x++){const j=(25-z)*42+x,i=at(x,7,z);tu+=T[i];ta+=T[i+SY];M+=clamp(C_.M[j]/C_.M0,0,1);C+=C_.C[j];w+=Math.min(1,C_.W[j]);n++}tu/=n;ta/=n;M/=n;C/=n;w/=n;
     const h=clamp((tu-170)/330,0,1.25)+clamp((ta-260)/600,0,.35),pr=.25+.75*(1-M);if(h>0&&R_.r)q.s=Math.max(0,q.s-R_.r*h*pr*(1-.85*w)*dt);
     let L=.3+(SET.fuel==='heavy'?.07:SET.fuel==='light'?-.04:0);for(const m of men)if(m.lv&&Math.abs(m.x-x0-1)<1.6&&m.z>=z0&&m.z<z0+13)L+=.035;L+=Math.min(.2,FWT/9000);q.L=L;const g=segM(q);
-    if(g<.28){bad++;q.sag=Math.min(1,q.sag+dt*.05);if(h>0&&Math.random()<dt*.05)ping();const r=HOUSE.rooms.find(r=>!r.attic&&x0+1>=r.x0&&x0+1<r.x1&&z0+6>=r.z0&&z0+6<r.z1);say(g<.12?`Floor over the ${r?r.n.toLowerCase():'fire'} is about to go. Nobody on it, nobody under it.`:`Floor over the ${r?r.n.toLowerCase():'fire'} is getting soft and sagging.`,'fs'+(g<.12),40,g<.12?3:2);
-      if(g<.16&&AUTO&&!(BM.uc!=null&&hrrS<.15&&simT-BM.uc>15))for(const t of men.length?teams:[]){const m=t.men[0];if(!m||['ems','drv','cmd','may','off','rit'].includes(t.kd)||t.o?.k==='move'||!inside(m))continue;if(Math.abs(m.x-x0-1)<3&&m.z>z0-2&&m.z<z0+15&&!(t.fsT>simT)){t.fsT=simT+25;if(t.o?.q?.tow)continue;say(`Command to ${t.n}: the floor is going. Back out now.`,'fb'+t.id,20,3);give(t,{k:'move',x:clamp(8+t.no*6,4,40),z:44});t.auto=true}}}
+    if(g<.2)weakN++;if(g<.28){bad++;q.sag=Math.min(1,q.sag+dt*.05);if(h>0&&Math.random()<dt*.05)ping();const r=HOUSE.rooms.find(r=>!r.attic&&x0+1>=r.x0&&x0+1<r.x1&&z0+6>=r.z0&&z0+6<r.z1);say(g<.12?`Floor over the ${r?r.n.toLowerCase():'fire'} is about to go. Nobody on it, nobody under it.`:`Floor over the ${r?r.n.toLowerCase():'fire'} is getting soft and sagging.`,'fs'+(g<.12),40,g<.12?3:2);
+      if(g<.16&&AUTO&&!(BM.uc!=null&&hrrS<.15&&simT-BM.uc>15))for(const t of men.length?teams:[]){const m=t.men[0];if(!m||['ems','drv','cmd','may','off','rit'].includes(t.kd)||t.o?.k==='move'||!inside(m))continue;if(Math.abs(m.x-x0-1)<3&&m.z>z0-2&&m.z<z0+15&&!(t.fsT>simT)){t.fsT=simT+25;if(t.o?.q?.tow)continue;say(`Command to ${t.n}: the floor is going. Back out now.`,'fb'+t.id,20,3);give(t,{k:'move',x:clamp(8+t.no*6,4,40),z:44});t.auto=true;t.noUp=simT+60}}}
     if(g<=0)floorDown(q)}
   if(bad>7)pullOut('Command: floors are failing. All crews out. Going defensive.')}
 function floorDown(q){if(q.down)return;q.down=true;q.s=0;const C_=P.ceil,x0=q.k*2,z0=q.h*13,z1=z0+13,big=small_?1:2,r=HOUSE.rooms.find(r=>!r.attic&&x0+1>=r.x0&&x0+1<r.x1&&z0+6>=r.z0&&z0+6<r.z1);
