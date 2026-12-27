@@ -388,7 +388,7 @@ function sidebar(){
  h('div',{class:'side-label'},'Workspace'),
  item('Dashboard','home',()=>go('home'),ui.view==='home'),
  item('Departments','departments',()=>go('depts'),ui.view==='depts'),
- item('Members','members',()=>go('members'),ui.view==='members'),item('Training Workshop','training',()=>go('workshop'),ui.view==='workshop'),h('a',{class:'side-btn',href:'/community'},dashIcon('members'),'Community Wall'),h('a',{class:'side-btn',href:'https://bloxsolutions-firelab.up.railway.app/',target:'_blank',rel:'noopener'},dashIcon('fire'),'Fire Lab'),
+ item('Members','members',()=>go('members'),ui.view==='members'),item('Training Workshop','training',()=>go('workshop'),ui.view==='workshop'),h('a',{class:'side-btn',href:'/community'},dashIcon('members'),'Community Wall'),h('a',{class:'side-btn',href:'https://project-fireground.up.railway.app/',target:'_blank',rel:'noopener'},dashIcon('fire'),'Project Fireground'),
  item('My certifications / account security','cert',()=>openProfile(uid),ui.view==='profile'),
  h('div',{class:'side-label'},'Department tools'),
  mine.length?sel('active-department',mine.map(m=>[m.deptId,S.depts[m.deptId].name]),d,{'aria-label':'Active department',onchange:e=>{ui.deptId=e.target.value;openDept(ui.deptId,'overview')}}):null,
