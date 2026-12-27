@@ -3,7 +3,7 @@
    window. Lived-in, hoarding or vacant.
    ===================================================================== */
 const COVS={glass:{n:'Glass',lim:()=>rnd(115,80),k:1},plexi:{n:'Plexiglas',lim:()=>rnd(56,40),k:2.6},board:{n:'Plywood',lim:()=>rnd(300,230),k:2.6}};
-let winT='glass',cont='norm',covK='board';
+let winT=BT==='burn'?'board':'glass',cont='norm',covK='board';
 function coverW(q,t){q.cv=t;q.lim=COVS[t].lim();q.s0??=q.str;q.str=q.s0*COVS[t].k;q.hp=t==='board'?3:t==='plexi'?4:1;q.ck=0;q.cl=[];q.heat=0;if(q.open&&t!=='glass'){q.open=false;touch(P[q.p])}}
 function tapCover(){const h=cast(...ray(),200,{els:true}),q=h?.el;if(!q?.win){const w_=h?.a&&wins.find(e=>P[e.p]===h.a&&h.u>e.u0-.6&&h.u<e.u1+.6&&h.v>e.v0-.6&&h.v<e.v1+.6);if(!w_)return say('Tap a window.');return tapSet(w_)}tapSet(q)}
 const tapSet=q=>{covSel[q.n]=covK;q.open=false;touch(P[q.p]);coverW(q,covK);q.soot=0;bang(covK==='board'?.5:.25,covK==='board'?420:900);say({board:`${q.n} is boarded up. No light in, and no easy way out.`,plexi:`${q.n} now has Plexiglas. It shrugs off a hook, but it softens and drops out with heat.`,glass:`${q.n} is glass again.`}[covK])};

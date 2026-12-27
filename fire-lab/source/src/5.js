@@ -8,7 +8,7 @@ function puff(k,x,y,z,vx,vy,vz,sz,gr,life,al,den,ins,heat,br){if(k===1?nFire>420
   const q_={k,x,y,z,vx,vy,vz,sz,gr,l:0,ml:life,al,den,ins,br:clamp((br||0)*.45,0,.45),h:heat||0,r:rnd(6.28),vr:rnd(.7,-.7),ox:Math.random(),oy:Math.random(),d:0};puffs.push(q_);return q_}
 function holePx(a,k){const U=k%a.w,Y=k/a.w|0;for(let t=0;t<9;t++){const x=U*PP+Math.random()*PP|0,y=Y*PP+Math.random()*PP|0,j=y*a.mw+x;if(a.mask[j*2]&&!a.vd[j]&&(!a.cov[j]||covs[a.cov[j]].open))return pt(a,(x+.5)/PP,(y+.5)/PP)}return null}
 function plume(dt){
-  const wx=Math.sin(windDir)*wind*.45,wz=-Math.cos(windDir)*wind*.45;extL.length=extF.length=0;vehGlow();
+  const wx=Math.sin(windDir)*wind*.45,wz=-Math.cos(windDir)*wind*.45;extL.length=extF.length=0;vehGlow();acadGlow();
   for(const a of panels){if(!a.ext)continue;let fl=0,lx=0,ly=0,lz=0;const N=a.N,n=a.w*a.h;
     for(let k=0;k<n;k++){const o=a.open[k],i=a.ia[k];if(o<=.01||i<0)continue;const q=wo[i];if(q<.25)continue;
       const m=Math.min(1,o*2.6)*Math.min(q,14);
@@ -154,7 +154,7 @@ function lockLine(){if(!lastAim||lastAim.id!==tool)return say('Flow the line on 
 /* ---------- camera ---------- */
 let nearD=.12,eye=[0,0,0],FW=[0,0,-1],RT=[1,0,0],UP=[0,1,0],tx=.5,ty=.4,rayD=[0,0,-1];const VP=F32(16);
 const VZ=OVER?1.55:TWO?1.18:1,VY=OVER?12:TWO?6.6:4.6;const orb={yaw:-.42,pit:.5,z:(innerWidth<1100?1.05:1.4)*VZ,tx:21,ty:VY,tz:13},walk={x:21,y:5.4,z:22,yaw:0,pit:0,fly:null},stick={x:0,y:0},stick2={x:0,y:0},mv_=[0,0,0];
-function camera(dt){PXA=PIX&&camM!=='in';
+function camera(dt){PXA=PIX&&(camM!=='in'||!teach.on);
   const as=RW/RH;if(camM==='in'){
     if(walk.fly){const f=walk.fly;f.t=Math.min(1,f.t+dt*1.7);const k=f.t*f.t*(3-2*f.t);for(const q of['x','y','z','yaw','pit'])walk[q]=lerp(f.a[q],f.b[q],k);if(f.t>=1)walk.fly=null}
     const mx=stick.x+(keys.d?1:0)-(keys.a?1:0),mz=stick.y+(keys.w?1:0)-(keys.s?1:0),my=(keys.e||vy>0?1:0)-(keys.q||vy<0?1:0),run=keys.shift?2.2:1,k_=1-Math.exp(-dt*9);
@@ -198,7 +198,7 @@ function nozModel(b,n,g,big,tip,gun,on,now,z){const nm=v_=>{const l=Math.hypot(.
 function dyn(dt,now){const b=live;b.n=0;b.ov=0;gdDraw(b);boardDraw(b);
   for(const d of doors){const a=P[d.p];if(d.gl||d.barn){doorX(b,d);continue}if(d.gone||a.gh)continue;const wd=d.u1-d.u0,o=pt(a,d.u0,0),U=sc(a.U,1/a.lu);let D=U;if(d.open){const s=a.N.map(k=>-k);D=[U[0]*.12+s[0]*.99,0,U[2]*.12+s[2]*.99]}const nn=[D[2],0,-D[0]],ins=d.open||a.ax?1:0,ch=d.char||0,C=hex(d.c),O=(x,y,z)=>[o[0]+D[0]*x+nn[0]*z-a.N[0]*.06,y,o[2]+D[2]*x+nn[2]*z-a.N[2]*.06];RR=.02;MT=0;obb(b,O(wd/2,3.4,0),sc(D,wd/2-.02),[0,3.38,0],sc(nn,.075),C,ch,ch*500,ins);
     for(const z of[-.085,.085])for(const x of[.27,.73])for(const[y,h]of[[1.35,.85],[3.35,.75],[5.35,.85]]){RR=.05;obb(b,O(wd*x,y,z),sc(D,wd*.155),[0,h,0],sc(nn,.022),C,ch,ch*500,ins)}RR=0;MT=MATS.chrome;for(const z of[-1,1]){cyl(b,O(wd-.28,3.15,z*.07),O(wd-.28,3.15,z*.26),.05,.05,HX.steel,ch,0,ins,8);cyl(b,O(wd-.24,3.15,z*.26),O(wd-.66,3.15,z*.26),.045,.045,HX.steel,ch,0,ins,8)}MT=0}
-  for(const q of wins){const a=P[q.p];if(a.gh||q.open||q.cv!=='board')continue;const m=(q.u0+q.u1)/2,y=(q.v0+q.v1)/2,U=sc(a.U,1/a.lu),c1=pt(a,m,y),N_=a.N,ch=clamp((q.heat||0)/q.lim,0,1),O=(x,v_,d)=>[c1[0]+U[0]*x+N_[0]*d,c1[1]+v_,c1[2]+U[2]*x+N_[2]*d];MT=MATS.wx;obb(b,O(0,0,.16),sc(U,(q.u1-q.u0)/2+.28),[0,(q.v1-q.v0)/2+.28,0],sc(N_,.035),hex('#a3835a'),ch,ch*380);for(const e of[-1,1])obb(b,O(0,e*(q.v1-q.v0)*.27,.24),sc(U,(q.u1-q.u0)/2+.1),[0,.15,0],sc(N_,.06),hex('#7f6240'),ch,ch*380);MT=MATS.metal;for(const e of[-1,1])for(const f of[-1,1])obb(b,O(f*(q.u1-q.u0)*.36,e*(q.v1-q.v0)*.27,.32),sc(U,.06),[0,.06,0],sc(N_,.03),HX.steel);MT=0}
+  for(const q of wins){const a=P[q.p];if(a.gh||q.open||q.cv!=='board')continue;const m=(q.u0+q.u1)/2,y=(q.v0+q.v1)/2,U=sc(a.U,1/a.lu),c1=pt(a,m,y),N_=a.N,ch=clamp((q.heat||0)/q.lim,0,1),O=(x,v_,d)=>[c1[0]+U[0]*x+N_[0]*d,c1[1]+v_,c1[2]+U[2]*x+N_[2]*d];MT=BT==='burn'?MATS.metal:MATS.wx;obb(b,O(0,0,.16),sc(U,(q.u1-q.u0)/2+.28),[0,(q.v1-q.v0)/2+.28,0],sc(N_,.035),hex(BT==='burn'?'#747b7f':'#a3835a'),ch,ch*380);for(const e of[-1,1])obb(b,O(0,e*(q.v1-q.v0)*.27,.24),sc(U,(q.u1-q.u0)/2+.1),[0,.15,0],sc(N_,.06),hex(BT==='burn'?'#4d5357':'#7f6240'),ch,ch*380);MT=MATS.metal;for(const e of[-1,1])for(const f of[-1,1])obb(b,O(f*(q.u1-q.u0)*.36,e*(q.v1-q.v0)*.27,.32),sc(U,.06),[0,.06,0],sc(N_,.03),HX.steel);MT=0}
   for(const q of wins){const a=P[q.p];if(a.gh||q.open)continue;const m=(q.u0+q.u1)/2,y=(q.v0+q.v1)/2,U=sc(a.U,1/a.lu);const c1=pt(a,m,y);MT=0;RR=.02;const w_=(q.u1-q.u0)/2,h_=(q.v1-q.v0)/2,Nn=a.N;for(const e of[-h_+.07,0,h_-.07])obb(b,[c1[0]-Nn[0]*.05,c1[1]+e,c1[2]-Nn[2]*.05],sc(U,w_),[0,e?.07:.085,0],sc(Nn,.08),HX.wht);const cl_=q.u1-q.u0>5?[-w_+.06,-1.2,1.2,w_-.06]:[-w_+.06,w_-.06];for(const e of cl_)obb(b,[pt(a,m+e,y)[0]-Nn[0]*.05,y,pt(a,m+e,y)[2]-Nn[2]*.05],sc(U,.065),[0,h_,0],sc(Nn,.08),HX.wht);RR=0;for(const e of q.u1-q.u0>5?[-2.35,0,2.35]:[0])obb(b,[pt(a,m+e,y)[0]-Nn[0]*.03,y+h_/2,pt(a,m+e,y)[2]-Nn[2]*.03],sc(U,.025),[0,h_/2,0],sc(Nn,.03),HX.wht)}
   medGear(b,now);
   if(debDirty)debBuild();for(const q of chunks)if(!q.rest)chunkDraw(b,q,cellAt(q.x,Math.max(.1,q.y),q.z)>=0?1:0);drawFans(b,now);drawUtil(b);
@@ -212,7 +212,7 @@ function dyn(dt,now){const b=live;b.n=0;b.ov=0;gdDraw(b);boardDraw(b);
     else if(tool==='hook'){obb(b,o(2.4,-2),[0,1,2].map(j=>(RT[j]*1.2-UP[j])*1.9*k),[0,1,2].map(j=>(RT[j]+UP[j]*1.2)*.07*k),sc(FW,.1*k),HX.yel);bx(o(.1,.05),.3,.09,.09,HX.steel);bx(o(-.2,-.2),.08,.3,.09,HX.steel)}
     else if(tool==='place'&&hit.p[1]<4){const d=STUFF[item];for(const q of d.b)obb(b,[p_[0]-1.6+q[0]+q[3]/2,p_[1]+2+q[1]+q[4]/2+Math.sin(now*3)*.15,p_[2]-1+q[2]+q[5]/2],[q[3]/2,0,0],[0,q[4]/2,0],[0,0,q[5]/2],hex(q[6]))}}
   {const q=cutQ[0],tn=q?q.tool:tool;if(q||(tool==='k12'||tool==='saw')&&hit?.a&&(ptr.seen||ptr.on)&&hit.a.kind!=='floor'){const a=q?q.a:hit.a,o=q?pt(a,q.u,q.v):hit.p,s=(a.N[0]*(eye[0]-o[0])+a.N[1]*(eye[1]-o[1])+a.N[2]*(eye[2]-o[2]))>0?1:-1,j=sawS.busy>.5?.03:eng[tn]?.012:0,D=cut0&&!q&&cut0.B!==cut0.A?[0,1,2].map(k=>a.U[k]*(cut0.B[0]-cut0.A[0])+a.V[k]*(cut0.B[1]-cut0.A[1])):sawS.dir;sawModel(b,o.map(k=>k+rnd(j,-j)),Math.hypot(...D)>.01?D:a.U,sc(a.N,s),tn,eng[tn]?now:0)}}
-  drawRockets(b);propDraw(b);vehDraw(b,now);sysDraw(b,now);crewLive(b,now);teachLive(b);
+  drawRockets(b);stationLive(b);propDraw(b);vehDraw(b,now);sysDraw(b,now);crewLive(b,now);teachLive(b);
   if(typeof drawVics==='function')drawVics(b,now)}
 
 /* ---------- line and glass batch ---------- */
@@ -279,7 +279,7 @@ function draw(dt,now){
     // a streak: solid down the middle, nothing at the edges
     const tx=q.px-X*h,ty=q.py-Y*h,tz=q.pz-Z*h,cx=lerp(tx,q.x,.68),cy=lerp(ty,q.y,.68),cz=lerp(tz,q.z,.68);for(const s of[-1,1]){const lx=cx+a*s,ly=cy+c_*s,lz=cz+e*s;W_(tx,ty,tz,0);W_(cx,cy,cz,k);W_(lx,ly,lz,0);W_(q.x+X*.12,q.y+Y*.12,q.z+Z*.12,0);W_(cx,cy,cz,k);W_(lx,ly,lz,0)}}
   sprayFx(now);
-  if(typeof wires==='function')wires();
+  if(typeof wires==='function'&&!ACAD())wires();
   const gn=fl.n;drawWx();const wn=fl.n;
   if(flowV)tracers(dt);cutPreview();const tn=fl.n;
   for(const q of sparks){const h=q.c[0]>.95&&q.c[2]<.8,f=h?clamp(q.l*1.6,.25,1):1,e=h?[1.5,.62*f+.18,.12*f]:q.c;fv(q.x-q.vx*.014,q.y-q.vy*.014,q.z-q.vz*.014,e[0],e[1],e[2],0);fv(q.x,q.y,q.z,e[0],e[1],e[2],h?.9*f:.8)}

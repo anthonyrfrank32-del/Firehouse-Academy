@@ -66,7 +66,7 @@ h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:60
   <div id="ticbox" hidden><div id="ticT">68°F</div><div id="ticbar"></div><span>Thermal imager</span></div>
   <p id="radio" role="status">Loading.</p>
   <div id="tags" aria-hidden="true"></div><div id="box" hidden></div><button id="flB" hidden>Floor 1</button><button id="boxB" aria-pressed="false" hidden>Box select</button>
-  <div id="hints"><span><kbd>RMB</kbd>Look</span><span><kbd>W A S D</kbd>Move</span><span><kbd>Q E</kbd>Down, up</span><span><kbd>Shift</kbd>Faster</span><span><kbd>L</kbd>Lock stream</span><span><kbd>F</kbd>Frame</span><span><kbd>Tab</kbd>Hide panels</span></div>
+  <div id="hints"><span><kbd>Drag</kbd>Slide</span><span><kbd>RMB</kbd>Turn</span><span><kbd>Wheel</kbd>Zoom</span><span><kbd>W A S D</kbd>Slide</span><span><kbd>Q E</kbd>Turn</span><span><kbd>L</kbd>Lock stream</span><span><kbd>F</kbd>Frame</span><span><kbd>Tab</kbd>Hide panels</span></div>
   <div id="stick" class="stk" aria-label="Move" hidden><b></b></div>
   <div id="stick2" class="stk" aria-label="Look" hidden><b></b></div>
   <div id="alt" hidden><button id="up" aria-label="Raise view">Stand</button><button id="dn" aria-label="Lower view">Crawl</button></div>
@@ -154,7 +154,7 @@ body{-webkit-user-select:none;user-select:none}input,textarea,[contenteditable]{
   <div id="roster" role="group" aria-label="Firefighters on this rig" hidden></div>
   <div id="more">
     <h2>View</h2>
-    <div class="seg" id="camSeg" role="group" aria-label="View"><button data-v="out" data-s="Out" aria-pressed="true">Exterior</button><button data-v="lab" data-s="Cut" aria-pressed="false">Cutaway</button><button data-v="in" aria-pressed="false">Walk</button></div>
+    <div class="seg" id="camSeg" role="group" aria-label="View"><button data-v="out" data-s="Out" aria-pressed="true">Exterior</button><button data-v="lab" data-s="Cut" aria-pressed="false">Cutaway</button></div>
     <div id="quick"><button id="ticB" aria-pressed="false">TIC</button><button id="flowB" aria-pressed="false">Flow</button><button id="xrB" data-s="Walls" aria-pressed="false" aria-label="See inside the walls">In walls</button><button id="emsB" aria-pressed="false">EMS</button></div>
     <div class="two tri3"><button id="frameB">House</button><button id="strB">Street</button><button id="siteB">Block on</button></div>
     <h2>Doors and windows</h2>
@@ -207,7 +207,7 @@ body{-webkit-user-select:none;user-select:none}input,textarea,[contenteditable]{
   <h2>Scene</h2>
   <p id="facts"></p>
   <div id="tree"></div>
-  <h2>Rooms <small>at the ceiling, tap to go in</small></h2>
+  <h2>Rooms <small>at the ceiling, tap to look in</small></h2>
   <div id="rooms" role="group" aria-label="Rooms: ceiling temperature and oxygen. Tap to go inside."></div>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="bxl" viewBox="0 0 48 52"><path d="M3 3h42v30L24 49.500 3 33z" fill="#1b1d1f" stroke="#f1f2f0" stroke-width="3" stroke-linejoin="round"/><path d="M11 21 24 11l13 10v12.500L24 42.500 11 33.500z" fill="#d3352a"/><path d="M24.500 17c.8 4.400 6 6.200 6 11.800 0 4-2.900 6.700-6.500 6.700s-6.500-2.600-6.500-6.300c0-2.700 1.600-4.300 2.700-6 .4 1.500 1.100 2.400 2.200 2.800-.4-3.600.2-6.500 2.100-9z" fill="#fff"/></symbol></svg>
@@ -252,7 +252,7 @@ body.intro .panel,body.intro #hints,body.intro #radio,body.intro .stk,body.intro
     <p id="iLive"><span>That fire is the simulator, running now.</span><button class="se" data-go="alarm">Send the crews</button></p>
   </div></section>
   <section class="b c" id="iMode"><div class="iw"><h2>Three ways to play</h2>
-    <div id="iMd"><article><h3>Emergency Response</h3><p>Create a call, dispatch the rigs and take command. Set up water, assign crews and get everyone out.</p><button class="pr" data-go="er">Create a call</button></article><article><h3>Training Mode</h3><p>15 fire behavior lessons with a live fire running beside each one. Built for a classroom screen.</p><button class="se" data-go="teach">Open the lessons</button></article><article><h3>Fire Lab</h3><p>Pick a building, how it is built, what it holds and where the fire starts. Then vent it, flow water and watch what changes.</p><button class="se" data-go="setup">Set up a building</button></article></div></div></section>
+    <div id="iMd"><article><h3>Emergency Response</h3><p>Create a call, dispatch the rigs and take command. Set up water, assign crews and get everyone out.</p><button class="pr" data-go="er">Create a call</button></article><article><h3>Training Mode</h3><p>15 fire behavior lessons with a live fire beside each one, plus a county fire academy with a burn building, drill tower and flashover container.</p><div class="iac"><button class="se" data-go="teach">Open the lessons</button><button class="se" data-go="bld:burn">Go to the Fire Academy</button></div></article><article><h3>Fire Lab</h3><p>Pick a building, how it is built, what it holds and where the fire starts. Then vent it, flow water and watch what changes.</p><button class="se" data-go="setup">Set up a building</button></article></div></div></section>
   <section class="b" id="iWhat"><div class="iw">
     <h2>What it does</h2><p class="sb">Every building is furnished and closed up. Fire, smoke, heat and air move through it on their own, and what you do changes what happens next.</p>
     <div id="iDo">

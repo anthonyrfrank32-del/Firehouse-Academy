@@ -9,12 +9,12 @@ const VPART={eng:{n:'Engine compartment',p:[0,2.3,5],q:1.1,ig:240,b:80},dash:{n:
 const VLINK=[['eng','dash',.5],['eng','fb',.8],['eng','t0',.62],['eng','t1',.62],['dash','fs',1],['fs','rs',.95],['rs','trk',.6],['trk','rb',.8],['t2','trk',.45],['t3','trk',.45],['t2','rs',.3],['t3','rs',.3],['t0','dash',.22],['t1','dash',.22],['fb','t0',.55],['fb','t1',.55],['rb','t2',.6],['rb','t3',.6],['pool','t2',.95],['pool','t3',.95],['pool','rb',.7],['pool','rs',.5],['bat','fs',.8],['bat','rs',.8],['bat','t0',.5],['bat','t1',.5],['bat','t2',.5],['bat','t3',.5]];
 const VGL=[['ws',[0,3.5,2.3]],['rg',[0,3.5,-3.6]],['s0',[2.4,3.4,1.2]],['s1',[-2.4,3.4,1.2]],['s2',[2.4,3.4,-1.7]],['s3',[-2.4,3.4,-1.7]]];
 const VCOL=['#7a2f2a','#2f4c6b','#858c91','#2a2d31','#9a9d9b','#4a5a48'];
-function vehAdd(x,z,yaw,o={}){const v={x,z,yaw,y:0,c:hex(VCOL[(x*7+z*3|0)%VCOL.length]),pt:{},gl:{},hood:0,hoodT:0,trunk:0,roof:0,drop:0,tilt:[0,0],ev:0,wg:0,lit:false,tank:1,horn:0,said:{},...o};for(const k in VPART)v.pt[k]={T:0,M:k==='pool'||k==='bat'&&!v.ev?0:1,F:0,C:0,W:0,pop:0};for(const[k]of VGL)v.gl[k]={h:0,st:0,l:rnd(1.25,.8)};VH.push(v);return v}
+function vehAdd(x,z,yaw,o={}){const v={x,z,yaw,y:0,c:hex(VCOL[Math.abs(x*7+z*3|0)%VCOL.length]),pt:{},gl:{},hood:0,hoodT:0,trunk:0,roof:0,drop:0,tilt:[0,0],ev:0,wg:0,lit:false,tank:1,horn:0,said:{},...o};for(const k in VPART)v.pt[k]={T:0,M:k==='pool'||k==='bat'&&!v.ev?0:1,F:0,C:0,W:0,pop:0};for(const[k]of VGL)v.gl[k]={h:0,st:0,l:rnd(1.25,.8)};VH.push(v);return v}
 const vW=(v,p)=>{const C=Math.cos(v.yaw),S=Math.sin(v.yaw);return[v.x+p[0]*C+p[2]*S,v.y+p[1]-v.drop*.5,v.z-p[0]*S+p[2]*C]},vL=(v,x,y,z)=>{const C=Math.cos(v.yaw),S=Math.sin(v.yaw),dx=x-v.x,dz=z-v.z;return[dx*C-dz*S,y-v.y,dx*S+dz*C]};
 const vNear=(v,l)=>{let b=null,bs=1e9;for(const k in VPART){if(k==='pool'&&v.pt.pool.M<=0||k==='bat'&&!v.ev)continue;const p=VPART[k].p,d=Math.hypot(p[0]-l[0],(p[1]-l[1])*.8,p[2]-l[2]);if(d<bs){bs=d;b=k}}return b};
 const vehHot=()=>VH.some(v=>!v.in_&&(v.lit||Object.values(v.pt).some(p=>p.F>.03))),vOut=()=>VH.find(v=>!v.in_);
 /* where a car is parked for each building */
-const VSPOT=(()=>{const h=HOUSE;if(HM)return[6.6,42,0];if(BT==='barn'||h.cat==='Rural')return[52,40,.25];if(h.cat==='Homes'||h.cat==='Vacant')return[49.5,34,0];return[30.4,43.5,Math.PI]})();
+const VSPOT=(()=>{const h=HOUSE;if(HM)return[6.6,42,0];if(BT==='burn')return[-34,20,0];if(BT==='barn'||h.cat==='Rural')return[52,40,.25];if(h.cat==='Homes'||h.cat==='Vacant')return[49.5,34,0];return[30.4,43.5,Math.PI]})();
 function vehReset(){VH.length=0;const n=o=>o.d.n==='Car';for(const o of objs)if(n(o)){o.hideV=true;vehAdd(o.x+2.85,o.z+7.1,0,{in_:o,y:o.y})}const[x,z,w_]=VSPOT;vehAdd(x,z,w_,{y:gy(x,z)+.02});vHrr=0;VMG.up=0;objDirty=true}
 function vLight(v,k,h=560){const p=v.pt[k];p.T=Math.max(p.T,h);p.F=Math.max(p.F,.25);p.W=0;v.lit=true}
 function vSay(v,k,t,p=3){if(v.said[k])return;v.said[k]=1;say(t,'',0,p)}
@@ -116,4 +116,4 @@ function vehHtml(){const v=VH.find(v=>!v.in_&&(v.lit||v.work));if(!v)return'';co
 CAUSES.push(['Vehicle fires',VCALLS]);for(const c of VCALLS)REPORT[c[0]]='a vehicle on fire';
 
 // the pad it is parked on when the lot has no driveway of its own
-if(!HM&&HOUSE.cat!=='Commercial'&&VSPOT[2]===0){MT=7;box(still,VSPOT[0]-5.4,-.95,VSPOT[1]-11,10.8,.24,46,hex('#a5a19a'));for(let k=0;k<4;k++)box(still,VSPOT[0]-5.4,-.72,VSPOT[1]-1+k*10,10.8,.015,.12,hex('#7d7973'));MT=0;upBox(still)}
+if(!HM&&HOUSE.cat!=='Commercial'&&VSPOT[2]===0&&BT!=='burn'){MT=7;box(still,VSPOT[0]-5.4,-.95,VSPOT[1]-11,10.8,.24,46,hex('#a5a19a'));for(let k=0;k<4;k++)box(still,VSPOT[0]-5.4,-.72,VSPOT[1]-1+k*10,10.8,.015,.12,hex('#7d7973'));MT=0;upBox(still)}
