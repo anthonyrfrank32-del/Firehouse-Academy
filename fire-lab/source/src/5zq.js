@@ -7,10 +7,10 @@ const coolSet=s=>{OW.cd=OW.cdT=s;OW.cl=null},capHit=()=>MNS.cap&&OW.n>=(OW.lim||
 // send a call now: k is '' for anything, 'fire', 'veh' or a cause; i is an address or -1 for anywhere
 function wForce(k='',i=-1){if(!wQuiet())return say('Finish this call first, or end it.','',0,2);if(capHit())OW.lim=OW.n+MNS.cap;$('hst').hidden=true;OW.fk=k;for(const r of wMoving())rigs.splice(rigs.indexOf(r),1);if(i<0)i=OW.rdy&&Math.random()<.3?OWA:wPick();if(i===OWA&&OW.rdy)return wRing();try{sessionStorage.setItem('bsfl_fk',k)}catch{}goWorld(i,1,'911 call coming in')}
 function coolTick(dt){const y=$('cdn'),on=OWN&&!OW.menu&&wQuiet()&&$('owD').hidden;if(y.hidden===on){y.hidden=!on;OW.cl=null;document.body.classList.toggle('qt',on)}if(!on)return;
-  if(!OW.hold&&!openP&&!capHit()&&$('hst').hidden)OW.cd-=dt;
-  const out=wMoving().length,s=capHit()?'done':OW.hold?'hold':OW.cd<=0?'go':mmss(OW.cd),key=s+out+MNS.cap+OW.n;
+  if(!OW.hold&&!OW.cu&&!openP&&!capHit()&&$('hst').hidden)OW.cd-=dt;
+  const out=wMoving().length,s=capHit()?'done':OW.hold?'hold':OW.cd<=0?'go':mmss(OW.cd),key=s+out+MNS.cap+OW.n+(OW.cu||0);
   if(key!==OW.cl){OW.cl=key;y.dataset.s=s==='done'||s==='hold'?s:'';$('cdT').textContent=s==='done'?'Shift done':s==='hold'?'On hold':s==='go'?'0:00':s;$('cdH').textContent=s==='done'?`${OW.n} calls run`:'Next call';
-    $('cdS').textContent=s==='done'?'Nice work. Keep going from Host.':out?`${out} ${out===1?'unit':'units'} on the way back`:s==='hold'?'Host has calls on hold':`All units ready${MNS.cap?`. Call ${OW.n+1} of ${OW.lim||MNS.cap}`:''}`;$('cdN').hidden=!OW.host;$('cdN').textContent=s==='done'?'Keep going':'Call now'}
+    $('cdS').textContent=s==='done'?'Nice work. Keep going from Host.':OW.cu?'Crews are picking up equipment':out?`${out} ${out===1?'unit':'units'} on the way back`:s==='hold'?'Host has calls on hold':`All units ready${MNS.cap?`. Call ${OW.n+1} of ${OW.lim||MNS.cap}`:''}`;$('cdN').hidden=!OW.host;$('cdN').textContent=s==='done'?'Keep going':'Call now'}
   $('cdB').style.transform=`scaleX(${s==='done'?1:clamp(1-OW.cd/(OW.cdT||1),0,1)})`;
   if(OW.cd<=0&&!OW.hold&&!capHit()&&OW.ph==='quiet'&&!openP&&$('hst').hidden&&(!out||OW.cd<-45)){if(OW.rdy)wRing();else goWorld(wPick(),1,'911 call coming in')}}
 const HSR=[['cool','Cool down between calls',COOL],['cap','Calls this shift',[[0,'No limit'],[3,'3'],[5,'5'],[10,'10'],[20,'20']]],['wx','Weather',WXO],['hr','Set the clock to',HRS],['dl','Day and night',DLS],['sea','Season',SEA],['dt','People and traffic',DNS],['bz','Business hours',BZH],['fs','Fire speed',[[0,'Realistic'],[1,'Faster'],[2,'Fastest']]],['auto','Crews',[[0,'Wait for orders'],[1,'Work on their own']]],['adm','Sandbox tools',[[0,'Off'],[1,'On']]]];
