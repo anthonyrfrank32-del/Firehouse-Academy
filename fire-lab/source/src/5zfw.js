@@ -17,7 +17,7 @@ function wF0(x,z){let X=x,Z=z;
   const wm=Math.max((1-sm3(1180,1820,x))*(1-sm3(2350,2560,z)+sm3(3130,3330,z)),sm3(4460,4760,z)*(1-sm3(4300,4760,x)),sm3(5960,6200,z)*(1-(1-sm3(300,520,Math.abs(x-5120)))))*(1-(1-sm3(330,720,Math.hypot(x-330,z-6500))))*(1-(1-sm3(700,1050,Math.hypot(x-3200,(z-5440)*1.5))));if(wm>0){Z+=wm*(31*Math.sin(x/112+z/330)+11*Math.sin(x/61+2));X+=wm*(33*Math.sin(z/108+x/410+1)+10*Math.sin(z/57))}
   return[X,Z]}
 let wLoc=null;
-function wF(x,z){const p=wF0(x,z),L=wLoc;if(!L)return p;const dx=p[0]-L.X,dz=p[1]-L.Z,X=L.X+dx*L.c-dz*L.s,Z=L.Z+dx*L.s+dz*L.c,b=L.b,e=Math.hypot(Math.max(b[0]-x,0,x-b[1]),Math.max(b[2]-z,0,z-b[3]));if(e>=640)return[X,Z];const k=1-sm3(0,640,e);return[X+(L.X+x-L.x-X)*k,Z+(L.Z+z-L.z-Z)*k]}
+function wF(x,z){const p=wF0(x,z),L=wLoc;if(!L)return p;const dx=p[0]-L.X,dz=p[1]-L.Z,X=L.X+dx*L.c-dz*L.s,Z=L.Z+dx*L.s+dz*L.c,b=L.b,e=Math.hypot(Math.max(b[0]-x,0,x-b[1]),Math.max(b[2]-z,0,z-b[3]));if(e>=640)return[X,Z];const k=1-sm3(0,640,e);return[X+(L.X+L.g*(x-L.x)-X)*k,Z+(L.Z+L.g*(z-L.z)-Z)*k]}
 // back from the map to the plan
 function wG(X,Z,g0){let x=g0?g0[0]:X,z=g0?g0[1]:Z;if(!g0&&wLoc){const L=wLoc,dx=X-L.X,dz=Z-L.Z;x=L.X+dx*L.c+dz*L.s;z=L.Z-dx*L.s+dz*L.c}for(let i=0;i<7;i++){const p=wF(x,z),ex=X-p[0],ez=Z-p[1];if(Math.abs(ex)+Math.abs(ez)<.02)break;const a=wF(x+4,z),b=wF(x,z+4),A=(a[0]-p[0])/4,C=(a[1]-p[1])/4,B=(b[0]-p[0])/4,D=(b[1]-p[1])/4,d=A*D-B*C||1;x+=(ex*D-ez*B)/d;z+=(ez*A-ex*C)/d}return[x,z]}
 // which way a heading on the plan points on the map

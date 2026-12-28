@@ -8,7 +8,7 @@
 const bkSt=q=>q.st==='on'||(q.st==='go'||q.st==='mv'&&!q.tp)&&q.mnv&&q.fin&&!q.wp,bkAt=q=>q.st==='on'||!q.fin?q:q.fin,bkLive=()=>!!SCN&&SCN.road&&(!SCN.dn||VH.some(v=>!v.in_&&Math.abs(v.x-SCN.x)<30&&Math.abs(v.z-ROAD.z)<ROAD.h)||SCN.ob.some(o=>!o.hid&&/^(dlv|truck|pickup|van|trd|mhol)/.test(o.m)&&Math.abs(o.x-SCN.x)<30));
 function bkObs(r,off,F=[]){const O=[];for(const q of rigs){if(q===r)continue;if(bkSt(q)||q.st==='post'){const p=bkAt(q);O.push([p.x,p.z,p.yaw,q.L,q.m==='chief'?3.4:4.2])}}
   if(DTq)O.push([DTq.x,DTq.z,0,6.8,6.8]);for(const v of VH)if(!v.in_)O.push([v.x,v.z,v.yaw,7.7,3.3]);if(SCN){for(const p of SCN.pol||[])if(!F.some(q=>Math.abs(q.x-p.x)<60))O.push([p.x,p.z,p.yaw,7.7,3.2]);if(SCN.ut?.s>0)O.push([SCN.ut.x,ROAD.z+(SCN.ut.dz||0),Math.PI/2,10,4]);if(bkLive()&&!F.some(p=>Math.abs(p.x-SCN.x)<26))O.push([SCN.x,ROAD.z,0,ROAD.h+7,19])}
-  if(!OWN||Math.abs(r.x-21)<320){for(const h of hydSt())O.push([h.x,h.z,0,1,1]);if(off){O.push([21,13,0,15,22.5]);for(const q of runs)if(q.home){const g=q.home,a=Math.min(g.zf,g.zf-g.s*g.d),e=Math.max(g.zf,g.zf-g.s*g.d);O.push([g.x+g.w/2,(a+e)/2,0,(e-a)/2+1,g.w/2+1])}for(const t of ntr)O.push([t.x,t.z,0,1.4,1.4])}}return O}
+  if(!OWN||Math.abs(r.x-21)<320){for(const h of hydSt())O.push([h.x,h.z,0,1,1]);if(off){O.push([21,13,0,15,22.5]);for(const q of runs)if(q.home){const g=q.home,a=Math.min(g.zf,g.zf-g.s*g.d),e=Math.max(g.zf,g.zf-g.s*g.d);O.push([g.x+g.w/2,(a+e)/2,0,(e-a)/2+1,g.w/2+1])}for(const t of OWK?WTN:ntr)O.push([t.x,t.z,0,1.4,1.4])}}return O}
 const bkDst=(o,x,z)=>{const dx=x-o[0],dz=z-o[1],S=Math.sin(o[2]),C=Math.cos(o[2]),f=Math.abs(dx*S+dz*C)-o[3],s=Math.abs(dx*C-dz*S)-o[4];return f>0&&s>0?Math.hypot(f,s):Math.max(f,s)};
 const BKR=r=>Math.max(22,r.L*1.5),BKW=4.3;
 // how much room there is around a rig standing like this
@@ -52,7 +52,7 @@ function bkSet(){if(!OWN||!SCN)return;if(SCN.road||BKD[SCN.id]){SCN.blk={x:SCN.x
     const c=()=>[Hx('#1f2a3d'),Hx('#1b2130'),hex(icP(SKNS))],h=ROAD.h;SCN.pol=[{x:-273,z:ROAD.z+h+.6,yaw:Math.PI/2+.55},{x:308,z:ROAD.z-h-.6,yaw:-Math.PI/2+.55}];for(const[p,s]of[[SCN.pol[0],1],[SCN.pol[1],-1]])p.c=c(),p.px=p.x+s*9.5,p.pz=p.z+s*3.2,p.py=s>0?-1.57:1.57}}
 // a rescue and the ambulances come around to the far side of a crash. On a hazmat call nobody goes downwind
 function bkW(r){const b=SCN?.blk;if(!b||b.hz||SCN.dn||!(r.k==='res'||bkMd(r)))return false;const q=wSlot(r.k),a=q&&wOn(q.S),c=WAD[OWA];if(a&&a[0]===c[2]&&a[1]===c[3])return false;return true}
-const bkWest=()=>{const c=WAD[OWA],p=wG(-268+WO[0],ROAD.z+WO[1]),u=clamp(p[0],c[2]*WCW+24,c[2]*WCW+90);return{e:1,r:c[3],c:c[2],k:WEK[c[3]][c[2]],u,p:[u,wrz(c[3])],n:[[c[2],c[3],u-c[2]*WCW],[c[2]+1,c[3],(c[2]+1)*WCW-u,1]]}};
+const bkWest=()=>wEnd_(-1,288)||wCallAt();
 function bkSlot(r,n=0){const b=SCN?.blk;if(!b)return null;const S=b.x,h=ROAD.h,tk=rigs.filter(o=>o!==r&&o.fin?.bk===SCN&&!o.tp&&['on','go','mv'].includes(o.st)&&(o.st!=='go'||o.mnv)),w=r.x<S,F=(x,z,yaw,o)=>({x,z,yaw,bk:SCN,sd:w?'W':'E',...o});
   const free=(x,yaw,z,d)=>{for(let i=0;i<9;i++){const o=tk.find(o=>Math.abs(o.fin.x-x)<r.L+o.L+7&&(o.fin.x<S)===w);if(!o)return x;x=o.fin.x+d*(o.L+r.L+7.5)}return x};
   if(!w){const t=bkTh(r.L),hv=isEng(r)||!bkMd(r)&&r.k!=='bc'&&!rigs.some(o=>o!==r&&isEng(o)&&['go','on'].includes(o.st));if(hv&&n<3&&!tk.some(o=>o.fin.blk&&o.fin.sd==='E'))return F(S+b.D+n*13,ROAD.z,-Math.PI/2-t,{blk:1});

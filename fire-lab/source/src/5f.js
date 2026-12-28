@@ -53,7 +53,7 @@ function fireTick(dt){const k=teach.cut;if(!k)return;teach.hold+=dt;if(k==='heat
 const fireLab=()=>{const k=SIDES.find(q=>q[0]===teach.cut);return[[[20.6,4.8,18.6],k?hrrS<.12?'Out':k[0]==='chain'&&teach.hold>9?'Lighting again':'Going out':'Heat, fuel and oxygen']]};
 
 /* ---------- hydrants ---------- */
-const HYDS=()=>ROAD.k?[-104,46,196].map(x=>[x,G0+1.3,ROAD.z-ROAD.h-2]):[];let hydOut=false,hydOpen=null,hydE={e:0};
+const HYDS=()=>OWK?WHY:ROAD.k?[-104,46,196].map(x=>[x,G0+1.3,ROAD.z-ROAD.h-2]):[];let hydOut=false,hydOpen=null,hydE={e:0};
 function hydTap(){const[o,d]=ray();for(const h of HYDS()){const r=h.map((k,j)=>k-o[j]),t=r[0]*d[0]+r[1]*d[1]+r[2]*d[2];if(t<0||Math.hypot(...[0,1,2].map(j=>o[j]+d[j]*t-h[j]))>1.5+t*.006)continue;const e=rigOf('eng');
   if(hydOut){say('This hydrant is out of service. No water. Use tank water, Tanker 4 or a relay.','',0,3);return true}const l=WLq.find(l=>l.hyd===h[0]);if(l){if(l.st==='on'){l.st='off';l.ch=0;l.q=0}else l.st='on';say(l.st==='on'?`Hydrant is open to ${l.to.n}.`:`Hydrant is shut down. ${l.to.n} is on tank water.`,'',0,3);return true}
   hydOpen=hydOpen&&hydOpen[0]===h[0]?null:h;bang(.4,900);say(hydOpen?'Hydrant is open and flowing. Tap it again to shut it down.':'Hydrant is closed.','',0,1);return true}return false}

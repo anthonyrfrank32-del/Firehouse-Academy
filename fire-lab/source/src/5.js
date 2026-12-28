@@ -8,7 +8,7 @@ function puff(k,x,y,z,vx,vy,vz,sz,gr,life,al,den,ins,heat,br){if(k===1?nFire>puf
   const q_={k,x,y,z,vx,vy,vz,sz,gr,l:0,ml:life,al,den,ins,br:clamp((br||0)*.45,0,.45),h:heat||0,r:rnd(6.28),vr:rnd(.7,-.7),ox:Math.random(),oy:Math.random(),d:0};puffs.push(q_);return q_}
 function holePx(a,k){const U=k%a.w,Y=k/a.w|0;for(let t=0;t<9;t++){const x=U*PP+Math.random()*PP|0,y=Y*PP+Math.random()*PP|0,j=y*a.mw+x;if(a.mask[j*2]&&!a.vd[j]&&(!a.cov[j]||covs[a.cov[j]].open))return pt(a,(x+.5)/PP,(y+.5)/PP)}return null}
 function plume(dt){
-  const wx=Math.sin(windDir)*wind*.45,wz=-Math.cos(windDir)*wind*.45;extL.length=extF.length=0;vehGlow();acadGlow();if(OWN)evGlow();
+  const wx=Math.sin(windDir)*wind*.45,wz=-Math.cos(windDir)*wind*.45;extL.length=extF.length=0;roofGlow();vehGlow();acadGlow();if(OWN)evGlow();
   for(const a of panels){if(!a.ext)continue;let fl=0,lx=0,ly=0,lz=0;const N=a.N,n=a.w*a.h;
     for(let k=0;k<n;k++){const o=a.open[k],i=a.ia[k];if(o<=.01||i<0)continue;const q=wo[i];if(q<.25)continue;
       const m=Math.min(1,o*2.6)*Math.min(q,14);
@@ -32,6 +32,8 @@ function flameBase(i){let b=i,n=0;const lit=k=>{if(!(cM[k]>0&&cT[k]>cI[k]-40&&cM
 // which way a tongue of flame leans, and how hard heat bends it upward
 function lean(q,D,k){let x=q.vx,y=q.vy,z=q.vz,c_=0;if(q.fl){const s=Math.hypot(x,z);if(s<.5){x=Math.cos(q.r);z=Math.sin(q.r);y=.12}else{y=.05*s}}else if(q.wl){c_=q.un?0:.55}else if(q.ins){x*=.5;z*=.5;y=Math.max(y,1)+1}else{y=Math.max(y,1.2);c_=.25}const l=Math.hypot(x,y,z)||1;D[k]=x/l;D[k+1]=y/l;D[k+2]=z/l;D[k+3]=c_*(1-Math.max(0,y/l))}
 let extW=0;
+/* once the roof is open the whole building burns like one big torch, and the houses beside it feel all of it */
+const RGL=[];function roofGlow(){if(step%12===0){RGL.length=0;let n=0,o=0;for(const a of panels)if(a.kind==='roof'&&!a.ghost)for(let k=0;k<a.w*a.h;k+=3){n++;if(a.open[k]>.55)o++}const ro=n?o/n:0;if(ro>.1&&hrrS>3&&hot.length){const c=[0,0,0,0,0,0];let m=0;for(let j=0;j<hot.length;j+=1+(hot.length>>8)){const q=hot[j]-SY-PX-1,x=q%PX,z=(q/PX|0)%PZ;c[(x<14?0:x<28?1:2)+(z<13?0:3)]++;m++}for(let k=0;k<6;k++)if(c[k])RGL.push([7+(k%3)*14+(k%3-1)*2,(TWO?16:9)+3,k<3?6:20,c[k]/m*hrrS*42*Math.min(1,ro*2)])}}for(const q of RGL)extF.push(q)}
 /* flame leaving a window or door: thrown out flat, bent up by its own heat, held under the eave, then curls around the gutter and back onto the roof */
 function rollOut(q,dt,wx,wz){const a=q.wl,N=a.N,f=!FLAT&&(a.n==='front'||a.n==='rear'||a.n==='gdoor'),d=(q.x-a.o[0])*N[0]+(q.z-a.o[2])*N[2];let vn=q.vx*N[0]+q.vz*N[2];q.un=false;q.vy+=(q.vy<11?17:0)*dt;let vt=[q.vx-vn*N[0],q.vz-vn*N[2]];vt[0]+=(wx-vt[0])*dt*.6;vt[1]+=(wz-vt[1])*dt*.6;
   if(f&&d<1.12&&q.y>6.15&&q.y<7.5&&d>-.4){q.un=q.y>6.5;if(q.y>6.72){q.y=6.72;q.vy=Math.min(q.vy,.4)}vn+=(5.2-vn)*Math.min(1,dt*7);vt[0]+=rnd(9,-9)*dt;}

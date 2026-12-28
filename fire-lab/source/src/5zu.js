@@ -7,7 +7,7 @@ const tNice=t=>{const h=Math.floor(t)%24,m=Math.floor(t%1*60);return`${h%12||12}
 // where the sun is and how much light there is. At night the moon takes over the same slot.
 function sunUpd(){const[sr,ss]=sunTimes(),t=CLK.t,up=sm3(sr-.7,sr+.9,t)*(1-sm3(ss-.9,ss+.8,t)),wn=MNS.sea==='winter',k=clamp((t-sr)/(ss-sr),0,1),a0=Math.atan2(.46,.55);dayL=up;let el=44.3,az=a0;
   if(up>.1){el=(wn?13:15)+(wn?19:MNS.sea==='fall'?23:30)*Math.sin(k*Math.PI);az=a0+(t-14)/7*1.05}
-  goldL=up*clamp(1-(Math.min(t-sr,ss-t)-.2)/2.1,0,1);const e=el*Math.PI/180;SUN[0]=Math.sin(az)*Math.cos(e);SUN[1]=Math.sin(e);SUN[2]=Math.cos(az)*Math.cos(e);
+  goldL=up*clamp(1-(Math.min(t-sr,ss-t)-.2)/2.1,0,1);if(OWN&&wLoc)az-=Math.atan2(wLoc.s,wLoc.c);const e=el*Math.PI/180;SUN[0]=Math.sin(az)*Math.cos(e);SUN[1]=Math.sin(e);SUN[2]=Math.cos(az)*Math.cos(e);
   const n=dayL<.36;if(n!==night){night=n;const b=$('night');b.setAttribute('aria-pressed',n);b.textContent=n?'Night':'Day';if(crewOn)cvBar()}}
 function setClock(h){CLK.t=h;sunUpd();shAge=99;clkDraw()}
 // what the sky does next, so it builds and clears instead of jumping around
@@ -39,5 +39,5 @@ function shSave(){if(!OWN||OW.menu==='home'||MENU)return;wSave();try{const s=wLo
 const shLoad=()=>{try{const s=JSON.parse(localStorage.getItem('bsfl_save')||'null');return s?.v===1&&s.s?s:null}catch{return null}};
 addEventListener('pagehide',()=>{if(!OW.going)shSave()});document.addEventListener('visibilitychange',()=>{if(document.hidden)shSave()});
 mnGo.cont=()=>{const s=shLoad();if(!s)return mnShow('shift');Object.assign(MNS,s.set||{});mnSave();mnLoad(s.call?'Going back to your call':'Loading your shift');try{sessionStorage.setItem('bsfl_ow',JSON.stringify(s.s));sessionStorage.setItem('bsfl_fk',s.call?s.call.k:'')}catch{}goWorld(s.call?s.call.i:s.i??0,s.call?1:0,s.call?'Going back to your call':'Loading your shift',1)};
-mnGo.world=()=>{mnLoad('Starting your shift');try{for(const k of['bsfl_ow','bsfl_fk'])sessionStorage.removeItem(k)}catch{}goWorld(Math.random()*WAD.length|0,0,'Starting your shift',1)};
+mnGo.world=()=>{mnLoad('Starting your shift');try{for(const k of['bsfl_ow','bsfl_fk'])sessionStorage.removeItem(k)}catch{}goWorld(wPick(),0,'Starting your shift',1)};
 {const e=document.createElement('div');e.id='wclk';e.hidden=true;document.body.append(e)}

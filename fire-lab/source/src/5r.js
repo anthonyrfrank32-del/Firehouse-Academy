@@ -68,7 +68,7 @@ function rigHome(r){r.mnv=null;r.df=null;if(r.sh)shStop(r);const c=teams.filter(
    ===================================================================== */
 let WLq=[],DTq=null,supSz='5',atkSz='1.75',shutq={on:false,n:0};
 const CF={'5':.08,'2.5':2},SZN={'5':'5 inch','2.5':'2½ inch'},LNN={'1.75':'1¾ inch','2.5':'2½ inch','for':'1 inch forestry','hp':'standpipe pack'},LLEN={'1.75':200,'2.5':250,'for':400,'hp':150},LFL={'1.75':15.5,'2.5':2,'for':150,'hp':2},LGPM={'1.75':150,'2.5':265,'for':40,'hp':250};
-const hydCap=h=>Math.round(({city:1500,suburb:1100}[SITE.area]||1000)*(h===46?1:h<0?.62:.85)),hydSt=()=>hydOut?[]:HYDS().map(h=>({x:h[0],z:h[2],cap:hydCap(h[0])}));
+const hydCap=h=>Math.round(({city:1500,suburb:1100}[SITE.area]||1000)*(OWK?Math.abs(h-21)<90?1:.85:h===46?1:h<0?.62:.85)),hydSt=()=>hydOut?[]:HYDS().map(h=>({x:h[0],z:h[2],cap:hydCap(h[0])}));
 const len2=P=>{let l=0;for(let k=1;k<P.length;k++)l+=Math.hypot(P[k][0]-P[k-1][0],P[k][2]-P[k-1][2]);return l};
 // what the hose will carry: source pressure less friction, leaving 20 psi at the intake
 function hoseQ(src,C,len){let a=0,b=3000;for(let k=0;k<22;k++){const q=(a+b)/2,p=src(q)-C*(q/100)**2*len/100-20;p>0?a=q:b=q}return a}

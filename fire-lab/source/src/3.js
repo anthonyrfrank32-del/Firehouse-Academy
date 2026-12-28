@@ -1,3 +1,4 @@
+const isAr=n=>/[^s]s$/.test(n)||/ and /.test(n)?'are':'is',hasAv=n=>isAr(n)==='are'?'have':'has',listN=L=>L.length<2?L[0]||'':L.slice(0,-1).join(', ')+' and '+L[L.length-1];
 
 /* =====================================================================
    AIR: one cell per cubic foot, padded by one cell all round.
@@ -252,7 +253,7 @@ function events(s,k){ // backdraft: hot, fuel rich and out of air, then air gets
   s.pf=s.F}
 // water: knockdown, and what is drying back out
 let wetAt=-99;
-function soaked(s,k){const now=simT;if(s.F>16)s.big=now;if(simT-wetAt<4&&s.F<2&&now-(s.big??-99)<14&&now-(s.big??-99)>1.2){s.big=-99;say(RN[k]+' is darkened down. Soak the hot spots so it cannot light back up.','dk'+k,12,2)}
+function soaked(s,k){const now=simT;if(s.F>16)s.big=now;if(simT-wetAt<4&&s.F<2&&now-(s.big??-99)<14&&now-(s.big??-99)>1.2){s.big=-99;say(RN[k]+' '+isAr(RN[k])+' darkened down. Soak the hot spots so it cannot light back up.','dk'+k,12,2)}
   if(s.wt>.3)s.wasWet=true;else if(s.wasWet&&s.wt<.1){s.wasWet=false;if(s.top>90)say(RN[k]+' has dried out. The heat pulled the water off and it can burn again.','dry_'+k,25)}}
 function watch(){
   for(const s of stat){s.top=s.low=s.o=s.flux=s.F=s.nt=s.nl=0;s.g=s.s=s.b=s.n=s.v=s.cf=s.na=s.wt=s.wn=0;s.lv.fill(0);s.ln=[0,0,0,0,0]}
@@ -260,7 +261,7 @@ function watch(){
     if(y>=6){s.top+=T[i];s.nt++}else if(y<4){s.low+=T[i];s.o+=O[i];s.nl++}if(y===0)s.flux+=R[i];const b=y>>1;s.lv[b]+=T[i];s.ln[b]++}
   maxP=0;let fl=null;
   stat.forEach((s,k)=>{s.top/=s.nt;s.low/=s.nl||1;s.o/=s.nl||1;s.g/=s.na;s.b/=s.s+.001;s.n/=s.s+.001;s.s/=s.na;s.v/=s.na;s.cf/=Math.max(1,s.nt);s.wt/=s.wn||1;soaked(s,k);events(s,k);if(k!==5){s.lv=s.lv.map((q,j)=>q/(s.ln[j]||1));const r=HOUSE.rooms[k];s.flux=s.flux/((r.x1-r.x0)*(r.z1-r.z0))*150;
-    if((s.low>330||s.flux>30)&&s.top>470&&s.F>8){if(!s.flash){s.flash=true;say(RN[k]+' has flashed over.')}fl=RN[k]}else if(s.top<260)s.flash=false;if(s.flash)fl=RN[k]}});
+    if((s.low>330||s.flux>30)&&s.top>470&&s.F>8){if(!s.flash){s.flash=true;say(RN[k]+' '+hasAv(RN[k])+' flashed over.')}fl=RN[k]}else if(s.top<260)s.flash=false;if(s.flash)fl=RN[k]}});
   peak=Math.max(peak*.999,hrrS);const lowO=stat.some((s,k)=>k<5&&s.top>150&&s.o<.74);
   stage=hrrS<.05?(simT>4&&peak>.5?'Under control':'Ready'):fl?(hrrS<peak*.45&&!lowO?'Decay':'Fully developed: '+fl):lowO?'Ventilation-limited':hrrS<peak*.55&&peak>1?'Decay':hrrS<.6?'Incipient':'Growth';
   if(hidN>.5&&hrrS<.35)stage='Hidden fire in a wall';
