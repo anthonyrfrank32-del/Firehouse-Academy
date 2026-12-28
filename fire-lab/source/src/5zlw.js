@@ -22,9 +22,10 @@ const LTN=(()=>{const Q=o=>{const r={};for(const k in o){const m=/^td:warm/.test
 const LPC=['#25456b','#c9cbc9','#6b7075','#8f1f1b','#17191c','#e6e5e0','#3a4a3d','#a8a08c','#2f3338','#7d2f22','#46617a','#b8b0a0'].map(q=>{const c=hex(q);return[c,c,c]});
 const lwTint=(t,v)=>{if(!t)return null;if(t==='pc')return LPC[v%LPC.length];const L_=LTN[t+':'+MNS.sea]||LTN[t+':warm'];return L_?L_[v%L_.length]:null};
 // put one thing down. x and z are on the map
-function lwAdd(n,v,x,z,a=0,y=0){const id=n+'~'+v,T=LWT[n];if(!T)return;if(!LWM[id])LWM[id]={n,v,T,id};const k=lwK_(x,z);let c=LWC.get(k);if(!c)LWC.set(k,c={});(c[id]=c[id]||[]).push(x,y,z,a);LWX.n++}
+function lwAdd(n,v,x,z,a=0,y=0){const id=n+'~'+v,T=LWT[n];if(!T||!LWF.has(n)&&stNo(x,z,2))return;if(!LWM[id])LWM[id]={n,v,T,id};const k=lwK_(x,z);let c=LWC.get(k);if(!c)LWC.set(k,c={});(c[id]=c[id]||[]).push(x,y,z,a);LWX.n++}
 // somewhere for a person or an animal to do something
-function lwSpot(k,x,z,a,o={}){const{z:zn,...r}=o,s={k,x,z,a,zn,i:LSP.length,u:lwR(),...r};LSP.push(s);const c=lwK_(x,z);if(!LSC.has(c))LSC.set(c,[]);LSC.get(c).push(s);return s}
+const LWF=new Set(['crk','ptc','lvs','ltr','mnh','stm','skd']);
+function lwSpot(k,x,z,a,o={}){if(stNo(x,z,2))return{};const{z:zn,...r}=o,s={k,x,z,a,zn,i:LSP.length,u:lwR(),...r};LSP.push(s);const c=lwK_(x,z);if(!LSC.has(c))LSC.set(c,[]);LSC.get(c).push(s);return s}
 function lwLay(){const t0=performance.now(),FT=new Map(),FK=(x,z)=>(Math.floor(x/64)+64)*4096+Math.floor(z/64)+64,fput=(F,k)=>{let l=FT.get(k);if(!l)FT.set(k,l=[]);if(!l.includes(F))l.push(F)};
   const B=[];for(const q of WI)if(q.k==='b'&&q.gx>-2000){const F=wFoot(q,0),r=Math.hypot(F.w,F.d);B.push(F);const cx=q.x-F.s*F.d/2,cz=q.z-F.c*F.d/2;for(let x=cx-r-64;x<cx+r+65;x+=64)for(let z=cz-r-64;z<cz+r+65;z+=64)fput(F,FK(x,z))}
   // little things already spoken for, so two never land on each other
@@ -84,7 +85,7 @@ function lwLay(){const t0=performance.now(),FT=new Map(),FK=(x,z)=>(Math.floor(x
     for(let i=0;i<6;i++){const s=S_(lR(L_-40,40),lP([-1,1])*lR(H+22,H-3));if(z!=='ru'&&!ribs(...s.p))lwAdd('lvs',lwR()*2|0,s.p[0],s.p[1],lR(6))}
     if(old||z==='co'||z==='dt')for(let i=0;i<(z==='va'?5:2);i++){const s=S_(lR(L_-40,40),lP([-1,1])*(H+lR(6,.8)));if(!ribs(...s.p))lwAdd('ltr',lwR()*5|0,s.p[0],s.p[1],s.a)}};
   // poles down one side, wires between them, a drop to the houses
-  const polesAt=(L_,n)=>{let p=null;for(const s of L_){if(!s||hole(...s.g)||ribs(...s.p)||wWet(s.g[0],s.g[1],45)||wRd(s.g[0],s.g[1],0)<.8||inB(s.p[0],s.p[1],2)||Math.abs(s.g[1]-WRZ)<14){p=null;continue}const v=n++%4===1?2:lwR()<.3?1:0;lwAdd('upl',v,s.p[0],s.p[1],s.a);take(s.p[0],s.p[1],1.6);const e=o=>[s.p[0]+Math.sin(s.a)*o,s.p[1]+Math.cos(s.a)*o];if(p){for(const o of[-4,0,4])WR.push([...p.e(o),34.8,...e(o),34.8,2.2]);WR.push([...p.e(.5),24,...e(.5),24,2.6])}p={s,e};
+  const polesAt=(L_,n)=>{let p=null;for(const s of L_){if(!s||hole(...s.g)||ribs(...s.p)||wWet(s.g[0],s.g[1],45)||wRd(s.g[0],s.g[1],0)<.8||inB(s.p[0],s.p[1],2)||Math.abs(s.g[1]-WRZ)<14){p=null;continue}if(stNo(s.p[0],s.p[1],4))continue;const v=n++%4===1?2:lwR()<.3?1:0;lwAdd('upl',v,s.p[0],s.p[1],s.a);take(s.p[0],s.p[1],1.6);const e=o=>[s.p[0]+Math.sin(s.a)*o,s.p[1]+Math.cos(s.a)*o];if(p){for(const o of[-4,0,4])WR.push([...p.e(o),34.8,...e(o),34.8,2.2]);WR.push([...p.e(.5),24,...e(.5),24,2.6])}p={s,e};
       if(v)for(const F of[...(FT.get(FK(s.p[0]+Math.sin(s.a)*50,s.p[1]+Math.cos(s.a)*50))||[]),...(FT.get(FK(s.p[0]-Math.sin(s.a)*50,s.p[1]-Math.cos(s.a)*50))||[])].slice(0,3)){const q=F.q;if(F.K.w>60)continue;const a=[q.x-F.w*.9*F.c,q.z+F.w*.9*F.s];if(Math.hypot(a[0]-s.p[0],a[1]-s.p[1])<110)WR.push([s.p[0],s.p[1],29,a[0],a[1],Math.min(q.h*.55,15),3])}}};
   let bus=0,wk=0;
   for(let r=0;r<WNR;r++)for(let c=0;c<WNC;c++){for(const[k,ew]of[[WEK[r][c],1],[WVK[r][c],0]]){if(!k)continue;const L_=ew?WCW:WCD,S_=(u,o)=>ew?eS(r,c,u,o):vS(r,c,u,-o),mid=S_(L_/2,ew?-30:30),z=lwZone(...mid.g),z2=lwZone(...S_(L_/2,ew?30:-30).g),H=WRH[k];road(S_,k,L_,0,mid);
