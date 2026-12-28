@@ -281,7 +281,7 @@ vec2 sbk(float k){return k<1.5?vec2(0.,4.5):k<2.5?vec2(5.2,10.2):vec2(.5,12.);}
    radius, T corners, bends, changes of width and dead ends, so curbs and sidewalks always join up */
 void wroads(vec2 p,float a,float b,float f,float g,inout vec3 c,inout float gl,inout float rs){vec2 W=gW;
  int cb=clamp(int(floor(W.x/640.+.5)),0,14),rn=clamp(int(floor((W.y-124.)/248.+.5)),0,27);vec2 u=vec2((W.x-float(cb)*640.)*gS.x,(W.y-float(rn)*248.-124.)*gS.y);
- float kw=wk(cb-1,rn,false),ke=wk(cb,rn,false),kn=wk(cb,rn-1,true),ks=wk(cb,rn,true);if(cb==0)kw=ke;if(cb==14)ke=kw;if(rn==0&&kn<.5&&ke<.5)kn=ks;
+ float kw=wk(cb-1,rn,false),ke=wk(cb,rn,false),kn=wk(cb,rn-1,true),ks=wk(cb,rn,true);if(cb==0)kw=kn+ks>.5?0.:ke;if(cb==14)ke=kw;if(rn==0&&kn<.5&&ke<.5)kn=ks;
  float n=step(.5,kw)+step(.5,ke)+step(.5,kn)+step(.5,ks);if(n<.5)return;
  float E=ke<.5?hwk(kw):kw<.5?hwk(ke):mix(hwk(kw),hwk(ke),smoothstep(-45.,45.,u.x)),V=ks<.5?hwk(kn):kn<.5?hwk(ks):mix(hwk(kn),hwk(ks),smoothstep(-45.,45.,u.y));
  float kE=u.x>0.?ke:kw,kV=u.y>0.?ks:kn;bool aE=kE>.5,aV=kV>.5;float mE=max(ke,kw),mV=max(kn,ks),R=max(mE,mV)>2.5?15.:max(mE,mV)>1.5?12.5:16.,da=abs(u.y)-E,db=abs(u.x)-V,d;
@@ -296,7 +296,7 @@ void wroads(vec2 p,float a,float b,float f,float g,inout vec3 c,inout float gl,i
  float xE=mV>.5?smoothstep(V+R-1.,V+R,abs(u.x)):dead?smoothstep(36.,40.,abs(u.x)):1.,xV=mE>.5?smoothstep(E+R-1.,E+R,abs(u.y)):dead?smoothstep(36.,40.,abs(u.y)):1.;if(!iE)xE=0.;if(!iV)xV=0.;
  float ln=xE>xV?0.:1.,ar=ln<.5?abs(u.y):abs(u.x),H=ln<.5?E:V,kk=ln<.5?kE:kV,q=ln<.5?W.x:W.y,on=max(xE,xV);
  float tk=abs(abs(ar-H*(kk>2.5?.3:.43))-2.6);k*=mix(1.,mix(.86,1.,smoothstep(.2,1.4,tk)),on);k*=mix(.55,1.,smoothstep(.0,.10,texture(uN,p*.17+.3).g+step(.6,uPxl-1.)));
- float cd=(ln<.5?texelFetch(uWg,ivec2(max(0,u.x>0.?cb:cb-1),rn),0).b:texelFetch(uWg,ivec2(cb,max(0,u.y>0.?rn:rn-1)),0).a);k=mix(k,vec3(.120,.116,.108)*(.62+.55*b+.2*g),cd*.62);k*=1.-cd*.55*smoothstep(.030,.004,abs(texture(uN,p*.043+.17).r-.5))*(1.-step(.6,uPxl-1.));k=mix(k,k*.55,cd*smoothstep(.62,.70,texture(uN,p*.017+.6).g)*.6);
+ float cd=(ln<.5?texelFetch(uWg,ivec2(max(0,u.x>0.?cb:cb-1),rn),0).b:texelFetch(uWg,ivec2(cb,max(0,u.y>0.?rn:rn-1)),0).a);if(dead||(ln<.5?kE:kV)<.5)cd=ke>.5?texelFetch(uWg,ivec2(cb,rn),0).b:kw>.5?texelFetch(uWg,ivec2(cb-1,rn),0).b:ks>.5?texelFetch(uWg,ivec2(cb,rn),0).a:texelFetch(uWg,ivec2(cb,rn-1),0).a;k=mix(k,vec3(.120,.116,.108)*(.62+.55*b+.2*g),cd*.62);k*=1.-cd*.55*smoothstep(.030,.004,abs(texture(uN,p*.043+.17).r-.5))*(1.-step(.6,uPxl-1.));k=mix(k,k*.55,cd*smoothstep(.62,.70,texture(uN,p*.017+.6).g)*.6);
  // a dirt road: packed tan ground, two darker wheel tracks, thin grass down the middle, ragged edges, puddles in the ruts
  if(cd<.02){float nz=texture(uN,p*.021+.4).r,n2=texture(uN,p*.11).g,rr2=smoothstep(.6,-1.6,d+(nz-.5)*5.+(n2-.5)*2.6);vec3 dk=mix(vec3(.235,.168,.098),vec3(.165,.112,.062),smoothstep(.35,.75,nz))*(.80+.30*b+.28*g);float rt=smoothstep(1.7,.4,abs(ar-3.4)+(n2-.5)*.9)*on;dk*=1.-.34*rt;dk=mix(dk,dk*.62,smoothstep(.62,.70,texture(uN,p*.05+.2).g)*.7);dk=mix(dk,c*1.02,smoothstep(1.35,.25,ar+(nz-.5)*2.2)*.75*on*step(1.5,3.-n*.01));c=mix(c,dk,rr2);rs=max(rs,rr2*.35);return;}
  k=mix(k,vec3(.40,.39,.37),smoothstep(aa,-aa,abs(d+.25)-.30)*ct*al);al*=1.-.55*cd;vec3 yl=vec3(.55,.36,.045),wh=vec3(.55);
@@ -314,7 +314,7 @@ float wLamp(){vec2 W=gW;if(W.x<0.||W.y<0.||W.x>8960.||W.y>6944.)return 0.;float 
  int cb=int(floor(W.x/640.+.5)),r0=int(floor((W.y-124.)/248.));k=wk(cb,r0,true);if(k>1.5){float s=k>2.5?80.:110.,z=W.y-124.-float(r0)*248.;for(int j=-1;j<=1;j++){float i=floor((z-50.)/s+.5)+float(j),Z=50.+i*s;if(i<0.||Z>=210.)continue;float sd=mod(floor(Z/40.),2.)>.5?1.:-1.;o+=wPool(vec2(z-Z,W.x-float(cb)*640.-sd*(hwk(k)-6.)));}}return o;}
 // what covers the ground away from the streets, and water. Gives back 1 for open water
 float bt_(ivec2 c){return step(11.5,floor(texelFetch(uWm,c,0).a*12.75+.5));}
-float wland(vec2 p,float a,float b,float f,float g,inout vec3 c){vec2 W=clamp(gW,vec2(3.),vec2(8957.,6941.));
+float wland(vec2 p,float a,float b,float f,float g,inout vec3 c){vec2 W=clamp(gW,vec2(3.),vec2(8957.,6936.));
  vec2 jt=vec2(b-.5,f-.5)*3.;vec4 m=texture(uWm,(W+jt)/vec2(8960.,6944.));float ty=floor(texelFetch(uWm,ivec2(W/5.),0).a*12.75+.5);{float a2=texture(uN,W*.0031).r,a3=texture(uN,W*.0009+.3).r;c=mix(c,mix(vec3(.066,.100,.028),vec3(.098,.135,.042),a2*.6+a3*.5),.45+.5*smoothstep(.4,1.8,uPxl-1.));}float zf=smoothstep(.5,1.6,uPxl-1.);
  if(ty>.5){if(ty<1.5)c=mix(vec3(.040,.062,.020),vec3(.075,.085,.030),a*.6+b*.5)*(.6+.6*f);
   else if(ty<2.5)c=vec3(.36,.27,.085)*(.62+.35*a+.30*f)*mix(.72+.36*step(.4,fract(W.x/3.)),.94,zf);

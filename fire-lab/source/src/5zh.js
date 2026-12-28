@@ -51,7 +51,7 @@ function wPosts(add,sk,wet){for(let r=1;r<WNR;r++)for(let c=0;c<=WNC;c++){const 
 /* what the lights show: 36 seconds, green each way with yellow between */
 const wPh=(c,r,ew)=>{const t=((clockT+c*3.1+r*5.3)%36+(ew?0:18))%36;return t<14.5?2:t<17?1:0};
 /* ---------- building it all ---------- */
-function wStat(){const M={d:F32(230000*BST),n:0},D={d:F32(260000*BST),n:0};wRibs();
+function wStat(){const M={d:F32(330000*BST),n:0},D={d:F32(290000*BST),n:0};wRibs();
   const over=(x,z,m)=>wRd(x,z)<1+m||Math.abs(z-WRZ)<10+m||wWet(x,z,50);
   for(const r of WRB){const N=r.N,m=r.k==='m',L={cov:[new Uint8Array(N),new Uint8Array(N)],wal:[new Uint8Array(N),new Uint8Array(N)],toe:[F32(N),F32(N)],br:new Uint8Array(N)};r.f=L;
     const oth=WRB.filter(o=>o!==r&&o.b[0]<r.b[1]+60&&o.b[1]>r.b[0]-60&&o.b[2]<r.b[3]+60&&o.b[3]>r.b[2]-60);
@@ -88,8 +88,8 @@ function wStat(){const M={d:F32(230000*BST),n:0},D={d:F32(260000*BST),n:0};wRibs
     // dashes between the lanes, light poles down the middle
     if(m){for(const o of[-30.6,-18.8,18.8,30.6])for(let s=0;s<r.L-12;s+=40){const a=wRp(r,s,o-.32,.07),b=wRp(r,s,o+.32,.07),c=wRp(r,s+12,o+.32,.07),d=wRp(r,s+12,o-.32,.07);q4(D,a,b,c,d,[0,1,0],'#dededa','paint')}for(const e of[0,1])for(let i=0;i<N-1;i++)if(L.cov[e][i]&&i%2)lay(D,i,(e?1:-1)*42.4-.35,(e?1:-1)*42.4+.35,.13,'#dededa','paint');
       for(let s=90;s<r.L;s+=210){const p=wRp(r,s,0),i=wRi(r,s)[0],n=[r.nx[i],r.nz[i]];kbx(D,p[0]-.35,p[0]+.35,p[1]+3,p[1]+38,p[2]-.35,p[2]+.35,'#9aa1a4','metal','fblr');obx(D,[p[0]-n[0]*11,p[2]-n[1]*11],[p[0]+n[0]*11,p[2]+n[1]*11],.2,p[1]+37.4,p[1]+38,'#9aa1a4','metal');for(const e of[-1,1]){const x=p[0]+n[0]*11*e,z=p[2]+n[1]*11*e;kbx(D,x-.7,x+.7,p[1]+37,p[1]+37.5,z-.7,z+.7,[-4,.1,0],'glass')}}}}
-  const nn_=[D.n];wGuide(M,D);nn_.push(D.n);wRail(M,D);nn_.push(D.n);wRiv(M,D);nn_.push(D.n);wLights(M,D);nn_.push(D.n,M.n);WRL.nn=nn_;
-  if(M.ov||D.ov)console.warn('road mesh full',M.ov,D.ov);const b={d:M.d,n:M.n};const o=F32((M.n+D.n)*BST);o.set(M.d.subarray(0,M.n*BST));o.set(D.d.subarray(0,D.n*BST),M.n*BST);return{b:{d:o,n:M.n+D.n},n1:M.n}}
+  wHills(M,D);const nn_=[D.n];wGuide(M,D);nn_.push(D.n);wRail(M,D);nn_.push(D.n);wRiv(M,D);nn_.push(D.n);wLights(M,D);nn_.push(D.n,M.n);WRL.nn=nn_;
+  if(M.ov||D.ov)console.warn('road mesh full',M.ov,D.ov);const b={d:M.d,n:M.n};const o=F32((M.n+D.n)*BST);o.set(M.d.subarray(0,M.n*BST));o.set(D.d.subarray(0,D.n*BST),M.n*BST);WRL.sz=[M.n,D.n];return{b:{d:o,n:M.n+D.n},n1:M.n}}
 const wLerp3=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
 /* big green signs over the freeway */
 function wGuide(M,D){const R={69:WRB.find(r=>r.n==='69'),75:WRB.find(r=>r.n==='75')},near=(r,gx,gz)=>{const p=wF(gx,gz);return wRn(r,p[0],p[1],200)?.s??0};
@@ -113,7 +113,7 @@ function wGuide(M,D){const R={69:WRB.find(r=>r.n==='69'),75:WRB.find(r=>r.n==='7
   put(R[69],s69(5*WCW-800),1,[[44,10,3.6,[['GRAND AVE',0,1.6,1.7],['EXIT 137',0,-1.2,1.6]]]]);put(R[69],s69(WX0-900),1,[[46,10.5,4,g75('SOUTH','DETROIT',ar)],[21,10.5,4,g69('EAST','PORT HURON',ar)]]);
   put(R[69],s69(WX0+900),-1,[[46,10.5,4,g75('NORTH','SAGINAW',ar)],[21,10.5,4,g69('WEST','LANSING',ar)]]);put(R[69],s69(5*WCW+800),-1,[[44,10,3.6,[['GRAND AVE',0,1.6,1.7],['EXIT 137',0,-1.2,1.6]]]])}
 /* the railroad: rails, ties, and a panel where a street crosses */
-function wRail(M,D){const st=20,at=x=>wF(x,WRZ);let p=null;for(let x=-700;x<=WXM+700;x+=st){const q=at(x);if(p){const l=Math.hypot(q[0]-p[0],q[1]-p[1])||1,n=[-(q[1]-p[1])/l,(q[0]-p[0])/l],mid=x-st/2,wt=wWet(mid,WRZ,40),rd=wRd(mid,WRZ,0)<12;for(const s of[-2.4,2.4])obx(M,[p[0]+n[0]*s,p[1]+n[1]*s],[q[0]+n[0]*s,q[1]+n[1]*s],.24,G0+.2,G0+.85,'#8d8f90','metal','tlr');if(wt||wWet(mid-st,WRZ,40)||wWet(mid+st,WRZ,40)){obx(M,p,q,6,G0-.1,G0+.25,'#5b5348','wx','tlr');for(const s of[-6.4,6.4])obx(M,[p[0]+n[0]*s,p[1]+n[1]*s],[q[0]+n[0]*s,q[1]+n[1]*s],.5,G0-.2,3.6,'#4d5a55','metal','tlrfb')}else if(rd)obx(M,p,q,4.6,G0,G0+.22,'#5a5650','stone','t');for(let k=0;k<4;k++){const f=(k+.5)/4,c=[lerp(p[0],q[0],f),lerp(p[1],q[1],f)];if(!rd)obx(D,[c[0]-n[0]*4.3,c[1]-n[1]*4.3],[c[0]+n[0]*4.3,c[1]+n[1]*4.3],.8,G0,G0+.32,'#4b3a2c','wx','t')}}p=q}
+function wRail(M,D){const st=20,at=x=>wF(x,WRZ);let p=null;for(let x=-1500;x<=WXM+900;x+=st){const q=at(x);if(p){const l=Math.hypot(q[0]-p[0],q[1]-p[1])||1,n=[-(q[1]-p[1])/l,(q[0]-p[0])/l],mid=x-st/2,wt=wWet(mid,WRZ,40),rd=wRd(mid,WRZ,0)<12;for(const s of[-2.4,2.4])obx(M,[p[0]+n[0]*s,p[1]+n[1]*s],[q[0]+n[0]*s,q[1]+n[1]*s],.24,G0+.2,G0+.85,'#8d8f90','metal','tlr');if(wt||wWet(mid-st,WRZ,40)||wWet(mid+st,WRZ,40)){obx(M,p,q,6,G0-.1,G0+.25,'#5b5348','wx','tlr');for(const s of[-6.4,6.4])obx(M,[p[0]+n[0]*s,p[1]+n[1]*s],[q[0]+n[0]*s,q[1]+n[1]*s],.5,G0-.2,3.6,'#4d5a55','metal','tlrfb')}else if(rd)obx(M,p,q,4.6,G0,G0+.22,'#5a5650','stone','t');for(let k=0;k<4;k++){const f=(k+.5)/4,c=[lerp(p[0],q[0],f),lerp(p[1],q[1],f)];if(!rd)obx(D,[c[0]-n[0]*4.3,c[1]-n[1]*4.3],[c[0]+n[0]*4.3,c[1]+n[1]*4.3],.8,G0,G0+.32,'#4b3a2c','wx','t')}}p=q}
   // docks on the lake
   for(const x of[6620,7180,7760,8160]){const a=wF(x,4384),b=wF(x,4452),c=wF(x-16,4390),d=wF(x+16,4390);obx(M,a,b,3,G0+.3,G0+.9,'#8d7c63','wx');obx(M,c,d,3,G0+.3,G0+.9,'#8d7c63','wx');for(let k=0;k<6;k++)for(const s of[-2.8,2.8]){const p=wF(x+s,4386+k*13);kbx(D,p[0]-.3,p[0]+.3,G0-1,2.2,p[1]-.3,p[1]+.3,'#5c4c3b','wy')}}}
 /* bridges over the river. Each one rises a little and has its own look */

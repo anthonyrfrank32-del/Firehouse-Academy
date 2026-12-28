@@ -9,17 +9,17 @@ const hotZone=m=>m.x>-9&&m.x<51&&m.z>-10&&m.z<41,smokey=()=>hrrS>.03||hot.length
 const IDLH={ves:1,attack:1,search:1,vent:1,attic:1,glass:1,ovh:1,srch2:1,rit:1,car:1};
 /* masking up, in order. Each firefighter does every step; the pair helps check each other */
 const DON=[[1.5,'fv','Bottle on, all the way open'],[1.3,'fg','Checking the gauges match'],[2.1,'fm','Mask on, straps tight, checking the seal'],[1.3,'fh','Hood up, no skin showing'],[1.3,'fh','Helmet on, chin strap'],[1.2,'fm','Regulator in, on air']];
-function gearUp(t,dt){const o=t.o,F=t.fm;if(t.kd==='ems'||o?.k==='cu')return false;if(t.men.every(m=>m.g===3)){t.fm=false;return false}if(!F&&!t.men.some(m=>{if(m.g===3||m.y>9||!inside(m))return false;const j=cellAt(m.x,4+(m.lv?8:0),m.z);return j>=0&&(S[j]>.16||T[j]>75)})){if(!o||!(IDLH[o.k]||t.men.some(inside)&&smokey()))return false;const L_=t.men[0];if(o.k!=='car'&&(!smokey()&&o.k!=='ovh'||!hotZone(L_)&&!inside(L_))||o.k==='car'&&Math.hypot(L_.x-o.v.x,L_.z-o.v.z)>34)return false}
+function gearUp(t,dt){const o=t.o,F=t.fm;if(t.kd==='ems'&&!FEV_.has(o?.k)||o?.k==='cu')return false;if(t.men.every(m=>m.g===3)){t.fm=false;return false}if(!F&&!t.men.some(m=>{if(m.g===3||m.y>9||!inside(m))return false;const j=cellAt(m.x,4+(m.lv?8:0),m.z);return j>=0&&(S[j]>.16||T[j]>75)})){if(!o||!(IDLH[o.k]||t.men.some(inside)&&smokey()))return false;const L_=t.men[0];if(o.k!=='car'&&(!smokey()&&o.k!=='ovh'||!hotZone(L_)&&!inside(L_))||o.k==='car'&&Math.hypot(L_.x-o.v.x,L_.z-o.v.z)>34)return false}
   if(!t.don){t.don=true;t.path=null;for(const m of t.men)if(m.ue||m.tr==='trc')Object.assign(m,{ue:0,du:0,gv:0,eg:0,vs:0,tr:null,hh:null,nh:false});say(`${t.n} is masking up at the building.`,'don'+t.id,6,1)}let busy=false;t.men.forEach((m,k)=>{if(m.g===3)return;busy=true;m.dn=(m.dn??-k*.45)+dt;let e=m.dn,s=0;while(s<DON.length&&e>=DON[s][0])e-=DON[s++][0];if(s>=DON.length){m.g=3;m.hd=1;m.nh=m.nt=false;m.dn=null;m.stp=null;return}
     m.nt=true;m.pose=DON[s][1];m.stp=DON[s][2];m.nh=s===2||s===3;m.g=s<2?0:s<3?(e>.7?1:0):s<5?2:2;if(s>=3)m.hd=1;m.mv=0});
   if(!busy||t.men.every(m=>m.g===3)){t.don=t.fm=false;for(const m of t.men)m.nt=m.nh=false;say(`${t.n} is on air. ${t.men.map(m=>m.nm).join(' and ')} going to work.`,'on'+t.id,6,2);bang(.18,2600);return false}return true}
 const dontIn=(m,dt)=>{};
 /* air, heat, fatigue */
-function manStep(t,m,dt){if(t.kd==='ems')return;const in_=inside(m)&&m.y<9,j=in_?cellAt(m.x,(m.low?1:4)+(m.lv?8:0),m.z):-1,Ta=j>=0?T[j]:20,wk=(m.mv>0?.55:0)+(t.flow?.35:0)+(m.pose==='fa'?.5:0)+(t.o?.q?.tow?.5:0)+(Ta>90?.2:0);
+function manStep(t,m,dt){if(t.kd==='ems'&&m.g!==3)return;const in_=inside(m)&&m.y<9,j=in_?cellAt(m.x,(m.low?1:4)+(m.lv?8:0),m.z):-1,Ta=j>=0?T[j]:20,wk=(m.mv>0?.55:0)+(t.flow?.35:0)+(m.pose==='fa'?.5:0)+(t.o?.q?.tow?.5:0)+(Ta>90?.2:0);
   if(m.g===3){m.air=Math.max(0,m.air-dt*(t.rig?.k==='res'?.8:1)*(2.6+7.4*Math.min(1,wk))*(m.sp===2?1.35:m.sp===0?.85:1));if(m.air<LOWA&&!m.lowA){m.lowA=true;chirp();say(`${m.nm}, ${t.n}: low air alarm, ${Math.round(m.air/10)*10} psi.`,'',0,3)}}
   if(m.lowA&&m.air>LOWA)m.lowA=false;
   m.st=clamp(m.st+dt*(wk>.2?-.0034*(1+wk):.012),.05,1);
-  if(j>=0){const d=Math.max(0,Ta-(m.g===3?170:75))/1500+(m.g<3||m.air<=0?Math.max(0,S[j]-.18)*.055:0);m.hp=clamp(m.hp-d*dt,0,1)}else m.hp=Math.min(1,m.hp+dt*.0015);
+  if(j>=0){const d=Math.max(0,Ta-(m.g===3?m.low?185:235:75))/1500+(m.g<3||m.air<=0?Math.max(0,S[j]-.18)*.055:0);m.hp=clamp(m.hp-d*dt,0,1)}else m.hp=Math.min(1,m.hp+dt*.0015);
   // off air once they are clear of the building with nothing to do
   if(m.g===3&&!m.hz&&!t.o?.T?.msk&&!in_&&AUTO&&(!t.o||!IDLH[t.o.k])&&(m.z>43||!smokey())){if((m.ck=(m.ck||0)+dt)>3){m.g=0;m.ck=0}}else m.ck=0}
 function chirp(){for(let k=0;k<3;k++)setTimeout(()=>bang(.22,3200),k*110)}
