@@ -102,4 +102,4 @@ const plHnd=()=>{const p=PLC,l=RIGS[p.k].L+7.5;return[p.x+Math.sin(p.yaw)*l,G0+.
 function plLive(rg,fv){const p=PLC;if(!p)return;const c=p.ok?[1.1,.85,.12]:[1.3,.16,.1],L=RIGS[p.k].L+1.4,w=5.4,S=Math.sin(p.yaw),C=Math.cos(p.yaw),y=G0+.14,Q=(a,b)=>[p.x+S*b+C*a,p.z+C*b-S*a],bx=(a0,b0,a1,b1,al)=>{for(const[a,b]of[[a0,b0],[a1,b0],[a1,b1],[a0,b0],[a1,b1],[a0,b1]]){const q=Q(a,b);fv(q[0],y,q[1],...c,al)}};bx(-w,-L,-w+.5,L,.95);bx(w-.5,-L,w,L,.95);bx(-w,-L,w,-L+.5,.95);bx(-w,L-.5,w,L,.95);bx(-w,-L,w,L,.1);bx(-.22,L,.22,L+4.6,.95);for(const[a,b]of[[-1.5,L+3.4],[1.5,L+3.4],[0,L+6]]){const q=Q(a,b);fv(q[0],y,q[1],...c,.95)}const h=plHnd();rg(h[0],y+.03,h[2],0,1.7,c,.9);rg(h[0],y+.03,h[2],2.1,2.6,c,.7)}
 
 // who is still out on the road when the next call comes in
-function rgKeep(){const L=rigs.filter(r=>r.st==='post'||r.wp&&!r.tp&&(r.st==='mv'||r.st==='ret'&&!r.rvs));for(const r of L)r.fs=null;return L}
+function rgKeep(){const L=rigs.filter(r=>r.st==='post'||r.wp&&!r.tp&&(r.st==='mv'||r.st==='ret'&&!r.rvs));for(const r of L){r.fs=null;r.sh=null;r.job=null}return L}

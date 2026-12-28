@@ -1,0 +1,50 @@
+/* =====================================================================
+   WATER THE LONG WAY. Out in the woods there are almost no hydrants. The
+   tanker drops its folding tank by the engine, then really drives to the
+   closest hydrant or draft site, hooks up, fills and comes back to dump.
+   Any engine parked by a lake, a pond or the river can put hard suction in
+   the water and pump from it.
+   ===================================================================== */
+// draft sites: a dry hydrant at the edge of the road with a pipe out into the water. street row, spot along it, which side
+const WDR=[['Loon Pond',22,6700,1],['the lake',18,6330,-1],['the river',12,5986,1]],WFM={auto:'closest',hyd:'hydrant',dr:'lake or pond'};
+let WFS=null;const wrn=(r,c)=>Array.isArray(WRN[r])?WRN[r][c<8?0:1]:WRN[r];
+ty_('dryh','Dry hydrant',4,2,8,()=>{MT=MATS.paint;cyl(KB_.d,[0,G0,-.6],[0,1.9,-.6],.34,.34,kH('#e9e9e4'),0,0,0,10);cyl(KB_.d,[0,1.9,-.6],[0,2.3,.5],.34,.36,kH('#e9e9e4'),0,0,0,10);cyl(KB_.d,[0,2.3,.5],[0,2.36,.72],.44,.4,kH('#1f56a8'),0,0,0,10);MT=0;for(const x of[-1.6,1.6])kbx(KB_.d,x-.3,x+.3,G0,2.4,-.9,-.3,'#e6c21c','paint');kbx(KB_.d,2.5,2.7,G0,7,-.8,-.6,'#7f868a','metal','fblr');kbx(KB_.d,1.2,4,5.2,7.2,-.62,-.5,'#1f56a8','paint','fblrt');text(KB_.d,'DRAFT',[2.6,6.6,-.44],[1,0,0],[0,1,0],.085,kH('#f3f4f1'));text(KB_.d,'SITE',[2.6,5.75,-.44],[1,0,0],[0,1,0],.085,kH('#f3f4f1'))});
+function wfSites(){if(WFS)return WFS;WFS=[];const seen=[];for(const q of WI)if(q.id==='hyd'&&q.gx>0){const b=wSnap(q.gx,q.gz);if(!b||b.d>40)continue;WFS.push({k:'hyd',n:`the hydrant on ${b.e?wrn(b.r,b.c):WCN[b.c]||'the side street'}`,x:q.x,z:q.z,g:[q.gx,q.gz],cap:b.k>2?1500:b.k>1?1100:900,b})}
+  for(const[n,r,x,s]of WDR){const z=wrz(r)+s*(WRH[WEK[r][x/WCW|0]]+4),p=wF(x,z),b=wSnap(x,z);if(b)WFS.push({k:'dr',n,x:p[0],z:p[1],g:[x,z],cap:700,b})}return WFS}
+// how long a run to that site takes, there and back, filling included
+const shCost=(s,L)=>L/17+(s.k==='hyd'?3000/s.cap*10+14:3000/700*10+22);
+function shPick(r){const M=shutq.md||'auto',g=wG(r.x+WO[0],r.z+WO[1]),D=s=>Math.abs(s.g[0]-g[0])+Math.abs(s.g[1]-g[1]),L_=wfSites().filter(s=>(M==='auto'||s.k===M)&&!(s.k==='hyd'&&hydOut)).sort((a,b)=>D(a)-D(b)),T=[...L_.filter(s=>s.k==='hyd').slice(0,5),...L_.filter(s=>s.k==='dr').slice(0,3)];let b=null;for(const s of T){const l=wTrip({...r,raw:1},{...s.b,p:s.b.p.slice()},1.1,{any:1,vm:56,big:1});if(!l)continue;const c=shCost(s,l.L);if(!b||c<b.c)b={s,l,c}}if(b){r.mnv=null;const l=wTrip(r,{...b.s.b,p:b.s.b.p.slice()},1.1,{any:1,vm:56,big:1});if(l)b.l=wDodge(l,r);shSide(b.l,WRH[b.s.b.k]-3.6)}return b}
+// it runs down the middle with its lights on, like any rig on a call, and eases over to the edge at the end
+function shSide(l,w){for(let i=1;i<l.N;i++){const t=sm3(l.L-90,l.L-34,l.s[i]);if(t<=0)continue;const dx=l.x[i]-l.x[i-1],dz=l.z[i]-l.z[i-1],d=Math.hypot(dx,dz)||1;(l.nd??=[]).push([i,-dz/d*w*t,dx/d*w*t])}for(const[i,x,z]of l.nd||[]){l.x[i]+=x;l.z[i]+=z}l.nd=null}
+// the driver climbs down or up
+function drvIn(r){for(const t of teams)if(t.rig===r)for(const m of t.men)SEL.men.delete(m);teams=teams.filter(t=>t.rig!==r)}
+function drvOut(r,x=5.6,z=8){if(teams.some(t=>t.rig===r))return teams.find(t=>t.rig===r);const c=(r.crew||[]).find(c=>c[3]==='drv')||['tdr',`${SHN[r.k]||r.n} Driver`,1,'drv',['Driver/operator']],T_={id:c[0],n:c[1],kd:'drv',roles:c[4],rig:r,auto:true,o:null,men:[],trail:[],path:null,acc:{e:0},t:0,flow:null,sel:0,no:teams.length},p=rp(r,x,0,z);T_.men.push(mkMan(T_,0,r,p[0],p[2]));T_.men[0].yaw=r.yaw;teams.push(T_);return T_}
+/* ---------- the run ---------- */
+function shGo(r){r.job='out';r.sh={s:'m',w:0};shutq.t0=simT;const c=teams.filter(t=>t.rig===r);if(c.length)mount(c,r)}
+function shStop(r){r.sh=null;if(r.job)r.job=null;drvIn(r)}
+const shMi=l=>l.L<1300?`${Math.round(l.L/100)*100} feet`:`${(l.L/5280).toFixed(1)} miles`;
+function shArr(r){const p=r.sh;r.wp=null;r.v=0;if(p.s==='go'){p.s='fill';p.w=0;p.ph=0;r.st='post';r.siren=false;const t=drvOut(r),a=rp(r,0,0,0),d=[p.x.x-WO[0]-a[0],p.x.z-WO[1]-a[2]],s=d[0]*Math.cos(r.yaw)-d[1]*Math.sin(r.yaw)>0?1:-1;p.sd=s;const q=rp(r,s*5.8,0,6);Object.assign(t.men[0],{x:q[0],z:q[2]});t.o={k:'fil'};say(`${r.n} is at ${p.x.n}.`,'',0,2);return crewUI()}
+  // back at the scene: past the tank, over to the curb and back up to it
+  p.s='in';r.st='mv';r.rev=false;if(!DTq){shStop(r);r.st='on';return drvOut(r)&&crewUI()}const x=DTq.x-6.8-r.L-1.6,z=DTq.z;r.way=[[r.x-60,ROAD.z+3],[DTq.x+40,ROAD.z+4],[DTq.x-r.L-22,ROAD.z+4],[DTq.x-r.L-74,z+1],[DTq.x-r.L-84,z],[x,z,1]];r.done=q=>{q.sh=null;q.job='wait';q.jt=0;drvOut(q,-5.6)}}
+function shStep(dt){for(const r of rigs){const p=r.sh;if(!p)continue;p.w+=dt;
+  if(p.s==='m'){if(teams.some(t=>t.rig===r)&&p.w<16)continue;drvIn(r);const b=shPick(r);if(!b){say(`${r.n} has nowhere to fill up. Every way there is shut or too far.`,'',0,3);r.sh=null;r.job=null;drvOut(r);continue}p.x=b.s;p.s='go';p.w=0;r.pump=false;r.lights=true;r.siren=false;Object.assign(r,{wp:b.l,ws:0,v:0,hold:.6,aft:null,st:'mv',way:null,fin:null,mnv:r.mnv||null});say(`${r.n} is ${r.tank<60?'empty':'leaving'}, going to fill at ${b.s.n}, ${shMi(b.l)}.`,'',0,3);crewUI()}
+  else if(p.s==='fill'){const t=teams.find(t=>t.rig===r),m=t?.men[0],dr=p.x.k==='dr',S=[p.x.x-WO[0],p.x.z-WO[1]],hy=rp(r,p.sd*5.6,0,3),cp=rp(r,p.sd*5.6,0,-3),near=rigs.find(q=>q.df?.on&&Math.hypot(q.x-r.x,q.z-r.z)<170),dir=Math.atan2(r.x-S[0],r.z-S[1]),at=[S[0]+Math.sin(dir)*2.4,S[1]+Math.cos(dir)*2.4],go=(q,a)=>!m||icMv(m,q[0],q[q.length-1],a,dt,7.2)<.5,nx=()=>{p.ph++;p.w=0};if(m)m.busy=false;
+    if(p.ph===0){if(go(cp,Math.atan2(r.x-cp[0],r.z-cp[2]))){if(m)m.pose='fs';if(p.w>2.4)nx()}else p.w=0}
+    else if(p.ph===1){if(go(at,Math.atan2(S[0]-at[0],S[1]-at[1]))){if(m)m.pose='fn';if(p.w>(dr?5:3.6))nx()}else p.w=0}
+    else if(p.ph===2){if(go(hy,Math.atan2(r.x-hy[0],r.z-hy[2]))){if(m)m.pose='fs';if(p.w>(dr&&!near?5:1.5)){p.cap=near?1200:p.x.cap;r.pump=dr&&!near;say(near?`${near.n} is filling ${r.n} at ${p.cap.toLocaleString()} gallons a minute.`:dr?`${r.n} has a draft from ${p.x.n}, about ${p.cap} gallons a minute.`:`Hydrant is open. ${r.n} is filling at ${p.cap.toLocaleString()} gallons a minute.`,'',0,2);nx()}}else p.w=0}
+    else if(p.ph===3){if(m){icMv(m,hy[0],hy[2],Math.atan2(r.x-hy[0],r.z-hy[2]),dt);m.pose='fs'}r.tank=Math.min(r.cap,r.tank+p.cap/60*dt*6);if(r.tank>=r.cap)nx()}
+    else if(p.ph===4){if(go(at,Math.atan2(S[0]-at[0],S[1]-at[1]))){if(m)m.pose='fn';if(p.w>2.4)nx()}else p.w=0}
+    else if(p.ph===5){if(go(cp,Math.atan2(r.x-cp[0],r.z-cp[2]))){if(m)m.pose='fs';if(p.w>2)nx()}else p.w=0}
+    else{r.pump=false;drvIn(r);const l=DTq&&wTrip(r,wCallAt(),1.1,{any:1,vm:60});if(!l){r.sh=null;r.job=null;say(`${r.n} is full.${DTq?'':' The drop tank is gone.'}`,'',0,1);DTq?0:rigHome(r);continue}p.s='bk';p.w=0;Object.assign(r,{wp:l,ws:0,v:0,hold:.6,st:'mv',way:null});say(`${r.n} is full and heading back with ${Math.round(r.tank/100)*100} gallons.`,'',0,2);crewUI()}}
+  else if(p.s==='in'&&r.st==='on'&&p.w>90){r.sh=null;r.job='wait';r.jt=0}}
+  for(const r of rigs){const d=r.df;if(!d)continue;if(r.st!=='post'||Math.hypot(r.x-d.at[0],r.z-d.at[1])>6){r.df=null;if(r.st==='post')drvIn(r);continue}if(d.on)continue;d.w+=dt;const t=drvOut(r,d.sd*5.6,4),m=t.men[0],q=d.w<4?rp(r,d.sd*5.6,0,-3):d.w<10?(p=>[p[0],0,p[1]])(d.e):rp(r,d.sd*5.6,0,2);t.o={k:'fil'};icMv(m,q[0],q[2],Math.atan2(q[0]-r.x,q[2]-r.z)+(d.w<4||d.w>=10?Math.PI:0),dt,7.2);m.pose=d.w>5&&d.w<10?'fn':'fs';if(d.w>16){d.on=1;r.pump=true;say(`${r.n} has a draft and is ready to fill tankers.`,'',0,3);chirp();crewUI()}}}
+/* ---------- drafting straight from open water ---------- */
+// closest water to a rig: [x, z, side], or null. Hard suction reaches about 24 feet
+function wtNear(r){for(let d=9;d<=30;d+=3)for(let k=0;k<12;k++){const a=r.yaw+k*.5236,x=r.x+Math.sin(a)*d,z=r.z+Math.cos(a)*d;let w=false;if(OWN){const g=wG(x+WO[0],z+WO[1]);w=wWet(g[0],g[1],150)}else w=SITE.area==='lake'&&z<-43;if(w){const c=Math.cos(r.yaw)*(x-r.x)-Math.sin(r.yaw)*(z-r.z);return[x,z,c>0?1:-1]}}return null}
+function draftGo(r){const w=wtNear(r);if(!w)return say(`${r.n} is too far from the water. Hard suction only reaches about 20 feet. Move it closer.`,'',0,3);if(r.st==='post'){const e=[lerp(r.x,w[0],.86),lerp(r.z,w[1],.86)];r.df={w:0,p:w,at:[r.x,r.z],sd:w[2],e};say(`${r.n} is setting up a draft.`,'',0,2);return crewUI()}rigCrew(r,t=>{give(t,{k:'sup',to:r,lk:w});say(`${t.n} is getting the hard suction.`,'',0,1)})}
+function lkJob(t,dt){const o=t.o,m=t.men[0],r=o.to,w=o.lk,s=w[2];o.s??=0;o.w??=0;const A=(p=>[p[0],p[2]])(rp(r,s*6,0,-6)),dx=r.x-w[0],dz=r.z-w[1],l=Math.hypot(dx,dz)||1,B=[w[0]+dx/l*2.6,w[1]+dz/l*2.6],C=(p=>[p[0],p[2]])(rp(r,s*6,0,1)),go=q=>leadTo(t,q[0],q[1],1.8,dt)||Math.hypot(m.x-q[0],m.z-q[1])<2.6;
+  if(o.s===0){if(go(A)){o.w+=dt;m.pose='fs';if(o.w>3){o.s=1;o.w=0;t.path=null}}}else if(o.s===1){if(go(B)){o.w+=dt;m.pose='fn';m.yaw=turnTo(m.yaw,Math.atan2(w[0]-m.x,w[1]-m.z),dt*6);if(o.w>4){o.s=2;o.w=0;t.path=null;say(`${t.n}: strainer is in the water.`,'',0,1)}}}
+  else if(go(C)){o.w+=dt;m.pose='fs';if(o.w>1&&!o.pr){o.pr=1;r.pump=true;say(`${r.n} is priming the pump.`,'',0,1)}if(o.w>6){const L_=addLink({lk:w.slice(0,2),to:r,sz:'5',len:20,pts:null,st:'on'});L_.max=1300;finish(t)}}}
+const skDraw=(b,a,e)=>{const c=[lerp(a[0],e[0],.32),a[1]-.1,lerp(a[2],e[2],.32)],M=hex('#1b1c1e');MT=MATS.rubber;cyl(b,a,c,.26,.26,M,0,0,0,8);cyl(b,c,e,.26,.28,M,0,0,0,8);MT=MATS.metal;for(const f of[.02,.98]){const p=vm(c,e,f),q=vm(c,e,f+.02);cyl(b,p,q,.34,.34,hex('#b9bec0'),0,0,0,8)}MT=0};
+function shLive(b){for(const r of rigs){const p=r.sh;if(p?.s==='fill'&&p.ph>0&&p.ph<5){const a=rp(r,p.sd*4.6,2.6,4.6),S=[p.x.x-WO[0],G0+(p.x.k==='dr'?2.9:2.2),p.x.z-WO[1]];if(p.ph===1){const m=teams.find(t=>t.rig===r)?.men[0];if(m)S.splice(0,3,m.x,G0+2.4,m.z)}if(p.x.k==='dr')skDraw(b,a,S);else{const mid=[lerp(a[0],S[0],.4),G0+.3,lerp(a[2],S[2],.4)];hoseT(b,[a,mid,[lerp(a[0],S[0],.75),G0+.3,lerp(a[2],S[2],.75)],S],'5',HC_['5'],p.ph===3?1:0)}}
+    const d=r.df;if(d&&(d.on||d.w>6))skDraw(b,rp(r,d.sd*4.2,3.4,.6),[d.p[0],G0-.4,d.p[1]])}}

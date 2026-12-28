@@ -38,7 +38,8 @@ function dgStep(dt){for(const t of teams){const m=t.men[0];if(m?.top&&t.o?.k!=='
 let dgT=0;
 function dgSpot(r){let b=null,s=0;const T_=dgAt(r);for(const q of wins){if(!(q.open||q.cv!=='board'))continue;const a=P[q.p],c=pt(a,(q.u0+q.u1)/2,q.v1-.7);if((T_[0]-c[0])*a.N[0]+(T_[2]-c[2])*a.N[2]<8)continue;const i=q.r>=0?stat[q.r]:null,h=(i?i.top:0)*(q.open?1.4:1)+(q.v0>8?200:0)*(TWO&&hrrS>3?1:0);if(h>s){s=h;b=[c[0]-a.N[0]*1.5,c[1],c[2]-a.N[2]*1.5]}}const o=P.roofF?.open;if(o){let n=0;for(const k of o)n+=k;if(n>40&&!off_)b=[21,roofY(13)-1,13]}return s>160||b&&!off_?b:null}
 function dgAuto(dt){if((dgT-=dt)>0)return;dgT=2.5;if(evac&&simT-evac<14||allMen().some(inside))return;for(const r of rigs){if(!isEng(r)||r.st!=='on'||r.way||r.dg&&!r.dg.au)continue;const def=!off_&&hrrS>1.2&&(r.sup||r.tank>300&&!freeHyd(r));
-    if(def){const p=dgSpot(r);if(p&&(!r.dg||simT-(r.dg.at||0)>9)){if(!r.dg)say(`Command to ${r.n}: put the deck gun to work.`,'',0,3);if(dgAim(r,p,{au:1}))r.dg.at=simT}}
+    if(r.dg?.au&&!r.dg.end&&!r.sup&&r.tank<260){dgStow(r);say(`${r.n} is shutting the deck gun down to save water for the lines.`,'',0,3)}
+    if(def&&(r.sup||r.tank>700)){const p=dgSpot(r);if(p&&(!r.dg||simT-(r.dg.at||0)>9)){if(!r.dg)say(`Command to ${r.n}: put the deck gun to work.`,'',0,3);if(dgAim(r,p,{au:1}))r.dg.at=simT}}
     else if(off_&&hrrS>7&&BM.wf==null&&!r.dg&&!r.bz&&r.tank>600){const p=dgSpot(r);r.bz=1;if(p&&dgAim(r,p,{au:1,till:42})){say(`${r.n}: heavy fire. Hitting it with the deck gun while the line gets stretched.`,'',0,5);return}}
     else if(r.dg&&off_===false&&hrrS<.5&&!r.dg.end)dgStow(r)}}
 /* ---------- drawing and buttons ---------- */
