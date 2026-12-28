@@ -112,6 +112,7 @@ function bays_(s,o={}){const q=SBAY[s],X0=q.x0,X1=X0+q.n*17,d=q.d,H=q.h,b=KB_.m,
   for(let i=0;i<4;i++)for(let j=0;j<3;j++){MT=MATS.cloth;cyl(e,[X1-.7,1.4+j*1.7,-d+16+i*1.9],[X1-1.5,1.4+j*1.7,-d+16+i*1.9],.74,.74,kH(['#d9b21f','#e6e2d6','#c04a2c','#d9b21f'][(i+j)%4]),0,0,0,12)}MT=0;
   // apron in front
   kbx(e,X0-1,X1+1,G0+.02,G0+.07,0,40,'#b0ada2','stone','t');for(let k=0;k<=q.n;k++)kbx(e,X0+k*17+1.4,X0+k*17+1.6,G0+.08,G0+.09,0,40,'#8d8a80','stone','t');return{X0,X1,px}}
+SBK_.bays=bays_;
 /* Station 1: the central station. Seven bays, tan brick piers, red panels in a white grid hung out over the doors, a low
    brick office on the left with dark bricks standing out in a pattern */
 ty_('fs1','Station 1',166,68,30,()=>{const br='#b39b74',mt='#a7aeb1',{X0,X1,px}=bays_('fs1',{hc:'#1b1e20',hm:'metal'});

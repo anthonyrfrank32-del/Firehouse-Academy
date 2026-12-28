@@ -41,7 +41,7 @@ function mnvStep(r,dt){const M=r.mnv;if(!M)return true;
   if(M.d>=M.L-.05){const e=M.P[M.P.length-1];r.x=e[0];r.z=e[1];r.yaw=wrapA(e[2]);r.v=0;r.mnv=null;return true}
   let j=i;while(j<M.P.length-2&&M.s[j+1]<=M.d)j++;const a=M.P[j],b=M.P[j+1],f=clamp((M.d-M.s[j])/((M.s[j+1]-M.s[j])||1),0,1);r.x=lerp(a[0],b[0],f);r.z=lerp(a[1],b[1],f);r.yaw=wrapA(a[2]+wrapA(b[2]-a[2])*f);r.hy=(r.hy||0)*Math.max(0,1-dt*4);return false}
 /* ---------- who parks where on a road call ---------- */
-const BKD={spill:92,manh:72,wire:74,fuel:70,gasl:80,tree:64,debr:50},bkD=()=>BKD[SCN.id]||56,bkMd=r=>r.k==='med'||r.k==='me2';
+const BKD={spill:92,manh:72,wire:74,fuel:70,gasl:80,tree:64,debr:50},bkD=()=>BKD[SCN.id]||56,bkMd=r=>MDKS.includes(r.k);
 // turned far enough to cover the road from curb to curb
 const bkTh=L=>{const w=2*ROAD.h+(ROAD.h<12?3:0);let t=.3;while(t<1.05&&2*L*Math.sin(t)+8.4*Math.cos(t)<w)t+=.02;return t};
 // cones run up the road from the back bumper of the rig that is blocking, so drivers see them first

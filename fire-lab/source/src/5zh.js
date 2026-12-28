@@ -30,7 +30,7 @@ const wTube=(b,x,z,y0,y1,r,c,m='stone',n=8)=>{MT=MATS[m];cyl(b,[x,y0,z],[x,y1,z]
  ty_('bill1','Billboard',44,3,34,()=>{for(const x of[-14,0,14])kbx(KB_.d,x-.5,x+.5,G0,18,-1.6,-.6,'#4b5054','metal');kbx(KB_.m,-22,22,17,33,-.6,.4,'#8e1b16','paint');kbx(KB_.d,-22.5,22.5,16.4,17,-1,1.6,'#4b5054','metal');text(KB_.d,'CHECK YOUR',[0,28.5,.5],[1,0,0],[0,1,0],.62,kH('#f3f4f1'));text(KB_.d,'SMOKE ALARMS',[0,22.5,.5],[1,0,0],[0,1,0],.56,kH('#f0c419'))});
  ty_('bill2','Billboard',44,3,34,()=>{for(const x of[-14,0,14])kbx(KB_.d,x-.5,x+.5,G0,18,-1.6,-.6,'#4b5054','metal');kbx(KB_.m,-22,22,17,33,-.6,.4,'#1f3a55','paint');kbx(KB_.d,-22.5,22.5,16.4,17,-1,1.6,'#4b5054','metal');text(KB_.d,'MOVE OVER',[0,28.5,.5],[1,0,0],[0,1,0],.66,kH('#f3f4f1'));text(KB_.d,'FOR SIRENS',[0,22.5,.5],[1,0,0],[0,1,0],.62,kH('#f0c419'))});
  const bl=(s,z)=>{const w=s.length*.32+.5,y=z?9.7:10.8;if(z){kbx(KB_.d,-.06,.06,y-.5,y+.5,-w,w,'#0f5a3c','paint');text(KB_.d,s,[.09,y,0],[0,0,-1],[0,1,0],.09,kH('#f3f4f1'));text(KB_.d,s,[-.09,y,0],[0,0,1],[0,1,0],.09,kH('#f3f4f1'))}else{kbx(KB_.d,-w,w,y-.5,y+.5,-.06,.06,'#0f5a3c','paint');text(KB_.d,s,[0,y,.09],[1,0,0],[0,1,0],.09,kH('#f3f4f1'));text(KB_.d,s,[0,y,-.09],[-1,0,0],[0,1,0],.09,kH('#f3f4f1'))}};
- WRN.forEach((n,r)=>{if(n)ty_('snE'+r,n,4,1,11,()=>{pole(11.3);bl(n.toUpperCase(),0)})});WCN.forEach((n,c)=>{if(n)ty_('snV'+c,n,1,4,11,()=>bl(n.toUpperCase(),1))})}
+ WRN.forEach((q,r)=>[].concat(q).forEach((n,i)=>{if(n)ty_('snE'+r+(i?'b':''),n,4,1,11,()=>{pole(11.3);bl(n.toUpperCase(),0)})}));WCN.forEach((n,c)=>{if(n)ty_('snV'+c,n,1,4,11,()=>bl(n.toUpperCase(),1))})}
 /* ---------- signs and lights at every crossing ---------- */
 const wArms=(c,r)=>[[1,0,WEK[r]?.[c]&&c<WNC?WEK[r][c]:0],[-1,0,c?WEK[r]?.[c-1]||0:0],[0,1,WVK[r]?.[c]||0],[0,-1,r?WVK[r-1]?.[c]||0:0]].filter(a=>a[2]);
 const wSigK={},wSigAt=(c,r)=>{const k=r*20+c;if(k in wSigK)return wSigK[k];const A=wArms(c,r),E=Math.max(0,...A.filter(a=>a[0]).map(a=>a[2])),V=Math.max(0,...A.filter(a=>a[1]).map(a=>a[2]));return wSigK[k]=A.length>2&&Math.max(E,V)===3&&Math.min(E,V)>1};
@@ -38,7 +38,7 @@ const wSigK={},wSigAt=(c,r)=>{const k=r*20+c;if(k in wSigK)return wSigK[k];const
 function wStopAt(c,r,dx,dz){const A=wArms(c,r);if(A.length<3||wSigAt(c,r))return false;const me=A.find(a=>a[0]===dx&&a[1]===dz),mx=Math.max(...A.map(a=>a[2]));if(!me)return false;if(A.length===3&&A.every(a=>a[2]===mx))return!A.some(a=>a[0]===-dx&&a[1]===-dz);return me[2]<mx||A.every(a=>a[2]===mx)}
 function wPosts(add,sk,wet){for(let r=1;r<WNR;r++)for(let c=0;c<=WNC;c++){const A=wArms(c,r);if(A.length<3)continue;const E=Math.max(0,...A.filter(a=>a[0]).map(a=>WRH[a[2]])),V=Math.max(0,...A.filter(a=>a[1]).map(a=>WRH[a[2]])),X=c*WCW,Z=wrz(r),g=wSigAt(c,r);if(g)WSG.push({c,r,E,V,A});
     else for(const[dx,dz,k]of A)if(wStopAt(c,r,dx,dz)){const o=(dx?V:E)+16,rx=dz,rz=-dx,h=WRH[k]+3.2,x=X+dx*o+rx*h,z=Z+dz*o+rz*h;if(!wet(x,z)&&!sk(x-1,x+1,z-1,z+1))add('stop',0,x,0,z,Math.atan2(dx,dz),{k:'l'})}
-    const x=X+V+4.5,z=Z-E-4.5;if(!sk(x-1,x+1,z-1,z+1)&&!wet(x,z)){if(KTY['snE'+r])add('snE'+r,0,x,0,z,0,{k:'l'});if(KTY['snV'+c])add('snV'+c,0,x,0,z,0,{k:'l'})}}
+    const x=X+V+4.5,z=Z-E-4.5;if(!sk(x-1,x+1,z-1,z+1)&&!wet(x,z)){const nE='snE'+r+(c>8&&Array.isArray(WRN[r])?'b':'');if(KTY[nE])add(nE,0,x,0,z,0,{k:'l'});if(KTY['snV'+c])add('snV'+c,0,x,0,z,0,{k:'l'})}}
   // along the streets. Each sign stands on the right and faces the people driving toward it
   const E_=(n,c,r,f,d)=>{const k=WEK[r]?.[c];if(!k)return;const x=c*WCW+f*WCW,z=wrz(r)+d*(WRH[k]+3.4);if(!wet(x,z)&&!sk(x-2,x+2,z-2,z+2))add(n,0,x,0,z,d>0?-Math.PI/2:Math.PI/2,{k:'l'})},V_=(n,c,r,f,d)=>{const k=WVK[r]?.[c];if(!k)return;const x=c*WCW-d*(WRH[k]+3.4),z=wrz(r)+f*WCD;if(!wet(x,z)&&!sk(x-2,x+2,z-2,z+2))add(n,0,x,0,z,d>0?Math.PI:0,{k:'l'})};
   for(let r=1;r<WNR;r++)for(let c=0;c<WNC;c++){const k=WEK[r][c];if(k&&(c+r)%2===0){E_('spd'+['','55','25','35'][k],c,r,.2,1);E_('spd'+['','55','25','35'][k],c,r,.8,-1)}if(k===1){if((c*5+r)%3===0)E_('wcurv',c,r,.35,1);if((c+r*3)%4===0){E_('wdeer',c,r,.6,1);E_('wdeer',c,r,.45,-1)}}}
@@ -100,7 +100,7 @@ function wGuide(M,D){const R={69:WRB.find(r=>r.n==='69'),75:WRB.find(r=>r.n==='7
   const g69=(d,c,arr)=>[['S','69',-6.4,1.2,2.2],[d,2.2,2.2,1.7],[c,1.6,-.6,1.5],...(arr||[])],g75=(d,c,arr)=>[['S','75',-6.4,1.2,2.2],[d,2.2,2.2,1.7],[c,1.6,-.6,1.5],...(arr||[])],ar=[['A',0,-3]];
   const s75=z=>near(R[75],WX0,z),s69=x=>near(R[69],x,WZ0);
   // northbound: Townline Road, the split for 69, Main Street
-  put(R[75],s75(wrz(17)+760),1,[[44,10,3.6,[['TOWNLINE RD',0,1.6,1.7],['EXIT 115',0,-1.2,1.6]]]]);
+  put(R[75],s75(wrz(17)+980),1,[[44,10,3.6,[['TOWNLINE RD',0,1.6,1.7],['EXIT 115',0,-1.2,1.6]]]]);
   put(R[75],s75(WZ0+900),1,[[46,10.5,4,g69('EAST','PORT HURON',ar)],[21,10.5,4,g75('NORTH','SAGINAW',ar)]]);
   put(R[75],s75(WZ0+210),1,[[47,10,4,g69('WEST','LANSING',[['Y','EXIT ONLY',0,-3]])]]);
   put(R[75],s75(wrz(3)+620),1,[[44,10,3.6,[['MAIN ST',0,1.8,1.7],['DOWNTOWN',0,-.3,1.5],['EXIT 118',0,-2.3,1.2]]],[18,9.5,3.6,g75('NORTH','SAGINAW')]]);

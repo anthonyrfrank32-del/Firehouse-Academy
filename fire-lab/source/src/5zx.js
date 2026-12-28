@@ -3,7 +3,7 @@
    and the right extinguisher for the kind of fire.
    ===================================================================== */
 const HLD={x1:{n:'150 ft crosslay',s:'1.75',l:150},x2:{n:'200 ft crosslay',s:'1.75',l:200},b2:{n:'2½ inch, 200 ft',s:'2.5',l:200},bn:{n:'100 ft bundle',s:'1.75',l:100},for:{n:'Forestry, 400 ft',s:'for',l:400},hp:{n:'High-rise pack, 100 ft',s:'hp',l:100}},LDC=['x1','x2','b2','for','hp'];
-const hsOf=r=>r.hs??=r.k==='bru'?{x1:0,x2:0,b2:0,bn:0,for:2,hp:0,roll:2,wye:0,ldh:0}:{x1:1,x2:1,b2:1,bn:2,for:1,hp:2,roll:4,wye:2,ldh:1000};
+const hsOf=r=>r.hs??=r.k==='bru'?{x1:0,x2:0,b2:0,bn:0,for:2,hp:0,roll:2,wye:0,ldh:0}:r.k==='sq3'?{x1:1,x2:1,b2:1,bn:1,for:1,hp:1,roll:3,wye:1,ldh:800}:{x1:1,x2:1,b2:1,bn:2,for:1,hp:2,roll:4,wye:2,ldh:1000};
 // the shortest load that will reach, unless one was asked for
 function loadFor(t,r,sz){const h=hsOf(r);if(r.k==='bru')return h.for>0?'for':null;if(t.wl&&h[t.wl]>0)return t.wl;if(!off_&&t.auto&&!sz&&h.b2>0)return'b2';/* defensive means big water */if(sz&&sz!=='1.75'){const k={'2.5':'b2',for:'for',hp:'hp'}[sz];if(h[k]>0)return k}const p=rp(r,-4,0,0),far=Math.hypot(p[0]-clamp(p[0],2,40),p[2]-24)+42;return(far>140?['x2','x1','b2','bn']:['x1','x2','b2','bn']).find(k=>h[k]>0)||null}
 function putBack(t){const h=t.src&&t.ld?hsOf(t.src):null;if(h){h[t.ld]++;h.roll+=t.xr||0;h.hp+=t.xh||0}t.xr=t.xh=0;t.ld=null;t.xtra=0;t.wl=null}

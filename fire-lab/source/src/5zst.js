@@ -13,7 +13,7 @@ const stIn=r=>{const q=OWN&&wSlot(r.k);if(!q)return false;const p=wSite(q.X,q.Z)
 function stOut(r){const[s,n]=WSLOT[r.k],B=SBAY[s],bx=bayX(r.k),N=Math.min(6,r.crew.reduce((a,c)=>a+c[2],0)),qx=s==='fs3'?B.x0+B.n*17-1.5:B.x0+1.5,men=[],near=Math.abs(bx-qx),un=icUni(r);let T=0;for(let k=0;k<N;k++){const side=k&1?1:-1,rx=clamp((s==='fs3'&&n===2?bx-17:bx)+(k%3-1)*3.2,B.x0+3,B.x0+B.n*17-3),P=[[qx,-34-k*1.6],[s==='fs3'?Math.max(rx,qx-6):Math.min(rx,qx+6),-B.d+7.5],[rx,-B.d+4.2]],Q=un?[[bx+side*6.2,-B.d+9],[bx+side*5.8,-2.6-r.L*.62]]:[[rx,-B.d+4.2],[bx+side*6.2,-B.d+7],[bx+side*5.8,-2.6-r.L*.62]],len=L=>L.slice(1).reduce((a,p,i)=>a+Math.hypot(p[0]-L[i][0],p[1]-L[i][1]),0),a=len(P),b=len(Q),v=Math.max(12.5,(a+b)/5.2),t0=k*.28;if(un){P[1]=[s==='fs3'?Math.max(rx,qx-6):Math.min(rx,qx+6),-B.d+10];P[2]=Q[0].slice()}const g=un?.02:DONT+(k*37%5)*.12;men.push({P,Q,a,b,v,t0,g,sh:side,c:k});T=Math.max(T,t0+a/v+g+b/v)}
   r.tn={t:0,T:T+.9,men,s,n,un};const d=STD[s][n];d.w=1;return T+.9}
 function stBack(r){const[s,n]=WSLOT[r.k];const d=STD[s][n];d.x=d.p=0;d.back=2.2}
-function stTick(dt){stPk=null;if(!OWN)return;if(camM==='out'&&!teach.on)for(const s in SBAY){const f=stFrame(s);if(!f)continue;const q=stLoc(f,orb.tx,orb.tz),K=KTY[s];if(orb.z<({fs1:3.7,fs2:2.3,fs3:2.7})[s]&&q[0]>-22&&q[0]<K.w+22&&q[1]>-K.d-14&&q[1]<20)stPk=s}
+function stTick(dt){stPk=null;if(!OWN)return;if(camM==='out'&&!teach.on)for(const s in SBAY){const f=stFrame(s);if(!f)continue;const q=stLoc(f,orb.tx,orb.tz),K=KTY[s];if(orb.z<({fs1:3.7,fs2:2.3,fs3:2.7,fs4:2.7})[s]&&q[0]>-22&&q[0]<K.w+22&&q[1]>-K.d-14&&q[1]<20)stPk=s}
   const nice=CLK.t>7.5&&CLK.t<19.5&&MNS.sea!=='winter'&&(wx==='clear')&&!MENU;
   for(const r of rigs)if(r.tn){r.tn.t+=dt;const d=STD[r.tn.s][r.tn.n];if(r.tn.t>1.1)d.w=1;if(r.tn.t>r.tn.T+9||r.st==='on')r.tn=null}
   for(const k in WSLOT){const[s,n]=WSLOT[k],d=STD[s][n],r=rigOf(k),f=stFrame(s);if(!f)continue;let w=nice&&!r?1:0,at=!r&&!oos[k];if(r){const q=stLoc(f,r.x,r.z),dx=Math.abs(q[0]-bayX(k));if(r.tn&&r.tn.t>1.1&&q[1]<r.L+8)w=1;if(dx<8&&q[1]<r.L+10&&q[1]>-60&&!(r.tn&&r.tn.t<=1.1))w=1;if(r.st==='ret'&&(r.rvs||Math.hypot(q[0]-bayX(k),q[1])<230))w=1;
@@ -21,7 +21,7 @@ function stTick(dt){stPk=null;if(!OWN)return;if(camM==='out'&&!teach.on)for(cons
     else if(at){if(d.back>0){d.back-=dt;w=1}else{d.x=Math.min(1,d.x+dt*.9);d.p=Math.min(1,d.p+dt*.9)}}
     d.w=w;d.o=clamp(d.o+(w?dt/2.6:-dt/4.2),0,1)}}
 /* doors in two foot sections. Sections past the header have rolled back under the ceiling */
-const SDM={fs1:k=>k<2?'ds1':'dg1',fs2:k=>k===5?'dg2':'ds2',fs3:()=>'ds3'},SDF={fs1:'df1',fs2:'df2',fs3:'df3'};
+const SDM={fs1:k=>k<2?'ds1':'dg1',fs2:k=>k===5?'dg2':'ds2',fs3:()=>'ds3',fs4:k=>k===2?'dg4':'ds4'},SDF={fs1:'df1',fs2:'df2',fs3:'df3',fs4:'df4'};
 function stDraw(dr,sh){if(!OWN||pzF>5)return;for(const s in SBAY){const f=stFrame(s);if(!f)continue;const c=stP(f,SBAY[s].x0+SBAY[s].n*8.5,0);if(Math.hypot(c[0]-orb.tx,c[1]-orb.tz)>pzF*RW*1.1+160)continue;STD[s].forEach((d,n)=>{const p=stP(f,SBAY[s].x0+10+n*17,-.62);if(d.o<.02||pzF>1.6){if(d.o<.55)dr(SDF[s],p[0],G0,p[1],f.a);return}for(let k=0;k<7;k++){const y=k*2+d.o*14;if(y<13)dr(SDM[s](k),p[0],G0+y,p[1],f.a)}})}
   if(sh&&small_)return;for(const o of ST_M)stGear.push(o)}
 /* ---------- getting dressed at the rack: pants and boots, hood, coat, helmet ---------- */
