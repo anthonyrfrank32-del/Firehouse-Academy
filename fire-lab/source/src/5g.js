@@ -19,4 +19,4 @@ const INTRO_GO={menu(){goBld('house','menu')},er(){call('none');introClose();ERM
 {const by={};SLIDES.forEach((s,i)=>(by[s.c]=by[s.c]||[]).push([i,s.n]));for(const k in by){const d=document.createElement('div'),h=document.createElement('h3');h.textContent=k;d.append(h);for(const[i,n]of by[k]){const b=document.createElement('button');b.dataset.go='slide:'+i;b.textContent=n;d.append(b)}$('iTm').append(d)}}
 $('intro').addEventListener('click',e=>{const l=e.target.closest('a[href^="#"]');if(l){e.preventDefault();$('intro').scrollTo({top:$(l.getAttribute('href').slice(1)).offsetTop-$('iTop').offsetHeight+1});return}const b=e.target.closest('[data-go]');if(!b)return;const[k,v_]=b.dataset.go.split(':');goLab(()=>INTRO_GO[k](v_),k==='area'?v_:null)});
 for(const id of['homeA','homeB'])$(id).onclick=introOpen;
-new IntersectionObserver(l=>{intro.see=l[0].isIntersecting}).observe($('iHero'));
+{const o=new IntersectionObserver(l=>{intro.see=l[0].isIntersecting});__E.obs.push(o);o.observe($('iHero'))}

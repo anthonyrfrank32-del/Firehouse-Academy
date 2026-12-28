@@ -6,9 +6,12 @@ const HF=!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_colo
 const HD=`#version 300 es
 precision highp float;precision highp int;precision highp sampler3D;precision highp sampler2DShadow;
 `;
+cv.addEventListener('webglcontextlost',e=>{if(__E.dead)return;e.preventDefault();__E.lost()});
 const UNIT={uA:0,uC:0,uB:1,uD:1,uM:2,uAo:2,uBl:2,uN:3,uS:4,uSt:5,uV:6,uSh:7,uK3:8,uLv:9,uY:10,uVd:11,uVl:12,uWm:14,uWg:15,uWi:13};
-function prog(vs,fs){const g=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,HD+s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(h)+'\n'+s.slice(0,120));gl.attachShader(g,h)}
-  gl.linkProgram(g);if(!gl.getProgramParameter(g,gl.LINK_STATUS))console.error(gl.getProgramInfoLog(g));const U={};gl.useProgram(g);for(let i=0,n=gl.getProgramParameter(g,gl.ACTIVE_UNIFORMS);i<n;i++){const k=gl.getActiveUniform(g,i).name.replace('[0]','');U[k]=gl.getUniformLocation(g,k);if(k in UNIT)gl.uniform1i(U[k],UNIT[k])}return{g,U}}
+// every program is handed to the driver at once and only waited for when it is needed
+const PRG=[],PSX=gl.getExtension('KHR_parallel_shader_compile');
+function prog(vs,fs){const g=gl.createProgram(),hs=[];for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,HD+s);gl.compileShader(h);hs.push(h);gl.attachShader(g,h)}
+  gl.linkProgram(g);let U=null;const fin=()=>{if(!gl.getProgramParameter(g,gl.LINK_STATUS)&&!gl.isContextLost()){const m=hs.map(h=>gl.getShaderInfoLog(h)||'').join(' ')+' '+(gl.getProgramInfoLog(g)||'');console.error(m);throw Error('Shader: '+m.slice(0,500))}U={};const was=gl.getParameter(gl.CURRENT_PROGRAM);gl.useProgram(g);for(let i=0,n=gl.getProgramParameter(g,gl.ACTIVE_UNIFORMS);i<n;i++){const k=gl.getActiveUniform(g,i).name.replace('[0]','');U[k]=gl.getUniformLocation(g,k);if(k in UNIT)gl.uniform1i(U[k],UNIT[k])}gl.useProgram(was);for(const h of hs)gl.deleteShader(h);Object.defineProperties(o,{g:{value:g},U:{value:U}})},o={};Object.defineProperties(o,{g:{configurable:true,get(){if(!U)fin();return g}},U:{configurable:true,get(){if(!U)fin();return U}}});PRG.push(g);return o}
 const tex=(t,f,w=gl.CLAMP_TO_EDGE)=>{const x=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(t,x);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(t,k,f);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R])gl.texParameteri(t,k,w);return x};
 const mips=()=>{gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(ANI)gl.texParameterf(gl.TEXTURE_2D,ANI.TEXTURE_MAX_ANISOTROPY_EXT,8)};
 const none=gl.createVertexArray(),bind=(n,t,x)=>{gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(t,x)};
@@ -430,6 +433,8 @@ void main(){ivec2 P=ivec2(gl_FragCoord.xy),S=textureSize(uC,0)-1;vec3 c=texelFet
  // fire
  ivec2 fb=P/uFb.x;float h=texelFetch(uM,clamp(fb*uFb.x+uFb.x/2,ivec2(0),S),0).r;if(h>.015){float n=h3(vec3(fb,floor(uTime*11.))),n2=h3(vec3(fb,floor(uTime*11.)+37.));h=h*1.12+(n-.5)*.46*smoothstep(.02,.34,h)*(1.-.45*smoothstep(.9,1.5,h));if(h>.10&&n2>.10*(1.-smoothstep(.3,.6,h)))c=pal(h);}
  o=vec4(c,1.);}`);
+// the driver works through all of them at the same time while the loading screen keeps moving. On some PCs this takes a while the first time
+if(PSX){const t0=performance.now();let k=-1;for(;;){const n=PRG.filter(p=>gl.getProgramParameter(p,PSX.COMPLETION_STATUS_KHR)).length,t=performance.now()-t0;if(n>=PRG.length||gl.isContextLost()||t>120000)break;if(t>2500&&n!==k){k=n;__E.say(`Getting the graphics ready, ${n} of ${PRG.length}. This is only slow the first time`)}await new Promise(r=>setTimeout(r,25))}}else await __E.tick();
 const vTex=tex(gl.TEXTURE_3D,gl.LINEAR),vBuf=new Uint8Array(PN*4);gl.texImage3D(gl.TEXTURE_3D,0,gl.RGBA8,PX,PZ,PY,0,gl.RGBA,gl.UNSIGNED_BYTE,vBuf);
 const lTex=tex(gl.TEXTURE_3D,gl.LINEAR),lBuf=new Uint8Array(PN*4).fill(128);gl.texImage3D(gl.TEXTURE_3D,0,gl.RGBA8,PX,PZ,PY,0,gl.RGBA,gl.UNSIGNED_BYTE,lBuf);
 const kTex=tex(gl.TEXTURE_3D,gl.LINEAR),kBuf=new Uint8Array(PN*2);gl.texImage3D(gl.TEXTURE_3D,0,gl.RG8,PX,PZ,PY,0,gl.RG,gl.UNSIGNED_BYTE,kBuf);
@@ -496,7 +501,7 @@ if(HM){ // trim, gutters, foundation, steps
   MT=0;upBox(b)}
 
 /* ---------- render targets ---------- */
-let PIX=true,PXA=true,pxB=true,pxK=2,pzF=.14,fP,pT;let RW=0,RH=0,f1,f2,fA_,fB1,fB2,cT1,dT1,cT2,aoT,bT1,bT2,quality=matchMedia('(pointer:coarse)').matches?340:700;const fbo=(t,d)=>{const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);if(d)gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,d,0);return f};
+let PIX=true,PXA=true,pxB=true,pxK=2,pzF=.14,fP,pT;let RW=0,RH=0,f1,f2,fA_,fB1,fB2,cT1,dT1,cT2,aoT,bT1,bT2,quality=__E.lite>1?220:small_?340:700;const fbo=(t,d)=>{const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);if(d)gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,d,0);return f};
 const hdr=(w,h,f)=>{const t=tex(gl.TEXTURE_2D,f);HF?gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,w,h,0,gl.RGBA,gl.HALF_FLOAT,null):gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);return t};
 // one drawn pixel covers a whole number of screen pixels
 function pixK(r){const d=devicePixelRatio||1,m=Math.min(r.width,r.height)*d;pxK=Math.max(1,Math.round(m/(camM==='in'?small_?500:700:small_?400:470)));if(quality<200)pxK++;return d/pxK}

@@ -234,7 +234,7 @@ function addObj(d,x,y,z){const o={d,x,y,z,b:[],hard:d.metal};const seen=new Set(
 const truss=Array.from({length:21},()=>({s:1,sag:0,down:false}));let sagV=0;
 
 /* ---------- loose bits ---------- */
-const chunks=[],sparks=[],small_=matchMedia('(pointer:coarse)').matches,CHM=small_?230:480;
+const chunks=[],sparks=[],small_=__E.lite>0||matchMedia('(pointer:coarse)').matches,CHM=small_?230:480;
 function chunk(x,y,z,vx,vy,vz,cl,sx,sy,sz,life=14){if(chunks.length>CHM)chunks.shift();chunks.push({x,y,z,vx,vy,vz,c:hex(cl),sx,sy,sz,a:rnd(6),b:rnd(6),wa:rnd(5,-5),wb:rnd(5,-5),l:life})}
 function spark(x,y,z,vx,vy,vz,cl,l){if(sparks.length<360)sparks.push({x,y,z,vx,vy,vz,c:cl,l})}
 

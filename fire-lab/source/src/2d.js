@@ -1,5 +1,5 @@
-let BT='house';try{const t=(location.hash.match(/t=(\w+)/)||[])[1]||sessionStorage.getItem('bsfl_then')||'',h=(location.hash.match(/b=(\w+)/)||[])[1]||(t&&t!=='menu'?sessionStorage.getItem('bsfl_b'):'house');if(Object.hasOwn(BLDS,h))BT=h}catch{}
-const thenK=(()=>{let v_='';try{v_=(location.hash.match(/t=(\w+)/)||[])[1]||sessionStorage.getItem('bsfl_then')||'';sessionStorage.removeItem('bsfl_then')}catch{}return v_})();
+let BT='house';try{const t=__E.go?.then||(location.hash.match(/t=(\w+)/)||[])[1]||sessionStorage.getItem('bsfl_then')||'',h=__E.go?.k||(location.hash.match(/b=(\w+)/)||[])[1]||(t&&t!=='menu'?sessionStorage.getItem('bsfl_b'):'house');if(Object.hasOwn(BLDS,h))BT=h}catch{}
+const thenK=(()=>{let v_='';try{v_=__E.go?.then||(location.hash.match(/t=(\w+)/)||[])[1]||sessionStorage.getItem('bsfl_then')||'';sessionStorage.removeItem('bsfl_then')}catch{}return v_})();
 // open world: which address on the map is loaded, or null when this is a single building. The menu runs over the same map
 const MENU=!thenK||thenK==='menu',OWK=MENU?'menu':/^world\d*$/.test(thenK)?thenK:null;
 // the address as the page before this one saw it, with how wide to build it and what to call it
@@ -8,4 +8,4 @@ SET=setRead(BT);let TY=SET.ty,RK=SET.rf;const HOUSE=(H=>{if(WAX){if(WAX.w!==unde
 const gf=v=>{const s=String(v);return s.includes('.')?s:s+'.'},RYG=z=>FLAT?gf(RFH):`(${FH}.+min(${z},26.-${z})*.5)`;
 let rfK=FLAT?RK==='bow'?'bow':'bar':'';const AT='the '+RN[5].toLowerCase();
 // a different building means a different grid of walls, so the page starts over with it
-function goBld(k,then,set){if(set)setSave(k,set);try{sessionStorage.setItem('bsfl_b',k);sessionStorage.setItem('bsfl_then',then||'calls');sessionStorage.setItem('bsfl_wx','')}catch{}try{location.hash='b='+k+'&t='+(then||'calls')}catch{}location.reload()}
+function goBld(k,then,set){if(set)setSave(k,set);try{sessionStorage.setItem('bsfl_b',k);sessionStorage.setItem('bsfl_then',then||'calls');sessionStorage.setItem('bsfl_wx','')}catch{}try{location.hash='b='+k+'&t='+(then||'calls')}catch{}__E.again({k,then:then||'calls'})}
