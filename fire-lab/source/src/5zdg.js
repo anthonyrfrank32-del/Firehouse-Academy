@@ -44,7 +44,7 @@ function dgAuto(dt){if((dgT-=dt)>0)return;dgT=2.5;if(evac&&simT-evac<14||allMen(
     else if(r.dg&&off_===false&&hrrS<.5&&!r.dg.end)dgStow(r)}}
 /* ---------- drawing and buttons ---------- */
 const DGE=/^(eng\d|squad$)/;
-function dgDraw(dr,U,m,x,y,z,yaw,d){if(!DGE.test(m)||pzF>5)return;const S=Math.sin(yaw),C=Math.cos(yaw);gl.uniform1f(U.uPch,d?d.p:.2);const V=dgV(m);dr('dgn',x+V[2]*S,y+V[1],z+V[2]*C,yaw+(d?d.y:0));gl.uniform1f(U.uPch,0)}
+function dgDraw(dr,U,m,x,y,z,yaw,d){if(!DGE.test(m)||pzF>5)return;const S=Math.sin(yaw),C=Math.cos(yaw);gl.uniform1f(U.uPch,d?d.p:.2);const V=dgV(m);dr('dgn',x+V[2]*S,y+V[1]+V[2]*Math.sin(DPT),z+V[2]*C,yaw+(d?d.y:0));gl.uniform1f(U.uPch,0)}
 function dgLive(b,now){for(const r of rigs)if(r.dg?.fl)nozModel(b,dgMuz(r),r.dg.fl,true,dgTip(r),true,true,now,.42)}
 const dgTab=(r,ro,on)=>['g',[ro('dgun',r.dg&&!r.dg.end?'Aim deck gun':'Deck gun',{dis:!on,ind:!!r.dg&&!r.dg.end}),ro('dgf',r.dg?.fl?'Stop water':'Flow water',{dis:!on||!r.dg||!!r.dg.end,ind:!!r.dg?.fl}),ro('dgt',`Tip: ${dgTip(r)[2]} gpm${(r.gt??0)===3?' fog':''}`),ro('dgs','Stow deck gun',{dis:!r.dg||!!r.dg.end})]];
 function dgOrder(r,k){if(k==='dgun'){arm=arm===k?null:k;if(arm)say(HOW.dgun)}else if(k==='dgf'){const d=r.dg;if(!d){arm='dgun';say(HOW.dgun)}else if(d.fl&&!d.off){d.off=true;d.go=false;d.fl=null;say(`${r.n} deck gun is shut down.`,'',0,2)}else{d.off=false;d.go=true;d.nw=0;d.till=0;d.au=false;say(`${r.n}: opening the deck gun.`,'',0,2)}}else if(k==='dgt'){r.gt=((r.gt??0)+1)%4;say(`Deck gun: ${dgTip(r)[1]}, ${dgTip(r)[2]} gpm.`,'',0,2)}else if(k==='dgs'){dgStow(r);say(`${r.n} is stowing the deck gun.`,'',0,2)}crewUI()}

@@ -6,7 +6,7 @@
    ===================================================================== */
 const TRG=[];
 // one trail as the game draws it: where each step is, how high, and whether it is on a road
-function trG(j){if(TRG[j])return TRG[j];const T=trPts()[j];return TRG[j]=T.map(([x,z])=>{const p=wF(x,z),h=hillY(x,z);return{x:p[0],z:p[1],y:h>.2?h+(h>60?1.7:.55):.05,r:wRd(x,z,0)<3||Math.abs(z-WRZ)<12?1:0,gx:x,gz:z}})}
+function trG(j){if(TRG[j])return TRG[j];const T=trPts()[j];return TRG[j]=T.map(([x,z])=>{const p=wF(x,z),h=hilM(x,z);return{x:p[0],z:p[1],y:h>0?h+(h>25?.95:.5):.05,r:wRd(x,z,0)<3||Math.abs(z-WRZ)<12?1:0,gx:x,gz:z}})}
 const summer_=()=>MNS.sea==='warm'&&!cold_();
 /* how likely, by the hour, the day and the weather */
 const PKW={
@@ -76,5 +76,5 @@ function wParkLife(hole,inB){const X=c=>c*WCW,put=(k,x,z,a,o={})=>{const p=wF(x,
   for(const[a,b,w,d,h]of HLS)if(h>100&&a>0&&a<WXM&&b<WZM+200)for(let k=0;k<2;k++)put('soar',a+lR(w*.5,-w*.5),Math.min(WZM,b-d*.35),0,{h:h*.7,eg:k});put('soar',3500,8300,0,{eg:1});put('soar',1000,6736,0,{eg:1})}
 /* The camera rides up and down with the ground it is looking at, so you can zoom in on the side of a mountain.
    Where a ridge stands between the camera and that spot, the view goes to the ridge */
-let pkH=0;const pkTop=()=>{const X=orb.tx+WO[0],Z=orb.tz+WO[1],E=LPX.eg,g=wG(X,Z,E&&Math.hypot(E[2]-X,E[3]-Z)<60?E:undefined);LPX.eg=[g[0],g[1],X,Z];let h=hillY(g[0],g[1]);if(!hillBox(g[0]-430,g[0]+430,g[1]-430,g[1]+430))return h;const t=Math.tan(clamp(orb.pit,.25,1.3)),t2=Math.tan(clamp(orb.pit+(ty||.15)*.98,.3,1.4)),s=Math.sin(orb.yaw),c=Math.cos(orb.yaw),L=Math.min(420,Math.max(29/tx,20/ty)*orb.z*1.05*Math.cos(orb.pit));let q=g;for(let d=14;d<L;d+=14){q=wG(X+s*d,Z+c*d,[q[0]+s*14,q[1]+c*14]);const y=hillY(q[0],q[1])+(d>30?3:0);h=Math.max(h,d>L*.55?y+4-L*t+Math.max(0,L-d)*t2:y-d*t)}return h},
+let pkH=0;const pkTop=()=>{const X=orb.tx+WO[0],Z=orb.tz+WO[1],E=LPX.eg,g=wG(X,Z,E&&Math.hypot(E[2]-X,E[3]-Z)<60?E:undefined);LPX.eg=[g[0],g[1],X,Z];let h=hillY(g[0],g[1]);if(!hillBox(g[0]-430,g[0]+430,g[1]-430,g[1]+430))return h;const t=Math.tan(clamp(orb.pit,.25,1.3)),t2=Math.tan(clamp(orb.pit+(ty||.15)*.98,.3,1.4)),s=Math.sin(orb.yaw),c=Math.cos(orb.yaw),L=Math.min(420,Math.max(29/tx,20/ty)*orb.z*1.05*Math.cos(orb.pit));let q=g;for(let d=14;d<L;d+=14){q=wG(X+s*d,Z+c*d,[q[0]+s*14,q[1]+c*14]);const y=hillY(q[0],q[1])+(d>30?3:0);h=Math.max(h,d>L*.55?y+13-L*t+Math.max(0,L-d)*t2:y-d*t)}return h},
  pkCam=dt=>{if(!OWN||camM==='in'){pkH=0;return}const X=orb.tx+WO[0],Z=orb.tz+WO[1],k=X+Z*7.13+orb.yaw*40+orb.pit*40+orb.z*5;if(LPX.ck==null||Math.abs(k-LPX.ck)>.7){LPX.ck=k;pkH=pkTop()}if(!KF&&Math.abs(orb.ty-5-pkH)>.05)orb.ty+=(5+pkH-orb.ty)*Math.min(1,dt*5)};

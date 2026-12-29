@@ -9,7 +9,7 @@ const FLVS=(()=>{if(!KF)return[];const L=[{n:1,y:KF.y0,sim:1}];if(KF.two){if(KF.
 let flS=null,flD=true,flH=-1,flB_=null,flK='';
 const flCur=()=>camM!=='lab'||!KF?-1:flS??Math.max(0,FLVS.findIndex(l=>l.sim===(TWO?cutLv:1)));
 const flTop=()=>{const i=flCur();return i<0?1e3:FLVS[i].y+7.8};
-function flGo(i){if(i<0){flS=null;CV.roof='on';CV.rt=0;setCam('out',true);cvBar();return flUI()}const l=FLVS[i],k=FLVS.findIndex(q=>q.sim===2);CV.roof='off';CV.rt=0;ZI.fm=true;if(l.sim){if(TWO)setFloor(l.sim,true);flS=null}else{if(TWO)setFloor(i<k?1:2,true);flS=i}flD=true;objDirty=true;setCam('lab',true);cvBar();flUI();
+function flGo(i){if(i<0){flS=null;CV.roof='on';CV.rt=0;setCam('out',true);cvBar();return flUI()}const l=FLVS[i],k=FLVS.findIndex(q=>q.sim===2);CV.roof='off';CV.rt=0;ZI.fm=true;ZI.a=false;if(l.sim){if(TWO)setFloor(l.sim,true);flS=null}else{if(TWO)setFloor(i<k?1:2,true);flS=i}flD=true;objDirty=true;setCam('lab',true);cvBar();flUI();
   const n=flMen(i);say(`Floor ${l.n}${l.sim===2&&hrrS>.05?', the fire floor':l.n===1?', ground floor':''}. ${n?`${n} firefighter${n>1?'s':''} in here.`:'Nobody from your crews is on this floor.'}`,'',0,1)}
 const flMen=i=>{const l=FLVS[i];return l.sim&&typeof teams!=='undefined'?allMen().filter(m=>inside(m)&&m.y<16&&(l.sim===2)===!!(m.lv||m.y>6.4)).length:0};
 /* ---------- what is on the floors, and in the parts of the building the fire has not reached ---------- */
@@ -50,4 +50,4 @@ function flUI(){const e=$('flP'),on=flMany()&&!teach.on&&!intro.on&&camM!=='in'&
 let flT=0;function flTick(dt){pkCam(dt);if(!KF)return;if((flT-=dt)<0){flT=.3;flUI();const l=camM==='lab'?flCur():-1;if(l!==flTick.l){flTick.l=l;flD=true}}
   // the view rises to the floor you are looking at
   const w=camM==='lab'?Math.max(3,(FLVS[Math.max(0,flCur())]?.y||0)+2):pkH+(KF.top>40?Math.min(20,KF.top*.25):5);if(camM!=='in'&&OWN&&Math.abs(orb.ty-w)>.05)orb.ty+=(w-orb.ty)*Math.min(1,dt*5);
-  flH=flMany()&&camM==='out'&&ptr.seen&&CV.mx!=null&&!orbD&&!SEL.men.size&&!SEL.rig&&!arm&&!PLC&&matchMedia('(pointer:fine)').matches&&orb.z<9?flAt(...ray()):-1}
+  flH=flMany()&&(crewOn||tool==='look')&&camM==='out'&&ptr.seen&&CV.mx!=null&&!orbD&&!SEL.men.size&&!SEL.rig&&!arm&&!PLC&&matchMedia('(pointer:fine)').matches&&orb.z<9?flAt(...ray()):-1}
