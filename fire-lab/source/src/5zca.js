@@ -11,7 +11,7 @@ const el=(x,y,z,rx,ry,rz,c,m='cloth')=>{c=hx(c);for(const q of S5){const n=[q[0]
  bt=(x,y,z,X,Y,Z,a,c,m='paint')=>{const C=Math.cos(a),S=Math.sin(a);MT=MATS[m]||0;obb(b,[x,y,z],[X,0,0],[0,Y*C,Y*S],[0,-Z*S,Z*C],hx(c));MT=0};
 const red='#b3231b',blk='#1d1f21',mtl='#aeb4b6',yel='#e2bd16',wd='#b48f5a',wht='#e9ebe8';
 /* on the road */
-put('polD',()=>{for(const s of[-1,1]){bb(s*2.97,1.95,-1.3,.03,.78,3.1,wht,'paint');bb(s*3.0,2.0,-1.3,.03,.13,3.1,'#2f5f9a','paint')}bb(0,4.56,-1.2,2.05,.1,.34,'#15171a','rubber');bb(1.05,4.82,-1.2,.95,.19,.32,'#b3170f','glass');bb(-1.05,4.82,-1.2,.95,.19,.32,'#1d3f9a','glass');bb(0,4.84,-1.2,.12,.2,.33,'#d9dcdb','chrome');bb(0,1.5,7.62,1.7,.62,.1,'#15171a','rubber');for(const s of[-1,1])bb(s*1.1,1.7,7.68,.12,.95,.12,'#15171a','rubber')});
+put('polD',()=>{for(const s of[-1,1]){bb(s*3.02,1.98,-.25,.03,.72,2.75,wht,'car');bb(s*3.05,2.03,-.25,.03,.13,2.75,'#2f5f9a','paint')}bb(0,4.80,-.6,1.95,.1,.34,'#15171a','rubber');bb(1.0,5.04,-.6,.95,.19,.32,'#b3170f','glass');bb(-1.0,5.04,-.6,.95,.19,.32,'#1d3f9a','glass');bb(0,5.06,-.6,.12,.2,.33,'#d9dcdb','chrome');bb(0,1.5,7.62,1.7,.62,.1,'#15171a','rubber');for(const s of[-1,1])bb(s*1.1,1.7,7.68,.12,.95,.12,'#15171a','rubber')});
 put('cone',()=>{bb(0,.07,0,.55,.07,.55,'#1f2022','rubber');lg([0,.1,0],[0,.85,0],.36,.25,'#e4581c','paint',8);lg([0,.85,0],[0,1.25,0],.25,.19,wht,'paint',8);lg([0,1.25,0],[0,2.2,0],.19,.08,'#e4581c','paint',8)});
 put('flar',()=>{lg([0,.12,0],[1.5,.12,0],.07,.07,'#c4271c','paint',6);MT=MATS.emit;ellQ(1.62,.16,.17);MT=0});
 function ellQ(x,y,r){for(const q of S5)vput(b,x+q[0]*r,y+q[1]*r,q[2]*r,...q,[1.8,.35,.18],0,0,2*MATS.emit)}
