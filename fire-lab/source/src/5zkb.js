@@ -8,7 +8,7 @@ const SLW=44,SLH=108,SLD=new Uint8Array(SLW*SLH*4);let SLT=null;
 if(KF){SLT=tex(gl.TEXTURE_2D,gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,SLW,SLH,0,gl.RGBA,gl.UNSIGNED_BYTE,SLD)}
 let slN=0;function shellUp(){if(!KF||slN++%5)return;const D=SLD,put=(x,y,c,o,t,g=0)=>{const k=(y*SLW+x)*4;D[k]=clamp(c,0,1)*255;D[k+1]=clamp(o,0,1)*255;D[k+2]=clamp(t/1200,0,1)*255;D[k+3]=g?0:255};
   [['front',0],['rear',16],['left',32],['right',48]].forEach(([n,y0])=>{const a=P[n];for(let v=0;v<16&&v<a.h;v++)for(let u=0;u<a.w;u++){const k=v*a.w+u;let o=a.open[k];if(n==='front'&&HOUSE.gdoor&&v<HOUSE.gdoor.v1&&u+.5>HOUSE.gdoor.u0&&u+.5<HOUSE.gdoor.u1){const g=P.gdoor,x=clamp(u-Math.round(GDX),0,g.w-1),y=Math.min(v,g.h-1);o=g.open[y*g.w+x]}put(u,y0+v,Math.max(a.C[k],Math.min(.55,a.A[k]*.5)),o,a.T[k],a.cl&&a.cl[k])}});
-  for(let z=0;z<28;z++)for(let x=0;x<44;x++){const f=z>=14,a=P[f?'roofF':'roofB'],v=Math.min(a.h-1,f?27-z:z),k=v*a.w+(f?x:43-x);put(x,64+z,a.C[k],a.open[k],a.T[k],wsC&&slGone(clamp(x-.5,.5,41.5),clamp(z-.5,.5,25.5)))}
+  for(let z=0;z<28;z++)for(let x=0;x<44;x++){const f=z>=14,a=P[f?'roofF':'roofB'],v=Math.min(a.h-1,f?27-z:z),k=v*a.w+(f?x:43-x);put(x,64+z,rvChar(a,k,x,z),rvMask&&rvMask[z*44+x]&&a.C[k]<.85?0:a.open[k],a.T[k],wsC&&slGone(clamp(x-.5,.5,41.5),clamp(z-.5,.5,25.5)))}
   ptUp(D);bind(4,gl.TEXTURE_2D,SLT);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,SLW,SLH,gl.RGBA,gl.UNSIGNED_BYTE,D)}
 // drawn with the rest of the map, but by itself so it can burn
 function callDraw(){const q=CALLQ;if(!q||!KF||wN>=WCAP)return;const P_=WP.call;if(!P_)return;const i=wN*4;wIA[i]=q.x;wIA[i+1]=q.y;wIA[i+2]=q.z;wIA[i+3]=q.a;wN++;wGr.push([P_.n0,P_.n,wN-1,1,'b',null,.02,0,0,1])}
@@ -35,7 +35,7 @@ function callKit(){const q=CALLQ,P_=q&&WP[q.id];if(!P_||!KF)return;const D=WPB.d
   // boards nobody can see behind get a dark room of their own
   for(const o of KOL)if(o.st==='brd'&&!o.used){const at=(u,y)=>{const e=F32(B);e.set([o.O[0]+o.d[0]*u+o.n_[0]*.08,y,o.O[1]+o.d[1]*u+o.n_[1]*.08,o.n_[0],0,o.n_[1],-4,o.r,o.id*2+1,u-(o.u0+o.u1)/2,y-o.y0,2*MATS.glass]);return e},a=at(o.u0,o.y0),b=at(o.u1,o.y0),c=at(o.u1,o.y1),d=at(o.u0,o.y1);small.push({v:[a,b,c]},{v:[a,c,d]});o.gls=1}
   const N_=(big.length+small.length)*3,n0=WPB.n;if((n0+N_)*B>WPB.d.length){const a=F32((n0+N_)*B+1000);a.set(WPB.d.subarray(0,n0*B));WPB.d=a}let k=n0*B;for(const L of[big,small])for(const t of L)for(const v of t.v){WPB.d.set(v,k);k+=B}
-  WPB.n+=N_;WP.call={...P_,n0,n:N_,m:big.length*3};krhMake(WP.call)}
+  WPB.n+=N_;WP.call={...P_,n0,n:N_,m:big.length*3};krhMake(WP.call);rqMake(WP.call)}
 // the outside of an opening as it is right now
 function ptUp(D){const put=(id,r,g,b,a)=>{const k=(92*SLW+id)*4;D[k]=r*255;D[k+1]=clamp(g,0,1)*255;D[k+2]=clamp(b,0,1)*255;D[k+3]=a*255};for(const o of KOL){if(o.used){const e=o.el,go=!e?0:o.t==='g'?(GD.f>.01||GD.fell||GD.ch>.05||GD.saw>3||gdCutN>3||P.gdoor.hideP?1:0):o.t==='d'?(e.open||e.gone||(e.char||0)>.12?1:0):e.open||o.st==='brd'&&e.cv!=='board'?1:0;put(o.id*2+1,o.t==='w'?1:go,0,0,0);put(o.id*2+2,go,0,0,0)}else{put(o.id*2+1,0,o.soot,o.ht>150?(o.ht-150)/900:0,o.open||o.st==='brd'?1:0);put(o.id*2+2,o.open?1:0,0,0,0)}}}
 // windows that are not on the plan: dormers, gables, wings, other floors. They break too

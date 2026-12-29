@@ -6,9 +6,10 @@ const RAYM=900;let lookQ=null;const lookAtQ=(x,z,o={})=>{if(camM==='in'||teach.o
 const puffs=[],puffCap=small_?420:620;let nFire=0,nSmoke=0;const extL=[];
 function puff(k,x,y,z,vx,vy,vz,sz,gr,life,al,den,ins,heat,br){if(k===1?nFire>puffCap:nSmoke>700)return;k===1?nFire++:nSmoke++;
   const q_={k,x,y,z,vx,vy,vz,sz,gr,l:0,ml:life,al,den,ins,br:clamp((br||0)*.45,0,.45),h:heat||0,r:rnd(6.28),vr:rnd(.7,-.7),ox:Math.random(),oy:Math.random(),d:0};puffs.push(q_);return q_}
-function holePx(a,k){const U=k%a.w,Y=k/a.w|0;for(let t=0;t<9;t++){const x=U*PP+Math.random()*PP|0,y=Y*PP+Math.random()*PP|0,j=y*a.mw+x;if(a.mask[j*2]&&!a.vd[j]&&(!a.cov[j]||covs[a.cov[j]].open))return pt(a,(x+.5)/PP,(y+.5)/PP)}return null}
+function holePx(a,k){if(a.kind==='roof'&&RVF&&KWP){const q=holePx0(a,k);if(!q)return q;wrp(q[0],q[1],q[2]);const h=rqY(wX,wZ);if(h>-50){const e=wun(wX,h+.1,wZ);q[1]=e[1]}if(rvMask&&RVH.length&&rvMask[clamp(Math.floor(q[2]+1),0,27)*44+clamp(Math.floor(q[0]+1),0,43)])return null;return q}return holePx0(a,k)}
+function holePx0(a,k){const U=k%a.w,Y=k/a.w|0;for(let t=0;t<9;t++){const x=U*PP+Math.random()*PP|0,y=Y*PP+Math.random()*PP|0,j=y*a.mw+x;if(a.mask[j*2]&&!a.vd[j]&&(!a.cov[j]||covs[a.cov[j]].open))return pt(a,(x+.5)/PP,(y+.5)/PP)}return null}
 function plume(dt){
-  const wx=Math.sin(windDir)*wind*.45,wz=-Math.cos(windDir)*wind*.45;extL.length=extF.length=0;roofGlow();vehGlow();acadGlow();if(OWN)evGlow();
+  const wx=Math.sin(windDir)*wind*.45,wz=-Math.cos(windDir)*wind*.45;extL.length=extF.length=0;roofGlow();rvPuff(dt);vehGlow();acadGlow();if(OWN)evGlow();
   for(const a of panels){if(!a.ext)continue;let fl=0,lx=0,ly=0,lz=0;const N=a.N,n=a.w*a.h;
     for(let k=0;k<n;k++){const o=a.open[k],i=a.ia[k];if(o<=.01||i<0)continue;const q=wo[i];if(q<.25)continue;
       const m=Math.min(1,o*2.6)*Math.min(q,14);
@@ -221,7 +222,7 @@ function dyn(dt,now){const b=live;b.n=0;b.ov=0;gdDraw(b);boardDraw(b);wsDraw(b);
     else if(tool==='hook'){obb(b,o(2.4,-2),[0,1,2].map(j=>(RT[j]*1.2-UP[j])*1.9*k),[0,1,2].map(j=>(RT[j]+UP[j]*1.2)*.07*k),sc(FW,.1*k),HX.yel);bx(o(.1,.05),.3,.09,.09,HX.steel);bx(o(-.2,-.2),.08,.3,.09,HX.steel)}
     else if(tool==='place'&&hit.p[1]<4){const d=STUFF[item];for(const q of d.b)obb(b,[p_[0]-1.6+q[0]+q[3]/2,p_[1]+2+q[1]+q[4]/2+Math.sin(now*3)*.15,p_[2]-1+q[2]+q[5]/2],[q[3]/2,0,0],[0,q[4]/2,0],[0,0,q[5]/2],hex(q[6]))}}
   {const q=cutQ[0],tn=q?q.tool:tool;if(q||(tool==='k12'||tool==='saw')&&hit?.a&&(ptr.seen||ptr.on)&&hit.a.kind!=='floor'){const a=q?q.a:hit.a,o=q?pt(a,q.u,q.v):hit.p,s=(a.N[0]*(eye[0]-o[0])+a.N[1]*(eye[1]-o[1])+a.N[2]*(eye[2]-o[2]))>0?1:-1,j=sawS.busy>.5?.03:eng[tn]?.012:0,D=cut0&&!q&&cut0.B!==cut0.A?[0,1,2].map(k=>a.U[k]*(cut0.B[0]-cut0.A[0])+a.V[k]*(cut0.B[1]-cut0.A[1])):sawS.dir;sawModel(b,o.map(k=>k+rnd(j,-j)),Math.hypot(...D)>.01?D:a.U,sc(a.N,s),tn,eng[tn]?now:0)}}
-  drawRockets(b);stationLive(b);propDraw(b);vehDraw(b,now);sysDraw(b,now);crewLive(b,now);teachLive(b);
+  drawRockets(b);stationLive(b);propDraw(b);vehDraw(b,now);rvLive(b);sysDraw(b,now);crewLive(b,now);teachLive(b);
   if(typeof drawVics==='function'){drawVics(b,now);WMD=0}}
 
 /* ---------- line and glass batch ---------- */
