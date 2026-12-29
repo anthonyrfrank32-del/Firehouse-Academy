@@ -3,7 +3,7 @@
    on the part of the body it treats, and your hands do the work.
    ===================================================================== */
 const hands={t:0,p:null,push_:0,sq:0};let medCam=null;
-const projM=w=>{const d=w.map((k,j)=>k-eye[j]),z=d[0]*FW[0]+d[1]*FW[1]+d[2]*FW[2],W=cv.clientWidth,H=cv.clientHeight;return z<.2?null:[W*(.5+(d[0]*RT[0]+d[1]*RT[1]+d[2]*RT[2])/z/tx*.5),H*(.5-(d[0]*UP[0]+d[1]*UP[1]+d[2]*UP[2])/z/ty*.5),z]};
+const projM=w=>{if(KWP)w=wrpA(w);const d=w.map((k,j)=>k-eye[j]),z=d[0]*FW[0]+d[1]*FW[1]+d[2]*FW[2],W=cv.clientWidth,H=cv.clientHeight;return z<.2?null:[W*(.5+(d[0]*RT[0]+d[1]*RT[1]+d[2]*RT[2])/z/tx*.5),H*(.5-(d[0]*UP[0]+d[1]*UP[1]+d[2]*UP[2])/z/ty*.5),z]};
 const mid3=(A,B,f=.5)=>[0,1,2].map(k=>lerp(A[k],B[k],f));
 const spot=(q,k)=>{const J=q.J;return k==='X'?(w_=>w_?mid3(...sgl(q,w_.p),w_.f):mid3(J[2],J[10],.3))(q.wd.filter(w_=>w_.st!=='inside').sort((a,b)=>b.r-a.r)[0]):k==='I'?(p=>p?mid3(...sgl(q,p),.5):mid3(J[10],J[12],.8))((q.fx.find(f=>!f.set)||q.holes[0]||q.cuts[0]||{}).p):k==='A'?J[0]:k==='B'?mid3(J[0],J[1],.7):k==='C'?mid3(J[1],J[2],.42):bags.find(g=>g.k==='mo'&&Math.hypot(g.x-q.x,g.z-q.z)<9)?(g=>[g.x,g.y+1,g.z])(bags.find(g=>g.k==='mo'&&Math.hypot(g.x-q.x,g.z-q.z)<9)):J[8]};
 function kneel(q){document.body.classList.add('medic');if(!medCam)medCam={m:camM,w:{...walk,fly:null},o:{...orb},tool};pick('look',true);const J=q.J,c_=mid3(J[1],J[2],.45);q.kp=[c_[0],c_[2]];const ax=[J[0][0]-J[2][0],J[0][2]-J[2][2]],l=Math.hypot(...ax)||1,u_=[ax[0]/l,ax[1]/l],s=[-u_[1],u_[0]],tall=cv.clientWidth/cv.clientHeight<.9,Y=gy(c_[0],c_[2]),f=(a,e)=>[c_[0]+u_[0]*a+s[0]*e,c_[2]+u_[1]*a+s[1]*e];

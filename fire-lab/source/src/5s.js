@@ -64,7 +64,7 @@ function ovhJob(t,dt){const o=t.o,m=t.men[0];if((t.t-=dt)<0){t.t=.5;o.b=burning(
   if(p.k==='bay'){if(!o.at&&!go(p.sx,p.sz,2))return;o.at=1;m.yaw=turnTo(m.yaw,Math.atan2(p.X-m.x,p.Z-m.z),dt*6);if(!o.sb){o.sb=1;say(`${t.n} is opening the wall down to the studs.`,'',0,2)}strike(()=>{openBay(p.a,p.x,o.n?p.y+1.9:p.y-1,-p.s);if((o.n=(o.n||0)+1)>1){o.n=0;o.at=0;next()}},1.5);return}
   if(p.k==='wash'){if(!o.at&&!go(cx,cz,4))return;o.at=1;if(!o.said){o.said=1;say(`${t.n} is washing down the hot spots.`,'',0,2)}spray(t,[p.g[0],p.y+oL*8,p.g[1]],dt,p.y>3?1:0);if((o.hk=(o.hk||0)+dt)>3)next()}}
 /* clicking and tapping */
-function under(o,d,see){let b=null,bd=1e9;const dist=(p,r)=>{const q=p.map((k,j)=>k-o[j]),k=q[0]*d[0]+q[1]*d[1]+q[2]*d[2];if(k<0)return null;const e=Math.hypot(...[0,1,2].map(j=>o[j]+d[j]*k-p[j]));return e<r+k*.033*ty?k:null};for(const m of allMen()){if(hideUp(m.y))continue;const k=dist([m.x,m.y+2.6,m.z],1.5);if(k!=null&&k<bd&&!(see&&occlq(o,d,k))){bd=k;b={m}}}for(const r of rigs){if(r.st==='away')continue;for(let q=-.85;q<=.86;q+=.28){const p=rp(r,0,5,r.L*q),k=dist(p,3.9);if(k!=null&&k<bd-3&&!(see&&occlq(o,d,k))){bd=k;b={r}}}}return b?{...b,k:bd}:null}
+function under(o,d,see){let b=null,bd=1e9;const dist=(p,r)=>{if(KWP&&o.w)p=wrpA(p);const q=p.map((k,j)=>k-o[j]),k=q[0]*d[0]+q[1]*d[1]+q[2]*d[2];if(k<0)return null;const e=Math.hypot(...[0,1,2].map(j=>o[j]+d[j]*k-p[j]));return e<r+k*.033*ty?k:null};for(const m of allMen()){if(hideUp(m.y))continue;const k=dist([m.x,m.y+2.6,m.z],1.5);if(k!=null&&k<bd&&!(see&&occlq(o,d,k))){bd=k;b={m}}}for(const r of rigs){if(r.st==='away')continue;for(let q=-.85;q<=.86;q+=.28){const p=rp(r,0,5,r.L*q),k=dist(p,3.9);if(k!=null&&k<bd-3&&!(see&&occlq(o,d,k))){bd=k;b={r}}}}return b?{...b,k:bd}:null}
 const occlq=(o,d,k)=>{const h=cast(o,d,RAYM,{thin:true});return h&&h.t<k-4};
 // a click picks a unit wherever it is; a tap that could be an order only picks what is in plain view
 function pickAt(any){const[o,d]=ray();return under(o,d,1)||(any?under(o,d):null)}
@@ -72,11 +72,11 @@ function crewTap(act,add,mouse){if(PLC){const g=groundHit(...ray());if(g&&!act){
   if(!act&&!/^(rgo|rqk|avm|avq)$/.test(arm||'')){if(hm?.m){const m=hm.m,t=teamOf(m);if(add){SEL.men.has(m)?SEL.men.delete(m):SEL.men.add(m);SEL.rig=null;syncSel();return crewUI()}if(SEL.men.size===1&&SEL.men.has(m)&&t.men.length>1)return pickMen(t.men);return pickMen([m])}
     if(hm?.r&&arm!=='rel'&&arm!=='feed'){return SEL.rig===hm.r&&!mouse?pickRig(null):pickRig(hm.r)}
     if(OWN&&!arm){const k=wParkedAt(o,d);if(k){SEL.men.clear();SEL.rig=null;SEL.av=k;syncSel();return crewUI()}}
-    if(mouse&&!arm){const h=cast(o,d,RAYM,{els:true,vic:true});if(h?.vic?.st==='out')return openMed(h.vic);if(!SEL.men.size&&!SEL.rig){if(utilTap()||hydTap()||h&&doorTap(h))return}return pickMen([])}}
+    if(mouse&&!arm){const h=cast(o,d,RAYM,{els:true,vic:true});if(h?.vic?.st==='out')return openMed(h.vic);if(!SEL.men.size&&!SEL.rig){if(utilTap()||hydTap()||h&&!(flMany()&&camM==='out')&&doorTap(h)||flTap(o,d))return}return pickMen([])}}
   // orders
   if(SEL.av&&(arm==='avm'||arm==='avq')){const g=groundHit(o,d);return g&&plOpen(SEL.av,g,arm==='avq')}
   if(SEL.rig&&(arm==='rqk'||arm==='rgo'&&OWN||act&&OWN&&!arm&&SEL.rig.st!=='on')){const g=groundHit(o,d);return g&&(arm?plOpen(SEL.rig.k,g,arm==='rqk'):rigTo(SEL.rig.k,g,false))}
-  if(SEL.rig)return rigAt(SEL.rig,o,d,hm);const ts=cmdTeams();if(!ts.length){const h=cast(o,d,RAYM,{els:true,vic:true});if(h?.vic?.st==='out')return openMed(h.vic);if(utilTap()||hydTap()||h&&doorTap(h))return;return}
+  if(SEL.rig)return rigAt(SEL.rig,o,d,hm);const ts=cmdTeams();if(!ts.length){const h=cast(o,d,RAYM,{els:true,vic:true});if(h?.vic?.st==='out')return openMed(h.vic);if(utilTap()||hydTap()||h&&!(flMany()&&camM==='out')&&doorTap(h)||flTap(o,d))return;return}
   if(arm==='rel'){const r=hm?.r;if(!r||!r.pcap)return say(HOW.rel);const to=ts[0].rig&&isEng(ts[0].rig)&&ts[0].rig!==r?ts[0].rig:rigs.find(q=>isEng(q)&&q!==r&&q.st==='on');arm=null;return supplyFrom(ts[0],to,r)}
   if(hm?.r&&hm.r.st==='on'&&!arm)return mount(ts.filter(t=>t.rig===hm.r),hm.r),ts.some(t=>t.rig!==hm.r)&&say('That is not their rig.');
   if(hm?.m&&MAY&&hm.m===MAY.m){for(const t of ts)give(t,{k:'rit',m:MAY.m},1);return}

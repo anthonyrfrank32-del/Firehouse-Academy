@@ -33,7 +33,7 @@ panel('front',[0,0,26],[1,0,0],[0,1,0],42,FH,{ext:1,M0:120,K:.22,...W_,kind:'wal
 panel('rear',[42,0,0],[-1,0,0],[0,1,0],42,FH,{ext:1,M0:120,K:.22,...W_,kind:'wall'});
 panel('left',[0,0,0],[0,0,1],[0,1,0],26,FH+7,{ext:1,M0:120,K:.22,...W_,kind:'wall'});
 panel('right',[42,0,26],[0,0,-1],[0,1,0],26,FH+7,{ext:1,M0:120,K:.22,...W_,kind:'wall'});
-panel('gdoor',[2,0,26.06],[1,0,0],[0,1,0],9,7,{ext:1,M0:1,K:0,conv:.12,rad:70,ign:9e9,kind:'steel'});
+panel('gdoor',[GDX,0,26.06],[1,0,0],[0,1,0],GDW,7,{ext:1,M0:1,K:0,conv:.12,rad:70,ign:9e9,kind:'steel'});
 panel('roofF',FLAT?[-.02,RFH,26.02]:[-1,FH-.5,27],FLAT?[42.04/44,0,0]:[1,0,0],FLAT?[0,0,-26.04/28]:[0,.5,-1],44,14,{ext:1,M0:74,K:.4,conv:.1,rad:80,ign:265,kind:'roof'});
 panel('roofB',FLAT?[42.02,RFH,-.02]:[43,FH-.5,-1],FLAT?[-42.04/44,0,0]:[-1,0,0],FLAT?[0,0,26.04/28]:[0,.5,1],44,14,{ext:1,M0:74,K:.4,conv:.1,rad:80,ign:265,kind:'roof'});
 panel('ceil',[0,8,26],[1,0,0],[0,0,-1],42,26,{M0:TWO?120:78,K:0,conv:.05,rad:36,ign:225,kind:'dry',ax:'y'});
@@ -217,7 +217,7 @@ function blowOut(q,Pa,t){if(q.open)return;{const a_=P[q.p],c_=pt(a_,(q.u0+q.u1)/
 let gdShut=true,gdStr=2400;
 function blowGarage(Pa){GD.fell=true;GD.f=0;const a=P.gdoor,k=clamp(Math.sqrt(Pa/2400),.6,1.7);for(let j=0;j<a.mw*a.mh;j++)a.mask[j*2]=255;a.dm=true;dirty=true;gdShut=false;for(let n=0;n<4;n++)bitOf(rnd(8,5),.9+n*1.7,26.7,[rnd(3,-3),rnd(8,2),rnd(20,11)*k],'#d9dad6',rnd(8.6,6),.1,1.65,'metal');jet(a,{u0:.4,u1:8.6,v0:.4,v1:6.8},k,1,0);shake=Math.max(shake,.7);bang(1.2,120);bang(.8,700)}
 const touch=a=>{a.dc=true;dirty=true};
-function breakWin(q,t){if(q.open)return;q.open=true;touch(P[q.p]);const a=P[q.p];for(let k=0;k<26;k++){const U=rnd(q.u1,q.u0),y=rnd(q.v1,q.v0),b=pt(a,U,y);spark(b[0],b[1],b[2],a.N[0]*rnd(5,1)+rnd(2,-2),rnd(2,-1),a.N[2]*rnd(5,1)+rnd(2,-2),[.8,.93,.97],1.1)}bang(.5,2600);say(t||q.n+' cleared.')}
+function breakWin(q,t){if(q.xw)return xwBreak(q,t);if(q.open)return;q.open=true;touch(P[q.p]);const a=P[q.p];for(let k=0;k<26;k++){const U=rnd(q.u1,q.u0),y=rnd(q.v1,q.v0),b=pt(a,U,y);spark(b[0],b[1],b[2],a.N[0]*rnd(5,1)+rnd(2,-2),rnd(2,-1),a.N[2]*rnd(5,1)+rnd(2,-2),[.8,.93,.97],1.1)}bang(.5,2600);say(t||q.n+' cleared.')}
 function setDoor(d,o,f){if(d.gone||d.open===o)return;if(o&&d.cv==='board'){if(!f)return;pryDoor(d,true)}d.open=o;touch(P[d.p]);bang(.25,500);syncDoors();if(o){const e=d.r2>=0?PR[d.r]-PR[d.r2]:PR[d.r];if(Math.abs(e)>350&&(e>0||d.r2>=0)){const f=e>0;jet(P[d.p],d,clamp(Math.sqrt(Math.abs(e)/2400),.4,1.2),f?1:-1,f?d.r:d.r2);say(d.n+' flew open. The room was under pressure.');relief(f?d.r:d.r2)}}}
 const pt=(a,U,Y)=>[a.o[0]+a.U[0]*U+a.V[0]*Y,a.o[1]+a.U[1]*U+a.V[1]*Y,a.o[2]+a.U[2]*U+a.V[2]*Y];
 
@@ -234,12 +234,12 @@ function addObj(d,x,y,z){const o={d,x,y,z,b:[],hard:d.metal};const seen=new Set(
 const truss=Array.from({length:21},()=>({s:1,sag:0,down:false}));let sagV=0;
 
 /* ---------- loose bits ---------- */
-const chunks=[],sparks=[],small_=__E.lite>0||matchMedia('(pointer:coarse)').matches,CHM=small_?230:480;
+const chunks=[],sparks=[],small_=__E.lite>0||matchMedia('(pointer:coarse)').matches,CHM=small_?800:2400;
 function chunk(x,y,z,vx,vy,vz,cl,sx,sy,sz,life=14){if(chunks.length>CHM)chunks.shift();chunks.push({x,y,z,vx,vy,vz,c:hex(cl),sx,sy,sz,a:rnd(6),b:rnd(6),wa:rnd(5,-5),wb:rnd(5,-5),l:life})}
 function spark(x,y,z,vx,vy,vz,cl,l){if(sparks.length<360)sparks.push({x,y,z,vx,vy,vz,c:cl,l})}
 
 /* ---------- radio, stages ---------- */
-const said={};let sayHold=0,inSim=false;function say(t,key,gap=8,hold=0){if(inSim&&OWN&&!rigs.some(r=>r.st==='on'))return; // nobody is there to see it yet
+const said={};let sayHold=0,inSim=false;const FLNM=KF?.two&&KF.k?['second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth','thirteenth','fourteenth','fifteenth','sixteenth'][KF.k]||'upper':'';function say(t,key,gap=8,hold=0){if(FLNM&&t)t=t.replace(/\b([Ss])econd floor/g,(m,s)=>(s==='S'?FLNM[0].toUpperCase()+FLNM.slice(1):FLNM)+' floor');if(inSim&&OWN&&!rigs.some(r=>r.st==='on'))return; // nobody is there to see it yet
   const now=performance.now()/1000;if(key&&now<sayHold&&!hold)return;if(hold)sayHold=now+hold;if(key){if(now-(said[key]??-999)<gap)return;said[key]=now}$('radio').textContent=t}
 const curve=[];let stage='Ready',peak=0;
 function events(s,k){ // backdraft: hot, fuel rich and out of air, then air gets in
@@ -271,5 +271,5 @@ function watch(){
 }
 // how fast a fire grows against the clock. 1 is the old quick fire, kept for the slides and for jumping ahead
 let FSP=.38;
-function sim(k){inSim=true;if(!(teach.on||intro.on||warp>0))k*=FSP;const dt=DT;grT+=warp>0?dt*12:dt;step++;simT+=dt;if(warp>0&&OW.pre)preStep();if(dirty)rebuild();sources(dt*k);for(let q=surge.length-1;q>=0;q--){const e=surge[q];for(const i of L)if(e.z[room[i]])exp[i]+=e.q;if((e.t-=dt)<0)surge.splice(q,1)}air(dt);fire(dt,dt*k);if(step%3===0)pressure(dt*3);if(step&1){surfaces(dt*2*k);glassAndDoors(dt*2*k)}if(step%10===0)frame(dt*10*k);if(step%3===0){voidStep(dt*3*k);eaveStep(dt*3*k);skyVent(dt*3)}gdStep(dt,dt*6*k);if(step%3===0)pool(dt*3);plume(dt);exposures(dt*k);
+function sim(k){inSim=true;if(KF&&step%5===0)xwStep();if(!(teach.on||intro.on||warp>0))k*=FSP;const dt=DT;wsMove(dt);grT+=warp>0?dt*12:dt;step++;simT+=dt;if(warp>0&&OW.pre)preStep();if(dirty)rebuild();sources(dt*k);for(let q=surge.length-1;q>=0;q--){const e=surge[q];for(const i of L)if(e.z[room[i]])exp[i]+=e.q;if((e.t-=dt)<0)surge.splice(q,1)}air(dt);fire(dt,dt*k);if(step%3===0)pressure(dt*3);if(step&1){surfaces(dt*2*k);glassAndDoors(dt*2*k)}if(step%10===0)frame(dt*10*k);if(step%3===0){voidStep(dt*3*k);eaveStep(dt*3*k);skyVent(dt*3)}gdStep(dt,dt*6*k);if(step%3===0)pool(dt*3);plume(dt);exposures(dt*k);
   if(step%8===0)watch();if(step%24===0)matWatch();if(step%30===7)floorChar();if(step%15===0){if(step%30===0){curve.push([simT,hrrS]);if(curve.length>900)curve.splice(0,curve.length-900)}}inSim=false}

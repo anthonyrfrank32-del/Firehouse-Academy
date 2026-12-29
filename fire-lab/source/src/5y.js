@@ -14,8 +14,8 @@ const vW=(v,p)=>{const C=Math.cos(v.yaw),S=Math.sin(v.yaw);return[v.x+p[0]*C+p[2
 const vNear=(v,l)=>{let b=null,bs=1e9;for(const k in VPART){if(k==='pool'&&v.pt.pool.M<=0||k==='bat'&&!v.ev)continue;const p=VPART[k].p,d=Math.hypot(p[0]-l[0],(p[1]-l[1])*.8,p[2]-l[2]);if(d<bs){bs=d;b=k}}return b};
 const vehHot=()=>VH.some(v=>!v.in_&&(v.lit||Object.values(v.pt).some(p=>p.F>.03))),vOut=()=>VH.find(v=>!v.in_);
 /* where a car is parked for each building */
-const VSPOT=(()=>{const h=HOUSE;if(HM)return[6.6,42,0];if(BT==='burn')return[-34,20,0];if(BT==='barn'||h.cat==='Rural')return[52,40,.25];if(h.cat==='Homes'||h.cat==='Vacant')return[49.5,34,0];return[30.4,43.5,Math.PI]})();
-function vehReset(){VH.length=0;const n=o=>o.d.n==='Car';for(const o of objs)if(n(o)){o.hideV=true;vehAdd(o.x+2.85,o.z+7.1,0,{in_:o,y:o.y})}const[x,z,w_]=VSPOT;vehAdd(x,z,w_,{y:gy(x,z)+.02});vHrr=0;VMG.up=0;objDirty=true}
+let vkCall=0;const VSPOT=(()=>{const h=HOUSE;if(KF){const D=DRV0[KF.look];return D?[20+D[0],Math.max(38,26-D[2]+9),0]:[20+Math.min(KF.W/2+14,64),26+KWP.zi-12,Math.PI/2]}if(HM)return[6.6,42,0];if(BT==='burn')return[-34,20,0];if(BT==='barn'||h.cat==='Rural')return[52,40,.25];if(h.cat==='Homes'||h.cat==='Vacant')return[49.5,34,0];return[30.4,43.5,Math.PI]})();
+function vehReset(){VH.length=0;const n=o=>o.d.n==='Car';for(const o of objs)if(n(o)){o.hideV=true;vehAdd(o.x+2.85,o.z+7.1,0,{in_:o,y:o.y})}const[x,z,w_]=VSPOT;if(!KF||DRV0[KF.look]||vkCall)vehAdd(x,z,w_,{y:gy(x,z)+.02});vHrr=0;VMG.up=0;objDirty=true}
 function vLight(v,k,h=560){const p=v.pt[k];p.T=Math.max(p.T,h);p.F=Math.max(p.F,.25);p.W=0;v.lit=true}
 function vSay(v,k,t,p=3){if(v.said[k])return;v.said[k]=1;say(t,'',0,p)}
 const vBit=(v,l,vel,c,a,b_,c2,m='metal')=>{const w_=vW(v,l);bitOf(...w_,vel,c,a,b_,c2,m)};
@@ -123,4 +123,4 @@ function vehHtml(){const v=VH.find(v=>!v.in_&&(v.lit||v.work));if(!v)return'';co
 CAUSES.push(['Vehicle fires',VCALLS]);for(const c of VCALLS)REPORT[c[0]]='a vehicle on fire';
 
 // the pad it is parked on when the lot has no driveway of its own
-if(!HM&&HOUSE.cat!=='Commercial'&&VSPOT[2]===0&&BT!=='burn'){MT=7;box(still,VSPOT[0]-5.4,-.95,VSPOT[1]-11,10.8,.24,46,hex('#a5a19a'));for(let k=0;k<4;k++)box(still,VSPOT[0]-5.4,-.72,VSPOT[1]-1+k*10,10.8,.015,.12,hex('#7d7973'));MT=0;upBox(still)}
+if(!HM&&!KF&&HOUSE.cat!=='Commercial'&&VSPOT[2]===0&&BT!=='burn'){MT=7;box(still,VSPOT[0]-5.4,-.95,VSPOT[1]-11,10.8,.24,46,hex('#a5a19a'));for(let k=0;k<4;k++)box(still,VSPOT[0]-5.4,-.72,VSPOT[1]-1+k*10,10.8,.015,.12,hex('#7d7973'));MT=0;upBox(still)}

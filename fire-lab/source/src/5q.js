@@ -22,7 +22,7 @@ function barnOut(b,r){const X=hex,W_=X('#e9e6dc');MT=7;for(const[x,z,w_,d]of[[0,
   MT=5;for(const z of[26.2,-.3])box(b,13.6,7.5,z,14.8,.16,.14,X('#3a3d40'));
   // silo and fence
   MT=7;cyl(b,[52,-.8,-9],[52,25,-9],5,5,X('#b7b3a9'),0,0,0,22);MT=5;for(let k=0;k<11;k++)cyl(b,[52,1+k*2.3,-9],[52,1.12+k*2.3,-9],5.06,5.06,X('#7c8084'),0,0,0,22);ell(b,[52,25,-9],[5.05,0,0],[0,3.4,0],[0,0,5.05],X('#9ea4a8'));MT=MATS.wx;for(let k=0;k<9;k++){box(b,-13+k*-6,-.8,-2,.4,4.2,.4,X('#8b7a63'));if(k<8)for(const y of[.5,1.8,3])box(b,-19+k*-6,y,-1.9,6,.35,.12,X('#94836b'))}RR=0;MT=0}
-if(!HM){still.n=stillR.n=0;(HOUSE.like?genOut:FLAT?flatOut:BT==='apt'?aptOut:barnOut)(still,stillR);upBox(still);upBox(stillR);Object.assign(SITE,{area:HOUSE.area});insul=0}
+if(!HM||KF){still.n=stillR.n=0;if(!KF)(HOUSE.like?genOut:FLAT?flatOut:BT==='apt'?aptOut:barnOut)(still,stillR);upBox(still);upBox(stillR);Object.assign(SITE,{area:HOUSE.area});insul=0}
 /* roof framing in the cockloft */
 function flatFrame(b){if(OVER||RK==='con')return;const wd_=hex('#6e5236'),seg=(x,z0,y0,z1,y1,w_,h,c,m,ch,t)=>{const d=[0,(y1-y0)/2,(z1-z0)/2],l=Math.hypot(d[1],d[2])||1;MT=m;obb(b,[x,(y0+y1)/2,(z0+z1)/2],[w_,0,0],[0,d[2]/l*h,-d[1]/l*h],d,c,ch,t,1)};
   if(RK==='v1'||RK==='j3'||RK==='tim'){const big=RK==='tim';for(let k=0;k<21;k+=big?4:1){const q=truss[k];if(q.down&&q.fall>.4)continue;const x=k*2+1,ch=Math.min(1,q.ch||0),t=q.t||0;MT=MATS.wz;for(let i=0;i<4;i++){const z=.3+i*6.35;obb(b,[x,RFH-(big?.75:.5)-sagAt(x,z+3.2),z+3.17],[big?.42:.07,0,0],[0,big?.62:.42,0],[0,0,3.2],wd_,ch,t,1)}if(big)for(const z of[8.6,17.3]){cyl(b,[x,FH+.1,z],[x,RFH-1.3-sagAt(x,z),z],.42,.42,wd_,ch,t,1,8)}}MT=0}

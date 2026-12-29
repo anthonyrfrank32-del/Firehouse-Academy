@@ -5,7 +5,7 @@
    ===================================================================== */
 // fs: how fast fasteners lose their grip, cn: how much of the strength is in them, sh: shock passed to the neighbors
 const FAILS=[{fs:.0112,cn:.60,sh:.34},{fs:.0058,cn:.36,sh:.12},{fs:.0054,cn:.36,sh:.12},{fs:.0050,cn:.34,sh:.15}];
-const trussNew=()=>{for(const q of truss)Object.assign(q,{s:1,sag:0,down:false,pl:1,fall:0,hit:false,ch:0,t:0,sT:0,rs:rnd(1.3,.75)});sagV=1;evac=0;for(const a of panels){a.vm=null;a.lean=0}};
+const trussNew=()=>{for(const q of truss)Object.assign(q,{s:1,sag:0,down:false,pl:1,fall:0,hit:false,ch:0,t:0,sT:0,rs:rnd(1.3,.75)});sagV=1;evac=0;wsReset();for(const a of panels){a.vm=null;a.lean=0}};
 let evac=0;
 const ping=()=>{if(Math.random()<.5)bang(.07,rnd(4600,2800));else bang(.13,rnd(120,70))};
 function plateBit(k){const x=k*2+1,z=[6.5,8.7,13,17.3,19.5][Math.random()*5|0];bitOf(x,z===8.7||z===17.3?8.3:roofY(z)-.4,z,[rnd(2,-2),rnd(1,-1),rnd(2,-2)],'#8d9194',.42,.02,.33,'metal')}
@@ -21,7 +21,7 @@ function frame(dt){const f=FL(),li=RK==='v0',bar=!!FQ().st;let bad=0;
     if(q.s<.62){const g=(.62-q.s)*5.2;if(q.sag<g){q.sag=Math.min(g,q.sag+dt*(li?.045:.028)*(1+(.62-q.s)*5));sagV++}if(q.sag>.35){bad++;say(FQ().sg,'sag',50)}}
     if(q.s<.28||q.sag>1.75)collapse(k)}
   if(bad>2&&!OVER&&typeof pullOut==='function')pullOut('Command: roof is failing. All crews out. Going defensive.');
-  propStep(dt);if(step%10===0){skin(dt*10);floorStep(dt*10)}}
+  propStep(dt);if(step%10===0){skin(dt*10);floorStep(dt*10);wsStep(dt*10)}}
 function openCeil(k){const C_=TWO&&P.ceil2||P.ceil;const x0=k*2;eachPx(C_,x0,x0+2,0,26,(j,x,y)=>{C_.fr[j]=255;if(noise(x+k*5,y)>.2)C_.mask[j*2]=255});C_.dm=true;dirty=true;for(let m=0;m<4;m++)bits(C_,x0+1,rnd(25,1),1.4,cons?'plas':'gyp',false,4);if(cons===2)bits(C_,x0+1,13,4,'lath',false,6);if(cons===3)bits(C_,x0+1,13,4,'wire',false,2)}
 function collapse(k){const q=truss[k];if(q.down)return;q.down=true;q.fall=.01;const r=HOUSE.rooms.find(r=>!r.attic&&k*2+1>=r.x0&&k*2+1<r.x1),f=FL();for(let d=1;d<4;d++)for(const e of[k-d,k+d])if(truss[e]&&!truss[e].down)truss[e].pl=Math.max(0,truss[e].pl-f.sh/d);bang(1,90);bang(.7,240);shake=Math.max(shake,.25);
   say(FQ().dn.replace('@',r?r.n.toLowerCase():'building'),'col',4,3)}

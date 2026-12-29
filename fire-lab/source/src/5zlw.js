@@ -22,7 +22,7 @@ const LTN=(()=>{const Q=o=>{const r={};for(const k in o){const m=/^td:warm/.test
 const LPC=['#25456b','#c9cbc9','#6b7075','#8f1f1b','#17191c','#e6e5e0','#3a4a3d','#a8a08c','#2f3338','#7d2f22','#46617a','#b8b0a0'].map(q=>{const c=hex(q);return[c,c,c]});
 const lwTint=(t,v)=>{if(!t)return null;if(t==='pc')return LPC[v%LPC.length];const L_=LTN[t+':'+MNS.sea]||LTN[t+':warm'];return L_?L_[v%L_.length]:null};
 // put one thing down. x and z are on the map
-function lwAdd(n,v,x,z,a=0,y=0){const id=n+'~'+v,T=LWT[n];if(!T||!LWF.has(n)&&stNo(x,z,2))return;if(!LWM[id])LWM[id]={n,v,T,id};const k=lwK_(x,z);let c=LWC.get(k);if(!c)LWC.set(k,c={});(c[id]=c[id]||[]).push(x,y,z,a);LWX.n++}
+function lwAdd(n,v,x,z,a=0,y=0){const id=n+'~'+v,T=LWT[n];if(T?.t==='pc'&&KF&&Math.hypot(x-VSPOT[0]-WO[0],z-VSPOT[1]-WO[1])<13)return;if(!T||!LWF.has(n)&&stNo(x,z,2))return;if(!LWM[id])LWM[id]={n,v,T,id};const k=lwK_(x,z);let c=LWC.get(k);if(!c)LWC.set(k,c={});(c[id]=c[id]||[]).push(x,y,z,a);LWX.n++}
 // somewhere for a person or an animal to do something
 const LWF=new Set(['crk','ptc','lvs','ltr','mnh','stm','skd']);
 function lwSpot(k,x,z,a,o={}){if(stNo(x,z,2))return{};const{z:zn,...r}=o,s={k,x,z,a,zn,i:LSP.length,u:lwR(),...r};LSP.push(s);const c=lwK_(x,z);if(!LSC.has(c))LSC.set(c,[]);LSC.get(c).push(s);return s}

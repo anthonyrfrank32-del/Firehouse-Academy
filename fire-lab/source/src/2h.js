@@ -1,0 +1,35 @@
+/* =====================================================================
+   THE BUILDING ON THE MAP IS THE BUILDING THAT BURNS. The outside is the
+   real one, untouched. The inside plan is fitted to it: its walls, floor
+   heights, windows and doors all come from the building itself. KF is the
+   fit for the address on this page, null in the Fire Lab.
+   ===================================================================== */
+if(OWK){const a=WAX?.a||WAD0[OWX<0?0:OWX],L=a&&LKM[a[1]];if(L)BT=L[0]}
+const KF=(()=>{if(!OWK)return null;
+  const a=WAX?.a||WAD0[OWX<0?0:OWX],look=a?.[1],K=KOP[look];if(!K)return null;
+  const vi=Math.max(0,K.v.indexOf(WAX?.v??K.v[0])),H=BLDS[BT],two=!!H.two,one=!two&&H.roof==='flat',fin=!two&&!one;
+  // the part of it that is simulated: the body with the front door, or the biggest one
+  const area=b=>(b[1]-b[0])*(b[3]-b[2]),B=K.b.filter(b=>b[5]-b[4]>5).sort((p,q)=>area(q)*(q[5]-q[4])-area(p)*(p[5]-p[4]));if(!B.length)B.push([0,K.W,0,K.D,-.75,Math.max(9,K.h*.7),K.c[vi]||'#b9b4a8',K.m]);
+  let D0=K.d.find(d=>d[0]==='f'),M=D0&&B.find(b=>Math.abs(b[2]+D0[2])<4.6&&b[0]-1<=D0[1]+D0[3]&&b[1]+1>=D0[1]+D0[3]+D0[5]);if(!M||area(M)<area(B[0])*.34)M=B[0];
+  let[x0,x1,f0,f1,yl,top]=M;if(look==='split'){x0=-.8;x1=54;f0=-1.2;f1=28;top=11.6}
+  const full=x1-x0<=66,deep=f1-f0<=58;if(!full){const c=D0&&D0[1]+D0[3]>=x0&&D0[1]+D0[3]<=x1?D0[1]+D0[3]+D0[5]/2:(x0+x1)/2,m=Math.min(Math.max(c,x0+27),x1-27);x0=m-27;x1=m+27}const fb=deep?f1:f0+46;
+  const y0=Math.min(Math.max(D0?D0[4]:yl,-.7),4.2),R=K.r.filter(r=>r[4]>top-3&&r[0]<x1&&r[1]>x0&&r[2]<fb&&r[3]>f0).sort((p,q)=>(q[1]-q[0])*(q[3]-q[2])-(p[1]-p[0])*(p[3]-p[2]))[0],rg=R&&'xzh'.includes(R[6])?R[4]+R[5]:top+3.2,rd=Math.min(...K.r.filter(r=>r[6]==='f'&&r[4]>top-6&&r[0]<x1&&r[1]>x0&&r[2]<fb&&r[3]>f0).map(r=>r[4]),top);
+  // the upper floors, from the rows of windows
+  const ys=[...new Set(K.w.filter(w=>Math.abs(w[2]+f0)<7&&w[0]==='f'||'lr'.includes(w[0])).map(w=>w[4]))].filter(y=>y>y0+7.3&&y<top-2).sort((p,q)=>p-q),fl=[];for(const y of ys)if(!fl.length||y-fl[fl.length-1]>6.6)fl.push(y);
+  const nf=two?Math.max(1,fl.length):0,k=two?Math.min(nf-1,Math.max(0,(WAX?.fl??1)-1)):0,Y1=two?Math.max(y0+7.6,Math.min(top-7,(fl[k]??y0+(top-y0)/2+2.4)-2.5)):0,hs=two?(k+1<nf?fl[k+1]-fl[k]:Math.min(14,Math.max(6.6,(H.roof==='flat'?rd-1.1:top)-Y1))):0,Ya=two?(k?Math.max(y0+7.6,fl[0]-2.5):Y1):0;
+  const FT=two?H.over?16.3:19.2:11.2,yk=[[-.9,-.9],[0,y0]];if(two){yk.push([7.98,Ya],[8,Y1],[16,Y1+hs]);if(H.roof!=='flat')yk.push([22.4,Math.max(Y1+hs+3,k+1<nf?Y1+hs+3:rg)]);else yk.push([FT,Math.max(Y1+hs+.3,k+1<nf?0:rd-.12)])}else if(one)yk.push([8,Math.max(y0+7,rd-3.4)],[11.2,rd-.12]);else yk.push([8,Math.max(y0+7,top)],[14.4,Math.max(top+3,rg)]);
+  const yi=Y=>{for(let j=1;j<yk.length;j++)if(Y<=yk[j][1]||j===yk.length-1){const p=yk[j-1],q=yk[j];return p[0]+(Y-p[1])/Math.max(.02,q[1]-p[1])*(q[0]-p[0])}return Y},sx=x=>(x-x0)/(x1-x0)*42,sz=z=>(z+fb)/(fb-f0)*26;
+  // which wall of the inside plan an opening belongs to, and where on it
+  const at=q=>{const[f,X,Z,u,y,w,h]=q;let p,a_,b_;if(f==='f'){if(Math.abs(Z+f0)>6.4)return null;p='front';a_=sx(X+u);b_=sx(X+u+w)}else if(f==='b'){if(!deep||Math.abs(Z+fb)>2.5)return null;p='rear';a_=42-sx(X-u);b_=42-sx(X-u-w)}else if(f==='l'){if(Math.abs(X-x0)>2)return null;p='left';a_=sz(Z+u);b_=sz(Z+u+w)}else{if(Math.abs(X-x1)>2)return null;p='right';a_=26-sz(Z-u);b_=26-sz(Z-u-w)}const L=p==='front'||p==='rear'?42:26;if((a_+b_)/2<.6||(a_+b_)/2>L-.6)return null;return{p,u0:Math.max(.35,a_),u1:Math.min(L-.35,b_),v0:yi(y),v1:yi(y+h),q}};
+  const HD=[],used=new Set(),ext=new Set(['front','rear','left','right']),nm={front:'Front door',rear:'Back door',left:'Side door',right:'Side door'},cnt={};
+  for(const d of K.d){const e=at(d);if(!e||e.v0>2||e.v1<2.4||e.v0<-1.6)continue;if((cnt[e.p]=(cnt[e.p]||0)+1)>(e.p==='front'?4:2))continue;if(HD.some(o=>o.p===e.p&&o.u0<e.u1+.4&&o.u1>e.u0-.4))continue;const w=e.u1-e.u0;if(w<2.4){e.u0-=(2.4-w)/2;e.u1=e.u0+2.4}const n0=nm[e.p]+(cnt[e.p]>1?' '+cnt[e.p]:'');HD.push({n:n0,p:e.p,u0:e.u0,u1:Math.min(e.u1,e.u0+9),v1:Math.min(7.4,Math.max(5.3,e.v1)),c:/gl2|sld/.test(d[7])?'#2b2f33':K.dc[vi]||'#5a3a26',gl:/gl2|sld/.test(d[7])?1:0,kq:d});used.add(d)}
+  let gd=null;if(H.gdoor){let bd=1e9;for(const g of K.g){const e=at(g);if(!e||e.p!=='front')continue;const l=Math.abs((e.u0+e.u1-H.gdoor.u0-H.gdoor.u1)/2);if(l<bd){bd=l;gd={...H.gdoor,u0:e.u0,u1:Math.min(e.u1,e.u0+(BT==='house'?11:18)),v1:Math.min(7.7,Math.max(6.4,e.v1)),kq:g};if(BT==='house')gd.u1=Math.min(gd.u1,H.x1-.5)}}if(gd)for(let j=HD.length-1;j>=0;j--)if(HD[j].p==='front'&&HD[j].u0<gd.u1+.3&&HD[j].u1>gd.u0-.3){used.delete(HD[j].kq);HD.splice(j,1)}if(gd)used.add(gd.kq)}
+  let bare=null;if(!HD.length&&!gd){const d=H.doors.find(d=>d.p==='front')||{n:'Front door',p:'front',u0:19,u1:23,v1:6.9,c:'#5a3a26'};HD.push(bare={...d})}
+  const HW=[],per={},rm=(p,u,v)=>{const x=p==='front'?u:p==='rear'?42-u:p==='left'?1:41,z=p==='left'?u:p==='right'?26-u:p==='front'?25:1,L=(two&&v>=8?H.up||[]:H.rooms.filter(r=>!r.attic&&!r.bs)),r=L.find(r=>x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1);return two&&v>=8&&!r?'Upstairs':fin&&v>=8?'Attic':r?.n||'Side'},nn={};
+  for(const w of K.w){const e=at(w);if(!e)continue;const m=(e.v0+e.v1)/2,L=two?m>=8.3&&m<16?1:m<7.6?0:-1:m<7.8?0:!one&&'lr'.includes(w[0])&&m<13?2:-1;if(L<0)continue;const lo=L===1?8.6:L===2?8.7:.5,hi=L===1?15.4:L===2?13:7.5;e.v0=Math.max(lo,e.v0);e.v1=Math.min(hi,e.v1);if(e.v1-e.v0<1.1||e.u1-e.u0<1||HD.some(o=>o.p===e.p&&L!==1&&o.u0<e.u1&&o.u1>e.u0&&e.v0<o.v1)||gd&&e.p==='front'&&L!==1&&gd.u0<e.u1&&gd.u1>e.u0||HW.some(o=>o.p===e.p&&o.u0<e.u1+.1&&o.u1>e.u0-.1&&o.v0<e.v1&&o.v1>e.v0))continue;if((per[e.p]=(per[e.p]||0)+1)>20)continue;
+    let n=`${rm(e.p,(e.u0+e.u1)/2,m)} window`;nn[n]=(nn[n]||0)+1;if(nn[n]>1)n+=' '+nn[n];HW.push({n,p:e.p,u0:e.u0,u1:e.u1,v0:e.v0,v1:e.v1,kq:w,brd:w[7]==='brd'?1:0});used.add(w)}
+  const mt={lap:'siding',shg:'siding',wy:'wood',wx:'wood',wz:'wood',brick:'brick',blk:'block',stone:'block',rib:'metal',metal:'metal',paint:'siding'},ec=typeof M[6]==='string'&&M[6]&&look!=='split'?(K.c[vi]&&M[6]===K.b.find(b=>b[6]===K.c[0])?.[6]?K.c[vi]:M[6]):K.c[vi]||'#b9b4a8';
+  Object.assign(H,{doors:[...HD,...H.doors.filter(d=>!ext.has(d.p))],wins:[...HW,...H.wins.filter(w=>!ext.has(w.p))],gdoor:gd,gaps:H.gaps.filter(g=>!ext.has(g.p)),ex:{...H.ex,w:mt[M[7]]||'siding',c:ec},nm:WAX?.nm||H.nm,porch:null,chim:0,wing:null,dock:0,signs:null,bins:0,stack:0,steep:0,canopy:0,corn:0,mill:0,skirt:0,dorm:null,balc:0,balc2:0,shut:0});
+  return{look,vi,v:K.v[vi],K,W:K.W,D:K.D,x0,x1,f0,f1:fb,y0,top,rg,yk,two,nf,k,fl,Y1,hs,bare,used,full,deep}})();
+// the driveway that goes with each kind of house: how far to the side, how wide, how far back it goes
+const DRV0={ranch:[17,12,0],cape:[-30,9,14],colon:[-32,9,14],modn:[14,16,-8],split:[-17,15,0],vict:[-28,9,10],craft:[-26,9,14],bung:[-22,8,18],dbrick:[19,8,26],frame2:[-20,8,18],flat2:[20,8,26],farmh:[-36,10,20],vacnt:[-20,8,14],aband:[-22,8,14],dgarg:[-2,16,0],dwork:[-9,12,0],fs1:[22,128,0],fs2:[4,58,0],fs3:[-38,66,0],fs4:[-19,76,0],cabin:[-24,9,8],ems:[-17,48,0]};

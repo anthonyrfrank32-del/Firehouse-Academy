@@ -100,6 +100,7 @@ function tree(b,t,ch=0,ht=0){const{x,z,h,r,k}=t,Y0=t.y??G0;sd=(t.sd||(t.sd=(x*79
 
 /* ---------- lay out the block ---------- */
 const run=(x,z,r,h,f,o)=>{const n0=siteB.n;f();const q={n0,n:siteB.n-n0,x,z,r,h,...o};runs.push(q);return q};
+if(KWP)exB.wm=1;
 function buildSite(){ROAD=OWK?wRoadS():AREA[SITE.area];sd=SITE.area.length*977+SITE.homes.length*131+SITE.woods.length*31+5;siteB.n=0;runs=[];sun_=[];expo=[];ntr=[];lamps=[];if(OWK){siteKits();upBox(siteB);exDirty=true;streetReset();shAge=99;return}const a_=SITE.area,far_=ROAD.z+ROAD.h,near_=ROAD.z-ROAD.h,mix=(...l)=>SITE.homes==='mixed'?pk(l):SITE.homes;
   const kindOf=c_=>a_==='lake'?{poor:'cottage',ok:'ranch',nice:'colonial'}[c_]:a_==='city'?{poor:'row',ok:pk(['row','frame']),nice:'brown'}[c_]:a_==='rural'?{poor:pk(['trailer','cottage']),ok:'farm',nice:'lodge'}[c_]:{poor:'cottage',ok:'ranch',nice:'colonial'}[c_];
   // side: 'l' keeps its right wall at x, 'r' keeps its left wall at x
