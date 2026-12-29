@@ -239,7 +239,7 @@ function chunk(x,y,z,vx,vy,vz,cl,sx,sy,sz,life=14){if(chunks.length>CHM)chunks.s
 function spark(x,y,z,vx,vy,vz,cl,l){if(sparks.length<360)sparks.push({x,y,z,vx,vy,vz,c:cl,l})}
 
 /* ---------- radio, stages ---------- */
-const said={};let sayHold=0,inSim=false;const FLNM=KF?.two&&KF.k?['second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth','thirteenth','fourteenth','fifteenth','sixteenth'][KF.k]||'upper':'';function say(t,key,gap=8,hold=0){if(FLNM&&t)t=t.replace(/\b([Ss])econd floor/g,(m,s)=>(s==='S'?FLNM[0].toUpperCase()+FLNM.slice(1):FLNM)+' floor');if(inSim&&OWN&&!rigs.some(r=>r.st==='on'))return; // nobody is there to see it yet
+const said={};let sayHold=0,inSim=false;const FLNM=KF?.two&&KF.k?['second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth','thirteenth','fourteenth','fifteenth','sixteenth'][KF.k]||'upper':'';function say(t,key,gap=8,hold=0){window.SAYL&&SAYL.push(Math.round(simT)+" "+t);if(FLNM&&t)t=t.replace(/\b([Ss])econd floor/g,(m,s)=>(s==='S'?FLNM[0].toUpperCase()+FLNM.slice(1):FLNM)+' floor');if(inSim&&OWN&&!rigs.some(r=>r.st==='on'))return; // nobody is there to see it yet
   const now=performance.now()/1000;if(key&&now<sayHold&&!hold)return;if(hold)sayHold=now+hold;if(key){if(now-(said[key]??-999)<gap)return;said[key]=now}$('radio').textContent=t}
 const curve=[];let stage='Ready',peak=0;
 function events(s,k){ // backdraft: hot, fuel rich and out of air, then air gets in

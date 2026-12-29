@@ -22,7 +22,11 @@ const LTN=(()=>{const Q=o=>{const r={};for(const k in o){const m=/^td:warm/.test
 const LPC=['#25456b','#c9cbc9','#6b7075','#8f1f1b','#17191c','#e6e5e0','#3a4a3d','#a8a08c','#2f3338','#7d2f22','#46617a','#b8b0a0'].map(q=>{const c=hex(q);return[c,c,c]});
 const lwTint=(t,v)=>{if(!t)return null;if(t==='pc')return LPC[v%LPC.length];const L_=LTN[t+':'+MNS.sea]||LTN[t+':warm'];return L_?L_[v%L_.length]:null};
 // put one thing down. x and z are on the map
-function lwAdd(n,v,x,z,a=0,y=0){const id=n+'~'+v,T=LWT[n];if(T?.t==='pc'&&KF&&Math.hypot(x-VSPOT[0]-WO[0],z-VSPOT[1]-WO[1])<13)return;if(!T||!LWF.has(n)&&stNo(x,z,2))return;if(!LWM[id])LWM[id]={n,v,T,id};const k=lwK_(x,z);let c=LWC.get(k);if(!c)LWC.set(k,c={});(c[id]=c[id]||[]).push(x,y,z,a);LWX.n++}
+// things in the yards and at the curb that people have to walk around: [half width, half length]
+const LWB={abn:[3.3,7.8],shd:[5,4.5],pol:[6.5,6.5],trl:[4,10],rcr:[4.2,12],ctn:[4,10],gaz:[6,6],fnt:[6,6],exc:[5,9],frk:[3,4.5],ptb:[3,3],trm:[5,5],swg:[5,3]},LWN=[];let lwNv=null;
+// the squares they cover, near the call
+function lwNav(){if(lwNv)return lwNv;const M=new Set();for(const[X,Z,a,w,l]of LWN){const s=Math.sin(a),c=Math.cos(a),R=Math.hypot(w,l)+1;for(let i=-R;i<=R;i+=.8)for(let j=-R;j<=R;j+=.8){if(Math.abs(i*c-j*s)>w+.6||Math.abs(i*s+j*c)>l+.6)continue;const p=wun(X+i,0,Z+j),x=Math.floor(p[0]),z=Math.floor(p[2]);if(x>=-1&&x<43&&z>=-1&&z<27)continue;const k=ni(x,z);if(k>=0)M.add(k)}}return lwNv=[...M]}
+function lwAdd(n,v,x,z,a=0,y=0){const id=n+'~'+v,T=LWT[n];if(T?.t==='pc'&&KF&&Math.hypot(x-VSPOT[0]-WO[0],z-VSPOT[1]-WO[1])<13)return;if(!T||!LWF.has(n)&&stNo(x,z,2))return;if(!LWM[id])LWM[id]={n,v,T,id};{const b=T.t==='pc'&&!LWB[n]?[3.3,7.8]:LWB[n],X=x-WO[0],Z=z-WO[1];if(b&&X>-300&&X<350&&Z>-130&&Z<190){LWN.push([X,Z,a,b[0],b[1]]);lwNv=null}}const k=lwK_(x,z);let c=LWC.get(k);if(!c)LWC.set(k,c={});(c[id]=c[id]||[]).push(x,y,z,a);LWX.n++}
 // somewhere for a person or an animal to do something
 const LWF=new Set(['crk','ptc','lvs','ltr','mnh','stm','skd']);
 function lwSpot(k,x,z,a,o={}){if(stNo(x,z,2))return{};const{z:zn,...r}=o,s={k,x,z,a,zn,i:LSP.length,u:lwR(),...r};LSP.push(s);const c=lwK_(x,z);if(!LSC.has(c))LSC.set(c,[]);LSC.get(c).push(s);return s}
