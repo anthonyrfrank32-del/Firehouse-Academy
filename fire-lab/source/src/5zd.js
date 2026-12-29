@@ -85,7 +85,8 @@ const K_={
   lite(x,f,h=18){kbx(KB_.d,x-.15,x+.15,G0,h,-f-.15,-f+.15,'#3b4043','metal','fblr');kbx(KB_.d,x-1.1,x+1.1,h,h+.35,-f-.5,-f+.5,'#2b2f31','metal')},
   box(x0,x1,y0,y1,f0,f1,c,m='paint',s){kbx(KB_.d,x0,x1,y0,y1,-f1,-f0,c,m,s||'tfblr')},
   bush(x,f,r,c){MT=0;blob(KB_.d,x,G0+r*.7,-f,r,r*.8,kH(c||pk(['#3a5a2a','#466a33','#2f4d28'])))},
-  car(x,f,c,yaw=0){const b=KB_.d,p=(u,v)=>[x+(yaw?v:u),-f+(yaw?u:v)],bx_=(u0,u1,y0,y1,v0,v1,cl,m)=>{const A=p(u0,v0),B=p(u1,v1);kbx(b,Math.min(A[0],B[0]),Math.max(A[0],B[0]),y0,y1,Math.min(A[1],B[1]),Math.max(A[1],B[1]),cl,m)};bx_(-2.8,2.8,G0+.9,G0+3,-7,7,c,'metal');bx_(-2.4,2.4,G0+3,G0+4.6,-3.4,3.6,'#20272b','glass');bx_(-2.3,2.3,G0+4.6,G0+4.75,-2.8,3,c,'metal');for(const u of[-2.9,1.9])for(const v of[-5.4,3.8])bx_(u,u+1,G0,G0+1.9,v,v+1.9,'#17181a','rubber')}};
+  // a parked car in a lot: the same bodies that drive past, set down in the kit
+  car(x,f,c,yaw=0){const h=Math.abs(Math.sin(x*12.9898+f*78.233)*43758.5453)%1,n=h<.36?'sedan':h<.62?'suv':h<.80?'pickup':h<.91?'mini':'van',q=CARD[n],b=KB_.d,N=q.length/BST,k0=b.n*BST;if(k0+q.length>b.d.length){b.ov=(b.ov||0)+N;return}b.d.set(q,k0);const col=kH(c),s=(h*97|0)%4===0?-1:1,r=yaw?[0,s]:[s,0];for(let i=0;i<N;i++){const j=k0+i*BST,D=b.d,X=D[j],Z=D[j+2],A=D[j+3],B=D[j+5];D[j]=x+X*r[0]+Z*r[1];D[j+2]=-f+Z*r[0]-X*r[1];D[j+3]=A*r[0]+B*r[1];D[j+5]=B*r[0]-A*r[1];if(D[j+6]<-.5&&D[j+6]>-1.5){D[j+6]=col[0];D[j+7]=col[1];D[j+8]=col[2]}}b.n+=N}};
 /* one shot of the kit: set the scratch colors, draw, and store it as a mesh */
 // every pane knows where it sits in its own opening, so the room behind it can be worked out
 for(const k of['W','D','G']){const f=K_[k];K_[k]=function(F,u,y,w=3.2,h=6.9,...a){const g=GLO,b=y<2.9||k!=='W'?(k==='W'?0:y)+2.6:y;GLO=g||[F.x+F.ux*(u+w/2),b,F.z+F.uz*(u+w/2),F.ux,F.uz];f.call(K_,F,u,y,w,h,...a);GLO=g}}

@@ -15,6 +15,8 @@ function wF0(x,z){let X=x,Z=z;
   const R=sm3(2950,3400,z);if(R){Z+=R*(92*Math.sin(x/610+.9)+26*Math.sin(x/255));X+=R*(84*Math.sin(z/430+.4)+22*Math.sin(z/210+x/1500))}
   // the woods: dirt roads wind around the high ground. Station 4 and the trailer park stay fairly straight
   const wm=Math.max((1-sm3(1180,1820,x))*(1-sm3(2350,2560,z)+sm3(3130,3330,z)),sm3(4460,4760,z)*(1-sm3(4300,4760,x)),sm3(5960,6200,z)*(1-(1-sm3(300,520,Math.abs(x-5120)))))*(1-(1-sm3(330,720,Math.hypot(x-330,z-6500))))*(1-(1-sm3(700,1050,Math.hypot(x-3200,(z-5440)*1.5))));if(wm>0){Z+=wm*(31*Math.sin(x/112+z/330)+11*Math.sin(x/61+2));X+=wm*(33*Math.sin(z/108+x/410+1)+10*Math.sin(z/57))}
+  // the park roads bend more, except by the freeway
+  const r2=sm3(6790,7220,z)*sm3(320,660,Math.abs(x-5120));if(r2>0){Z+=r2*38*Math.sin(x/205+z/700+.6);X+=r2*40*Math.sin(z/190+x/900+.3)}
   return[X,Z]}
 let wLoc=null;
 function wF(x,z){const p=wF0(x,z),L=wLoc;if(!L)return p;const dx=p[0]-L.X,dz=p[1]-L.Z,X=L.X+dx*L.c-dz*L.s,Z=L.Z+dx*L.s+dz*L.c,b=L.b,e=Math.hypot(Math.max(b[0]-x,0,x-b[1]),Math.max(b[2]-z,0,z-b[3]));if(e>=640)return[X,Z];const k=1-sm3(0,640,e);return[X+(L.X+L.g*(x-L.x)-X)*k,Z+(L.Z+L.g*(z-L.z)-Z)*k]}

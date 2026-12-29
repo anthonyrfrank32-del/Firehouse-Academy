@@ -91,7 +91,7 @@ function lwLay(){const t0=performance.now(),FT=new Map(),FK=(x,z)=>(Math.floor(x
     for(let i=0;i<6;i++){const s=S_(lR(L_-40,40),lP([-1,1])*lR(H+22,H-3));if(z!=='ru'&&!ribs(...s.p))lwAdd('lvs',lwR()*2|0,s.p[0],s.p[1],lR(6))}
     if(old||z==='co'||z==='dt')for(let i=0;i<(z==='va'?5:2);i++){const s=S_(lR(L_-40,40),lP([-1,1])*(H+lR(6,.8)));if(!ribs(...s.p))lwAdd('ltr',lwR()*5|0,s.p[0],s.p[1],s.a)}};
   // poles down one side, wires between them, a drop to the houses
-  const polesAt=(L_,n)=>{let p=null;for(const s of L_){if(!s||hole(...s.g)||ribs(...s.p)||wWet(s.g[0],s.g[1],45)||wRd(s.g[0],s.g[1],0)<.8||inB(s.p[0],s.p[1],2)||Math.abs(s.g[1]-WRZ)<14){p=null;continue}if(stNo(s.p[0],s.p[1],4))continue;const v=n++%4===1?2:lwR()<.3?1:0;lwAdd('upl',v,s.p[0],s.p[1],s.a);take(s.p[0],s.p[1],1.6);const e=o=>[s.p[0]+Math.sin(s.a)*o,s.p[1]+Math.cos(s.a)*o];if(p){for(const o of[-4,0,4])WR.push([...p.e(o),34.8,...e(o),34.8,2.2]);WR.push([...p.e(.5),24,...e(.5),24,2.6])}p={s,e};
+  const polesAt=(L_,n)=>{let p=null;for(const s of L_){if(!s||hole(...s.g)||ribs(...s.p)||wWet(s.g[0],s.g[1],45)||wRd(s.g[0],s.g[1],0)<.8||inB(s.p[0],s.p[1],2)||Math.abs(s.g[1]-WRZ)<14){p=null;continue}if(stNo(s.p[0],s.p[1],4)||pav(s.g[0],s.g[1])>90)continue;const v=n++%4===1?2:lwR()<.3?1:0;lwAdd('upl',v,s.p[0],s.p[1],s.a);take(s.p[0],s.p[1],1.6);const e=o=>[s.p[0]+Math.sin(s.a)*o,s.p[1]+Math.cos(s.a)*o];if(p){for(const o of[-4,0,4])WR.push([...p.e(o),34.8,...e(o),34.8,2.2]);WR.push([...p.e(.5),24,...e(.5),24,2.6])}p={s,e};
       if(v)for(const F of[...(FT.get(FK(s.p[0]+Math.sin(s.a)*50,s.p[1]+Math.cos(s.a)*50))||[]),...(FT.get(FK(s.p[0]-Math.sin(s.a)*50,s.p[1]-Math.cos(s.a)*50))||[])].slice(0,3)){const q=F.q;if(F.K.w>60)continue;const a=[q.x-F.w*.9*F.c,q.z+F.w*.9*F.s];if(Math.hypot(a[0]-s.p[0],a[1]-s.p[1])<110)WR.push([s.p[0],s.p[1],29,a[0],a[1],Math.min(q.h*.55,15),3])}}};
   let bus=0,wk=0;
   for(let r=0;r<WNR;r++)for(let c=0;c<WNC;c++){for(const[k,ew]of[[WEK[r][c],1],[WVK[r][c],0]]){if(!k)continue;const L_=ew?WCW:WCD,S_=(u,o)=>ew?eS(r,c,u,o):vS(r,c,u,-o),mid=S_(L_/2,ew?-30:30),z=lwZone(...mid.g),z2=lwZone(...S_(L_/2,ew?30:-30).g),H=WRH[k];mid.dt=wDirt(ew,r,c);road(S_,k,L_,0,mid);
@@ -132,7 +132,7 @@ function lwLay(){const t0=performance.now(),FT=new Map(),FK=(x,z)=>(Math.floor(x
   /* ---------- freight on the line, and the camps ---------- */
   for(const[c,n]of[[12,9],[1,7]])for(let k=0;k<n;k++){const g=[c*WCW+70+k*55,WRZ],p=wF(...g);if(!ribs(...p)&&!hole(...g))lwAdd('rcr',(k*7+c)%4,p[0],p[1],wTurn(...g)+Math.PI/2,.9)}
   for(const[gx,gz]of[[6*WCW+470,WRZ+46],[5*WCW+60,WRZ-44],[12*WCW+560,wrz(5)+124],[4*WCW+590,wrz(4)+34]]){const n=gz===wrz(4)+34?1:3;for(let k=0,t=0;k<n&&t<14;t++){const g=[gx+lR(46,-46),gz+lR(22,-22)],p=wF(...g);if(put(k%3===2?'tpr':'tnt',lwR()*3|0,p[0],p[1],lR(6.28),6.5,{h:g,rd:3,f:1})){k++;const a=lR(6.28),x=p[0]+Math.cos(a)*8,z=p[1]+Math.sin(a)*8;put('crb',0,x,z,a,1.6,{h:g,rd:1});put('bpk',0,p[0]-Math.cos(a)*7,p[1]-Math.sin(a)*7,a,1.6,{h:g,rd:1});if(lwR()<.7)lwSpot('camp',p[0]+Math.sin(a)*8,p[1]+Math.cos(a)*8,a,{z:'camp',gx:g[0],gz:g[1]})}}}
-  lwSite(take);
+  wParkLife(hole,inB);lwSite(take);
   for(const c of LWC.values())for(const id in c)c[id]=F32(c[id]);
   lwWires(WR);lwGround(B);LWX.ms=performance.now()-t0|0}
 /* wires sag between the poles. They are thin strips seen from above and from the side */

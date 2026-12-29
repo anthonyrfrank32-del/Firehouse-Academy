@@ -11,7 +11,7 @@ function isoHome(){lookQ=null;Object.assign(orb,{yaw:-Q45,pit:.66,z:isoZ(),tx:22
 const ftPx=()=>2*Math.hypot(eye[0]-orb.tx,eye[1]-orb.ty,eye[2]-orb.tz)*ty/Math.max(1,cv.clientHeight);
 function panBy(x,y){CV.fol=null;const k=ftPx(),s=Math.sin(orb.yaw),c_=Math.cos(orb.yaw),f=y*k/Math.max(.35,Math.sin(orb.pit)),r=-x*k;lookQ=null;orb.tx=clamp(orb.tx+c_*r-s*f,BNX[0],BNX[1]);orb.tz=clamp(orb.tz-s*r-c_*f,BNX[2],BNX[3])}
 function spinTo(n){const y0=lookQ?.yaw??orb.yaw;lookQ={...(lookQ||{}),yaw:(Math.round(y0/Q45+(n||0)))*Q45,t:1.1}}
-function zoomAt(k){const o=ray(),g=(q)=>{const t=(G0-q[0][1])/q[1][1];return t>0?[q[0][0]+q[1][0]*t,q[0][2]+q[1][2]*t]:null},a=g(o);orb.z=clamp(orb.z*k,ZMIN,ZMAX);camera(0);const b=a&&g(ray());if(b){orb.tx=clamp(orb.tx+a[0]-b[0],BNX[0],BNX[1]);orb.tz=clamp(orb.tz+a[1]-b[1],BNX[2],BNX[3])}}
+function zoomAt(k){const o=ray(),g=(q)=>{const t=(G0+pkH-q[0][1])/q[1][1];return t>0?[q[0][0]+q[1][0]*t,q[0][2]+q[1][2]*t]:null},a=g(o);orb.z=clamp(orb.z*k,ZMIN,ZMAX);camera(0);const b=a&&g(ray());if(b){orb.tx=clamp(orb.tx+a[0]-b[0],BNX[0],BNX[1]);orb.tz=clamp(orb.tz+a[1]-b[1],BNX[2],BNX[3])}}
 /* zoom in on the building and the roof lifts off. Keep going and it drops to the first floor. Zoom out and it closes up. */
 const ZMIN=.16,ZMAX=OWK?78:3.6,ZI={w:false,fm:false};
 function zoomIn(){if(camM==='in'||teach.on||intro.on||!PIX){ZI.w=false;return}const m=ZI.w?9:3,th=isoZ()*(phone_()?.74:.64)*(ZI.w?1.14:1),w=orb.z<th&&orb.tx>-m&&orb.tx<42+m&&orb.tz>-m&&orb.tz<26+m,ch=w!==ZI.w;ZI.w=w;if(ch){ZI.fm=false;CV.rt=0;if(!CV.on&&(w?camM==='out':ZI.a)){ZI.a=w;setCam(w?'lab':'out',true)}}

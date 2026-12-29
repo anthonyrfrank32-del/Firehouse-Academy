@@ -4,7 +4,7 @@
    flame leaving the house, melt, light, and can be protected with water.
    ===================================================================== */
 const SITE={area:'suburb',homes:'mixed',woods:'some',clim:'temp'};
-const siteB=boxBuf(small_?140000:185000),exB=boxBuf(26000),actB=boxBuf(small_?1660000:2110000),G0=-.75;
+const siteB=boxBuf(small_?140000:185000),exB=boxBuf(26000),actB=boxBuf(small_?1720000:2170000),G0=-.75;
 const AREA={academy:{z:93,h:13,k:1,cars:2,v:28,ppl:0,lane:5.6},rural:{z:90,h:10,k:0,cars:2,v:58,ppl:2,lane:5},suburb:{z:93,h:13,k:1,cars:4,v:35,ppl:6,lane:5.6},city:{z:88,h:18,k:2,cars:9,v:28,ppl:14,lane:5.4},lake:{z:88,h:10,k:0,cars:2,v:34,ppl:4,lane:5}};
 let ROAD=AREA.suburb,runs=[],sun_=[],expo=[],ntr=[],lamps=[],cars=[],folk=[],exDirty=true,exT=0,siteKey='';const extF=[];
 let sd=7;const Rn=(a=1,b=0)=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return b+sd/4294967296*(a-b)},pk=l=>l[Rn()*l.length|0];

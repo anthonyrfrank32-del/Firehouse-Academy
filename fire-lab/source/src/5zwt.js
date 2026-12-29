@@ -6,7 +6,7 @@
    the water and pump from it.
    ===================================================================== */
 // draft sites: a dry hydrant at the edge of the road with a pipe out into the water. street row, spot along it, which side
-const WDR=[['Loon Pond',22,6700,1],['Beaver Pond',26,1000,1],['the lake',18,6330,-1],['the river',12,5986,1]],WFM={auto:'closest',hyd:'hydrant',dr:'lake or pond'};
+const WDR=[['Loon Pond',22,6700,1],['Beaver Pond',26,1000,1],['Mirror Lake',32,3500,1],['the lake',18,6330,-1],['the river',12,5986,1]],WFM={auto:'closest',hyd:'hydrant',dr:'lake or pond'};
 let WFS=null;const wrn=(r,c)=>Array.isArray(WRN[r])?WRN[r][c<8?0:1]:WRN[r];
 ty_('dryh','Dry hydrant',4,2,8,()=>{MT=MATS.paint;cyl(KB_.d,[0,G0,-.6],[0,1.9,-.6],.34,.34,kH('#e9e9e4'),0,0,0,10);cyl(KB_.d,[0,1.9,-.6],[0,2.3,.5],.34,.36,kH('#e9e9e4'),0,0,0,10);cyl(KB_.d,[0,2.3,.5],[0,2.36,.72],.44,.4,kH('#1f56a8'),0,0,0,10);MT=0;for(const x of[-1.6,1.6])kbx(KB_.d,x-.3,x+.3,G0,2.4,-.9,-.3,'#e6c21c','paint');kbx(KB_.d,2.5,2.7,G0,7,-.8,-.6,'#7f868a','metal','fblr');kbx(KB_.d,1.2,4,5.2,7.2,-.62,-.5,'#1f56a8','paint','fblrt');text(KB_.d,'DRAFT',[2.6,6.6,-.44],[1,0,0],[0,1,0],.085,kH('#f3f4f1'));text(KB_.d,'SITE',[2.6,5.75,-.44],[1,0,0],[0,1,0],.085,kH('#f3f4f1'))});
 function wfSites(){if(WFS)return WFS;WFS=[];const seen=[];for(const q of WI)if(q.id==='hyd'&&q.gx>0){const b=wSnap(q.gx,q.gz);if(!b||b.d>40)continue;WFS.push({k:'hyd',n:`the hydrant on ${b.e?wrn(b.r,b.c):WCN[b.c]||'the side street'}`,x:q.x,z:q.z,g:[q.gx,q.gz],cap:b.k>2?1500:b.k>1?1100:900,b})}

@@ -51,7 +51,7 @@ function wPosts(add,sk,wet){for(let r=1;r<WNR;r++)for(let c=0;c<=WNC;c++){const 
 /* what the lights show: 36 seconds, green each way with yellow between */
 const wPh=(c,r,ew)=>{const t=((clockT+c*3.1+r*5.3)%36+(ew?0:18))%36;return t<14.5?2:t<17?1:0};
 /* ---------- building it all ---------- */
-function wStat(){const M={d:F32(330000*BST),n:0},D={d:F32(290000*BST),n:0};wRibs();
+function wStat(){const M={d:F32((small_?350000:430000)*BST),n:0},D={d:F32(290000*BST),n:0};wRibs();
   const over=(x,z,m)=>wRd(x,z)<1+m||Math.abs(z-WRZ)<10+m||wWet(x,z,50);
   for(const r of WRB){const N=r.N,m=r.k==='m',L={cov:[new Uint8Array(N),new Uint8Array(N)],wal:[new Uint8Array(N),new Uint8Array(N)],toe:[F32(N),F32(N)],br:new Uint8Array(N)};r.f=L;
     const oth=WRB.filter(o=>o!==r&&o.b[0]<r.b[1]+60&&o.b[1]>r.b[0]-60&&o.b[2]<r.b[3]+60&&o.b[3]>r.b[2]-60);
