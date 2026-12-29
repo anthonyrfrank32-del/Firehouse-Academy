@@ -19,7 +19,7 @@ ty_('fs4','Station 4',134,62,22,()=>{const H=SBAY.fs4.h;set({tr:wt});const{X0,X1
   // the office
   const W=B.body(80,128,6,46,G0,10.6,br,'brick');for(const[F,L]of[[W.r,40],[W.b,48]])mix(F,L,G0+.4,10.2);mix(W.f,48,G0+.4,10.2,(u,w)=>u<37.6);
   B.W(W.f,1,G0+.3,5.4,9.4,'sf',{nx:2.7,fc:'#cfd1cd'});B.W(W.f,7.4,1.2,29.4,8.5,'sf',{nx:4.2,fc:'#cfd1cd'});K_.on(W.f,7.2,G0,29.8,1.2-G0,0,.4,br,'brick','fts');for(const u of[14.6,23,31.6])K_.fq(W.f,u,2.2,3.4,5,.16,'#e8e7df','cloth');
-  B.let(W.f,8.6,6.3,1.25,'BLOXSOLUTIONS','#d98f1f',.24);B.let(W.f,8.6,4.3,1.25,'FIRE STATION','#d98f1f',.24);
+  B.let(W.f,8.6,6.3,1.25,'BLOXSOLUTIONS','#d98f1f',.24);B.let(W.f,8.6,4.3,1.25,'VOLUNTEER FIRE STATION','#d98f1f',.24);
   kbx(KB_.m,79.6,129.4,10.4,13.6,-47,1.2,wt,'paint','flrb');kbx(KB_.m,79.6,129.4,13.6,13.64,-47,1.2,'#66655f','stone','t');for(let k=0;k<7;k++)kbx(KB_.d,80+k*7,80.1+k*7,10.4,13.6,1.2,1.23,'#a9aaa5','paint','f');kbx(KB_.d,79.4,129.6,13.3,13.75,1.2,1.4,'#8d918f','metal','ftu');for(const x of[92.4,108,124])K_.box(x-.22,x+.22,G0,10.4,-1,-.5,'#e4e4de','paint');for(const x of[88,100,116])kbx(KB_.d,x-.9,x+.9,10.3,10.42,-2.6,-1.4,'#f4f1e4','emit','u');B.units(92,122,16,40,13.64,2);
   kbx(KB_.d,80.4,95,G0+.02,G0+.08,-6,18,'#b0ada2','stone','t');K_.box(96,134,G0,2.5,-9.2,-7.8,br,'brick');K_.box(132.6,134,G0,2.5,-7.8,12,br,'brick');for(let k=0;k<11;k++)B.bush(98+k*3.1,-4.6-(k%2)*.8,1.2+(k%3)*.2);K_.box(88.6,93.4,1.1,1.4,-3.6,-2,'#7a2a22','wx');K_.box(88.8,89.2,G0,1.1,-3.4,-2.2,'#7a2a22','metal');K_.box(92.8,93.2,G0,1.1,-3.4,-2.2,'#7a2a22','metal');K_.box(86.2,87.4,3.2,4.4,-14.6,-12.4,'#e6e6e1','metal');K_.box(86.6,87,G0,3.2,-13.8,-13.4,'#8a6a46','wx');
   // inside the ends: bunks and lockers on the left, watch desk and radio on the right
