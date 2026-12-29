@@ -7,7 +7,7 @@
    ===================================================================== */
 // column, street, how far along, how far back, half width, depth
 // the overlooks, then the second fire tower. No trees or rocks right at these
-const OVK=[[1500,8872,2.9],[2075,8705,.4],[7900,8668,2.6],[470,8850,-2.2],[7836,8720,0]];
+const OVK=[[1500,8872,2.9],[2075,8705,.4],[7900,8668,2.6],[470,8850,-2.2],[7836,8720,0],[430,-365,.5],[1420,-432,.4]];
 const RSV={c:4,r:30,x:330,set:84,w:84,d:96};
 {const B=K_,set=o=>Object.assign(kC,o),v3=a=>a[kC.v%a.length],rod=(b,A,C,r,c,m='wx',n=6)=>{MT=MATS[m]||0;cyl(b,A,C,r,r,kH(c),0,0,0,n);MT=0};
 /* broken rock: rings of uneven corners with flat faces between them */
@@ -40,10 +40,10 @@ function wPark(add,occ){const W=(...a)=>wild(add,occ,...a),X=c=>c*WCW,H=Math.PI/
   {const x=X(RSV.c)+RSV.x,z=wrz(RSV.r);occ.push([x-RSV.w-8,x+RSV.w+8,z-RSV.set-RSV.d,z-8]);add('sgR',0,x+RSV.w-14,0,z-30,0,{k:'l'})}
   add('pgate',0,X(1),0,6660,0,{k:'l'});occ.push([X(1)-60,X(1)+60,6640,6680]);
   // on top of the high ground
-  for(const[x,z,a]of OVK.slice(0,4))add('ovlk',0,x,pad_(x-Math.sin(a)*10,z-Math.cos(a)*10,19),z,a,{k:'h'});add('ftwr',0,7836,pad_(7836,8721,20),8734,0,{k:'h'});
+  for(const[x,z,a]of[...OVK.slice(0,4),...OVK.slice(5)])add('ovlk',0,x,pad_(x-Math.sin(a)*10,z-Math.cos(a)*10,19),z,a,{k:'h'});add('ftwr',0,7836,pad_(7836,8721,20),8734,0,{k:'h'});add('cellt',0,2960,pad_(2960,-500,22),-490,0,{k:'h'});
   W('pavil',0,3300,8180,.4);W('outh',0,3250,8176,.4);W('pavil',0,1500,7760,0);W('rangr',0,2760,7280,H);W('cabin',2,2300,7330,-.6);W('cabin',0,3260,7300,1.1);W('cabin',1,4300,8380,-1);W('pole',0,6060,7300,.5);W('aband',0,8150,7310,-.7);W('barn',1,7060,8220,-1.4);W('sawml',0,8560,7830,2.2);
   for(const[x,z,a]of[[380,7160,.4],[1040,7360,2],[4160,7000,1.2],[2500,8300,-1],[4300,8140,.3],[6200,7420,2],[7250,7340,-.8],[8600,7560,.6],[6100,8420,-2],[3900,8760,1]])W('blind',0,x,z,a);
-  for(const[x,z,a]of[[1640,7600,0],[2960,7610,0],[3260,8100,0],[6800,7610,0],[7420,8110,.4]])add('kiosk',0,x,0,z,a,{k:'l'});
+  for(const[x,z,a]of[[1640,7600,0],[2960,7610,0],[3260,8100,0],[6800,7610,0],[7420,8110,.4],[585,346,0]])add('kiosk',0,x,0,z,a,{k:'l'});
   // broken rock: thick on the mountains, some on every hill, some along the roads
   const near=(x,z)=>{for(const T of trPts())for(let i=0;i<T.length;i+=2)if(Math.abs(T[i][0]-x)<13&&Math.abs(T[i][1]-z)<13)return true;return false},rs=(s=>()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296})(40427),q=small_?.55:1;
   const put=(x,z,v)=>{if(wRd(x,z,0)<16||near(x,z)||z<20||OVK.some(o=>Math.abs(o[0]-x)<30&&Math.abs(o[1]-z)<30))return;for(const o of occ)if(x>o[0]-6&&x<o[1]+6&&z>o[2]-6&&z<o[3]+6&&!(hillY(x,z)>1))return;add('rock',v,x,hill0(x,z),z,rs()*6.28,{k:'t',hl:1})};

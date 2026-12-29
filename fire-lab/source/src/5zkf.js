@@ -5,18 +5,20 @@
    crews working in them. The fire floor and the ground floor are the live
    ones. The rest are furnished to match what the building is.
    ===================================================================== */
-const FLVS=(()=>{if(!KF)return[];const L=[{n:1,y:KF.y0,sim:1}];if(KF.two){if(KF.fl.length)KF.fl.forEach((y,j)=>L.push({n:j+2,y:j===KF.k?KF.Y1:Math.max(KF.y0+7.6,y-2.5),sim:j===KF.k?2:0}));else L.push({n:2,y:KF.Y1,sim:2})}for(let i=0;i<L.length;i++)L[i].t=i+1<L.length?L[i+1].y:Math.max(L[i].y+8,Math.min(KF.top,L[i].y+16));return L})();
+const FLVS=(()=>{if(!KF)return[];const L=[{n:1,y:KF.y0,sim:1}];if(KF.two){if(KF.fl.length)KF.fl.forEach((y,j)=>L.push({n:j+2,y:j===KF.k?KF.Y1:Math.max(KF.y0+7.6,y-2.5),sim:j===KF.k?2:0}));else L.push({n:2,y:KF.Y1,sim:2})}else if(UPF)L.push({n:2,y:Math.max(KF.y0+7,KF.top),sim:2,at:1});for(let i=0;i<L.length;i++)L[i].t=i+1<L.length?L[i+1].y:Math.max(L[i].y+8,Math.min(KF.top,L[i].y+16));return L})();
 let flS=null,flD=true,flH=-1,flB_=null,flK='';
-const flCur=()=>camM!=='lab'||!KF?-1:flS??Math.max(0,FLVS.findIndex(l=>l.sim===(TWO?cutLv:1)));
+const flCur=()=>camM!=='lab'||!KF?-1:flS??Math.max(0,FLVS.findIndex(l=>l.sim===(UPF?cutLv:1)));
 const flTop=()=>{const i=flCur();return i<0?1e3:FLVS[i].y+7.8};
-function flGo(i){if(i<0){flS=null;CV.roof='on';CV.rt=0;setCam('out',true);cvBar();return flUI()}const l=FLVS[i],k=FLVS.findIndex(q=>q.sim===2);CV.roof='off';CV.rt=0;ZI.fm=true;ZI.a=false;if(l.sim){if(TWO)setFloor(l.sim,true);flS=null}else{if(TWO)setFloor(i<k?1:2,true);flS=i}flD=true;objDirty=true;setCam('lab',true);cvBar();flUI();
-  const n=flMen(i);say(`Floor ${l.n}${l.sim===2&&hrrS>.05?', the fire floor':l.n===1?', ground floor':''}. ${n?`${n} firefighter${n>1?'s':''} in here.`:'Nobody from your crews is on this floor.'}`,'',0,1)}
+function flGo(i){if(i<0){flS=null;CV.roof='on';CV.rt=0;setCam('out',true);cvBar();return flUI()}const l=FLVS[i],k=FLVS.findIndex(q=>q.sim===2);CV.roof='off';CV.rt=0;ZI.fm=true;ZI.a=false;if(l.sim){if(UPF)setFloor(l.sim,true);flS=null}else{if(TWO)setFloor(i<k?1:2,true);flS=i}flD=true;objDirty=true;setCam('lab',true);cvBar();flUI();
+  const n=flMen(i);say(`${l.at?'Attic floor':'Floor '+l.n}${l.sim===2&&hrrS>.05&&!l.at?', the fire floor':l.n===1?', ground floor':''}. ${n?`${n} firefighter${n>1?'s':''} in here.`:'Nobody from your crews is on this floor.'}`,'',0,1)}
 const flMen=i=>{const l=FLVS[i];return l.sim&&typeof teams!=='undefined'?allMen().filter(m=>inside(m)&&m.y<16&&(l.sim===2)===!!(m.lv||m.y>6.4)).length:0};
 /* ---------- what is on the floors, and in the parts of the building the fire has not reached ---------- */
 const FLKD=(()=>{if(!KF)return'';const k=KF.look;return/^(apt2|gard3|apt4|senior|high|loft|town|duplx|flat2|mixed|dstore|assis)$/.test(k)?'res':/^(hotel|motel|nursg|hosp)$/.test(k)?'bed':/^(offic|bank|cityh|court|polic|libr|commu|ems)$/.test(k)?'off':/^(elem|midsc|highs)$/.test(k)?'sch':/^(groc|super|dept|mall|conv|hardw|strip|dealer|laund|bar|restr|ffood|gasst|roads)$/.test(k)?'ret':/^(chur|cath|parkg|selfs|grain|campo)$/.test(k)?'non':KF.K.b.length&&KF.W>70?'ind':'non'})();
 const FC=(()=>{const h=Hx=>hex(Hx);return{fl:h('#8a5a34'),cp:h('#7d7f86'),cp2:h('#6b5f55'),ti:h('#b9b4a6'),cc:h('#8d8b85'),w:h('#dcd8ce'),bed:h('#5b7da3'),bed2:h('#9a5a4c'),wh:h('#e8e4da'),wd:h('#7a5230'),wd2:h('#a87b4a'),sofa:h('#6d7a6a'),sofa2:h('#8a6f5a'),tv:h('#1c1e22'),ct:h('#c9c4b6'),gr:h('#8f9599'),st:h('#b8bdc1'),bl:h('#3f5f86'),rd:h('#a3392e'),yl:h('#caa33a'),gn:h('#4f7a4a'),gl:h('#a9c6d6')}})();
 function flBuild(){flD=false;const i=flCur();if(!flB_)flB_=boxBuf(small_?90000:200000);const b=flB_;b.n=0;if(i<0||!KF)return upBox(b);const L=FLVS[i],Y=L.y,sim=!!L.sim,S_=[KWP.xl,KWP.xr,KWP.zr,KWP.zf];let sd=(OWA+3)*7919+L.n*104729;const R=()=>{sd=(sd*1103515245+12345)&0x7fffffff;return sd/0x7fffffff};MT=0;RR=0;
-  const inS=(x,z,m=0)=>sim&&x>S_[0]-m&&x<S_[1]+m&&z>S_[2]-m&&z<S_[3]+m,bx=(x,y,z,w,h,d,c,mt=0)=>{if(inS(x+w/2,z+d/2,.3))return;MT=mt;box(b,x,Y+y,z,w,h,d,c,0,0,1)},done=[];
+  const inS=(x,z,m=0)=>sim&&x>S_[0]-m&&x<S_[1]+m&&z>S_[2]-m&&z<S_[3]+m,STZ=!sim&&STQ?STS.map(s=>{const a=wun(s.x-2,0,STQ.z0+.5),c=wun(s.x+2,0,STQ.z1-.5);return[Math.min(a[0],c[0]),Math.max(a[0],c[0]),Math.min(a[2],c[2]),Math.max(a[2],c[2])]}):[],
+    // nothing stands in the stairwell or right at the foot of the stairs
+    bx=(x,y,z,w,h,d,c,mt=0)=>{if(inS(x+w/2,z+d/2,.3)||STZ.some(s=>x+w>s[0]-.4&&x<s[1]+.4&&z+d>s[2]-3&&z<s[3]+3))return;MT=mt;box(b,x,Y+y,z,w,h,d,c,0,0,1)},done=[];
   for(const q of KF.K.b){const w=q[1]-q[0],d=q[3]-q[2];if(q[4]>Y+3||q[5]<Y+5.5||w*d<150)continue;const x0=KWP.X+q[0]+.25,x1=KWP.X+q[1]-.25,z0=26-q[3]+.25,z1=26-q[2]-.25;if(done.some(e=>x0>=e[0]-1&&x1<=e[1]+1&&z0>=e[2]-1&&z1<=e[3]+1))continue;
     const fc=FLKD==='res'?FC.fl:FLKD==='bed'?FC.cp2:FLKD==='off'?FC.cp:FLKD==='ind'||FLKD==='non'?FC.cc:FC.ti,slab=(a,c,e,f)=>{if(c-a>.3&&f-e>.3){MT=FLKD==='res'?MATS.wx:0;box(b,a,Y-.4,e,c-a,.4,f-e,fc,0,0,1)}};
     if(sim&&x0<S_[1]&&x1>S_[0]&&z0<S_[3]&&z1>S_[2]){slab(x0,x1,z0,Math.max(z0,S_[2]));slab(x0,x1,Math.min(z1,S_[3]),z1);const a=Math.max(z0,S_[2]),c=Math.min(z1,S_[3]);slab(x0,Math.max(x0,S_[0]),a,c);slab(Math.min(x1,S_[1]),x1,a,c)}else slab(x0,x1,z0,z1);done.push([x0,x1,z0,z1]);
@@ -32,6 +34,11 @@ function flBuild(){flD=false;const i=flCur();if(!flB_)flB_=boxBuf(small_?90000:2
       else if(FLKD==='bed'){P_(1,1.6,.3,6.4,4.4,1.7,FC.wh);P_(1,1.6,2,6.4,4.4,.35,c<.5?FC.bed:FC.bed2);P_(.7,1.6,0,.4,4.4,3.4,FC.wd);P_(1,6.4,0,1.6,1.6,2,FC.wd);if(s>12)P_(s-2.4,2,0,1.8,4.6,2.6,FC.wd);P_(s-2.2,3,2.8,.3,3,1.8,FC.tv);B(u0+s-6,f(rd-6.4,T),0,5.8,T,H,FC.w);P_(s-3,rd-4,0,1.6,2,1.5,FC.wh)}
       else if(FLKD==='off'){for(let q=2;q<rd-6;q+=7.5){P_(2,q,2.3,5,2.4,.25,FC.wd2);P_(2.2,q+.2,0,.3,2,2.3,FC.gr);P_(6.4,q+.2,0,.3,2,2.3,FC.gr);P_(3.6,q+.3,2.55,2,.3,1.3,FC.tv);P_(3.6,q+3,0,1.6,1.6,1.7,FC.tv)}P_(s-2.2,2,0,1.6,5,4.4,FC.gr)}
       else{for(let u=4;u<s-5;u+=4.6)for(let q=4;q<rd-6;q+=4.6){P_(u,q,2.1,2.2,1.6,.2,FC.wd2);P_(u+.6,q+1.8,0,1,1,1.4,FC.bl)}P_(s/2-2.5,rd-4,2.2,5,2.2,.25,FC.wd);P_(s/2-6,.5,3,12,.2,3.6,FC.gn)}}}}
+  // the stairs that tie the floors together: one flight up, and the opening for the one coming from below
+  for(const s of STZ){const w=(s[1]-s[0])/2,H=Math.min(L.t-Y,13),up=i+1<FLVS.length,n=14,sd=(s[3]-s[2])/n,b_=(x,y,z,W_,h,d,c,mt=0)=>{MT=mt;box(b,x,Y+y,z,W_,h,d,c,0,0,1)},cs=FLKD==='res'?FC.wd2:FC.gr,rl=FLKD==='res'?FC.wd:FC.st;
+    if(up)for(let k=0;k<n;k++){const y=(k+1)*H/n,z=s[3]-(k+1)*sd;if(y>7.8)break;b_(s[0]+.2,0,z,w-.4,y,sd,k&1?cs:FC.wd,FLKD==='res'?MATS.wx:0)}
+    b_(s[0]+w,.02,s[2]+.3,w-.2,.06,s[3]-s[2]-.6,FC.tv);for(let k=0;k<5;k++)b_(s[0]+w+.1,.09,s[2]+.5+k*sd,w-.4,.05,sd*.8,k&1?FC.cp:FC.cp2);
+    for(const x of[s[0]+w-.08,s[1]-.1]){b_(x,2.8,s[2],.16,.16,s[3]-s[2],rl);for(let k=0;k<=6;k++)b_(x,0,lerp(s[2],s[3]-.14,k/6),.14,2.9,.14,rl)}b_(s[0]-.1,0,s[2],.3,7.8,s[3]-s[2],FC.w)}
   // the windows of this floor, seen from the inside
   for(const[f,X,Z,u,y,w,h]of KF.K.w)if(y>Y-.5&&y<Y+7.6){const n=KFN[f],d=f==='f'?[1,0]:f==='b'?[-1,0]:f==='l'?[0,1]:[0,-1],cx=KWP.X+X+d[0]*(u+w/2)-n[0]*.12,cz=26+Z+d[1]*(u+w/2)-n[1]*.12;if(inS(cx,cz,.8))continue;const h1=Math.min(h,Y+7.6-y);MT=0;const U=[d[0],0,d[1]],N=[n[0],0,n[1]];obb(b,[cx,y+h1/2,cz],sc(U,w/2+.25),[0,h1/2+.25,0],sc(N,.05),FC.wh,0,0,1);obb(b,[cx-n[0]*.07,y+h1/2,cz-n[1]*.07],sc(U,w/2),[0,h1/2,0],sc(N,.05),FC.gl,0,0,1)}
   MT=0;upBox(b)}

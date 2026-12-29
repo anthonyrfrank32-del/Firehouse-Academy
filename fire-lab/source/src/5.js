@@ -9,7 +9,7 @@ function puff(k,x,y,z,vx,vy,vz,sz,gr,life,al,den,ins,heat,br){if(k===1?nFire>puf
 function holePx(a,k){if(a.kind==='roof'&&RVF&&KWP){const q=holePx0(a,k);if(!q)return q;wrp(q[0],q[1],q[2]);const h=rqY(wX,wZ);if(h>-50){const e=wun(wX,h+.1,wZ);q[1]=e[1]}if(rvMask&&RVH.length&&rvMask[clamp(Math.floor(q[2]+1),0,27)*44+clamp(Math.floor(q[0]+1),0,43)])return null;return q}return holePx0(a,k)}
 function holePx0(a,k){const U=k%a.w,Y=k/a.w|0;for(let t=0;t<9;t++){const x=U*PP+Math.random()*PP|0,y=Y*PP+Math.random()*PP|0,j=y*a.mw+x;if(a.mask[j*2]&&!a.vd[j]&&(!a.cov[j]||covs[a.cov[j]].open))return pt(a,(x+.5)/PP,(y+.5)/PP)}return null}
 function plume(dt){
-  const wx=Math.sin(windDir)*wind*.45,wz=-Math.cos(windDir)*wind*.45;extL.length=extF.length=0;roofGlow();rvPuff(dt);vehGlow();acadGlow();if(OWN)evGlow();
+  const wx=Math.sin(windDir)*wind*.45,wz=-Math.cos(windDir)*wind*.45;extL.length=extF.length=0;roofGlow();rfBlow(dt);rvPuff(dt);vehGlow();acadGlow();if(OWN)evGlow();
   for(const a of panels){if(!a.ext)continue;let fl=0,lx=0,ly=0,lz=0;const N=a.N,n=a.w*a.h;
     for(let k=0;k<n;k++){const o=a.open[k],i=a.ia[k];if(o<=.01||i<0)continue;const q=wo[i];if(q<.25)continue;
       const m=Math.min(1,o*2.6)*Math.min(q,14);

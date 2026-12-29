@@ -246,7 +246,7 @@ function events(s,k){ // backdraft: hot, fuel rich and out of air, then air gets
   if(s.o<.52&&s.g>.09&&s.top>150)s.rich=simT;
   if(k<5&&s.o<.5&&s.g>.14&&s.top>170&&s.F<6)say('Backdraft conditions in '+RN[k]+': hot, fuel rich, no air. Black glass and no visible flame. Vent high before you open it.','bdc'+k,60);
   if(k<5&&(s.gp||0)>.15&&s.o>.58&&s.F-s.pf>24&&simT-(s.ex??-99)>6){s.ex=simT;const r=HOUSE.rooms[k];if(srcs.some(q=>q.gas)||leakedAt>simT-60){say('Gas explosion in '+RN[k]+'.','gx'+k,5,4);blast((r.x0+r.x1)/2,4,(r.z0+r.z1)/2,5+Math.min(8,s.gp*17))}else{say('Smoke gases ignited in '+RN[k]+'.','sg'+k,9,2);shake=Math.max(shake,.25);bang(.7,130)}}s.gp=s.g;
-  if(!(k===5&&truss.some(q=>q.down))&&simT-s.rich<5&&s.F-s.pf>26&&s.F>34){s.rich=-99;say('Backdraft, '+RN[k].toLowerCase()+'.','bd'+k,4,4);shake=.9;bang(1.2,110);const r=HOUSE.rooms[k];
+  if(!(k===5&&truss.some(q=>q.down))&&simT-s.rich<5&&s.F-s.pf>26&&s.F>34){s.rich=-99;say('Backdraft, '+RN[k].toLowerCase()+'.','bd'+k,4,4);shake=.9;bang(1.2,110);if(k===5)rfPop();const r=HOUSE.rooms[k];
     for(const q of wins){if(q.open||q.seal&&teach.on&&SLIDES[teach.i].n!=='Backdraft')continue;const a=P[q.p],c_=pt(a,(q.u0+q.u1)/2,4);if(k<5&&c_[0]>=r.x0-.5&&c_[0]<=r.x1+.5&&c_[2]>=r.z0-.5&&c_[2]<=r.z1+.5){q.seal=false;blowOut(q,5200,'Backdraft, '+RN[k].toLowerCase()+'. '+q.n+' blew out.')}}
     for(const d of doors)if(!d.open&&!d.gone&&(d.r===k||d.r2===k)&&Math.random()<.75)blowOut(d,5200,'Backdraft, '+RN[k].toLowerCase()+'. '+d.n+' blew out.')
     for(let n=0;n<70;n++)spark(rnd(r.x1??42,r.x0??0),rnd(7,2),rnd(r.z1??26,r.z0??0),rnd(16,-16),rnd(12,0),rnd(16,-16),[1,.7,.25],rnd(1.4,.4))}
