@@ -18,8 +18,8 @@ ORDER = """
 5l.js 5n.js 5p.js 5q.js 5r.js 5s.js 5t.js 5u.js 5w.js 5v.js 5x.js 5y.js 5zb.js 5zc.js 5zd.js 5ze.js
 5zwd.js 5zfs.js 5zf.js 5zwa.js 5zkb.js 5zrv.js 5zat.js 5zfw.js 5zh.js 5zwh.js 5zpk.js 5zm.js 5zg.js 5zq.js
 5zs.js 5zx.js 5zu.js 5zy.js 5zsn.js 5zst.js 5zvf.js 5zla.js 5zlv.js 5zlw.js 5zlp.js 5zpv.js 5zls.js
-5zfe.js 5zpr.js 5zwf.js 5ztc.js 5zpl.js 5zrf.js 5zrx.js 5zin.js 5zkf.js 5zsb.js 5zdg.js 5zfo.js 5zca.js 5zcb.js 5zcp.js 5zcc.js
-5zbk.js 5zcu.js 5zwt.js 5zn.js 6.js
+5zfe.js 5zpr.js 5zwf.js 5ztc.js 5zpl.js 5zrf.js 5zrx.js 5zin.js 5zkf.js 5zsb.js 5zsr.js 5zdg.js 5zfo.js 5zca.js 5zcb.js 5zcp.js 5zcc.js
+5zbk.js 5zcu.js 5zwt.js 5zmc.js 5zn.js 6.js
 """.split()
 
 missing = [f for f in ORDER if not (HERE / "src" / f).is_file()]

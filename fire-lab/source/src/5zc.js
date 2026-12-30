@@ -21,7 +21,7 @@ function cvTick(dt){cvSync();zoomIn();flTick(dt);if(!CV.on)return;
   if(CV.fol){const q=CV.fol;if(q.men||q.k?!rigs.includes(q):!teamOf(q))CV.fol=null;else if(!pts.size&&!lookQ){const k=1-Math.exp(-dt*3);orb.tx+=(q.x-orb.tx)*k;orb.tz+=(q.z-orb.tz)*k}}
   // mouse at the edge of the window slides the view
   if(CV.mx!=null&&!pts.size&&!paused_()){const e=5,x=CV.mx<e?1:CV.mx>innerWidth-e?-1:0,y=CV.my<e?1:CV.my>innerHeight-e?-1:0;if(x||y)panBy(x*620*dt,y*620*dt)}
-  if(CV.roof!=='on'&&(CV.rt-=dt)<0){CV.rt=.35;const L_=selMen(),in_=L_.length&&L_.filter(m=>inside(m)&&m.y<16).length*2>=L_.length,w=CV.roof==='off'||in_||ZI.w?'lab':'out';if(camM!==w)setCam(w,true);if(w==='lab'&&in_&&!ZI.w&&CV.roof==='auto'&&(TWO||FIN)){const n=L_[0].lv?2:1;if(cutLv!==n)setFloor(n,true)}}
+  if(CV.roof!=='on'&&(CV.rt-=dt)<0){CV.rt=.35;const L_=selMen(),in_=L_.length&&L_.filter(m=>inside(m)&&m.y<16).length*2>=L_.length,w=CV.roof==='off'||in_||ZI.w&&!(!crewOn&&tool in eng)?'lab':'out';if(camM!==w)setCam(w,true);if(w==='lab'&&in_&&!ZI.w&&CV.roof==='auto'&&(TWO||FIN)){const n=L_[0].lv?2:1;if(cutLv!==n)setFloor(n,true)}}
   if(frameN%4===0){cvHint();const s=[paused,AUTO,CV.roof,camM,cutLv,tic,night].join();if(s!==CV.sg){CV.sg=s;cvBar()}}}
 const paused_=()=>!$('calls').hidden||!$('bset').hidden||openP;
 function cvRoof(v){CV.roof=v;CV.rt=0;if(v==='on'&&camM==='lab')setCam('out',true);cvBar();say({auto:'The roof lifts off when you zoom in or the crew you picked is inside.',on:'Roof stays on.',off:'Roof is off. You can see every room.'}[v])}
