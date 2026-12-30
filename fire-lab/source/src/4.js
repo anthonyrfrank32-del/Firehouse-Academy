@@ -4,7 +4,7 @@ const cv=$('view'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerP
 if(!gl){document.body.classList.remove('intro');$('nogl').hidden=false;throw Error('no webgl2')}
 const HF=!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float')),ANI=gl.getExtension('EXT_texture_filter_anisotropic');
 const HD=`#version 300 es
-precision highp float;precision highp int;precision highp sampler3D;precision highp sampler2DShadow;
+precision highp float;precision highp int;precision highp sampler2D;precision highp sampler3D;precision highp sampler2DShadow;
 `;
 cv.addEventListener('webglcontextlost',e=>{if(__E.dead)return;e.preventDefault();__E.lost()});
 const UNIT={uA:0,uC:0,uB:1,uD:1,uM:2,uAo:2,uBl:2,uN:3,uS:4,uSt:5,uV:6,uSh:7,uK3:8,uLv:9,uY:10,uVd:11,uVl:12,uWm:14,uWg:15,uWi:13,uSl:4};
@@ -75,7 +75,7 @@ void main(){vec2 p=uv*uSz;vec3 w=uO+uU*p.x+uW*p.y;vec4 c=vec4(.5);bool fr=uSide<
   else{float t=N(p*18.)*.6+N(p*41.)*.4;c=vec4(vec3(.87,.865,.845)*(.96+.05*F(p*.4)),.45+t*.12);}}
  else{vec2 q=vec2(p.x,26.-p.y);int fm=${HOUSE.fl?`q.x<${gf(X1)}?${HOUSE.fl[0]}:q.x<${gf(X2)}?(q.y<${gf(ZM)}?${HOUSE.fl[1]}:${HOUSE.fl[2]}):(q.y>=${gf(ZM)}?${HOUSE.fl[3]}:${HOUSE.fl[4]})`:HM?'0':`q.x<${gf(X1)}?${['strip','apt'].includes(BT)?BT==='strip'?5:4:1}:q.x<${gf(X2)}?(q.y<${gf(ZM)}?${{strip:1,shop:1,apt:2,barn:3}[BT]}:${{strip:6,shop:1,apt:2,barn:3}[BT]}):(q.y>=${gf(ZM)}?${{strip:2,shop:2,apt:4,barn:3}[BT]}:${{strip:1,shop:1,apt:4,barn:3}[BT]})`};
   if(fm==2||fm==6){vec2 i=floor(q);float k=h1(i),n=F(q*3.+k*7.);c=vec4((fm==6?mix(vec3(.62,.60,.58),vec3(.30,.31,.33),mod(i.x+i.y,2.)):mix(vec3(.70,.69,.64),vec3(.66,.66,.63),k))*(.86+.2*n),.55);vec2 g=abs(fract(q)-.5);c.rgb*=mix(.8,1.,S(.0,.012,.5-max(g.x,g.y)));}
-  else if(fm==5){vec2 g=vec2(.5),i=floor(q/g),f=abs(fract(q/g)-.5)*g;float m=.25-max(f.x,f.y);c=vec4(mix(vec3(.33,.30,.28),vec3(.47,.23,.17)*(.8+.4*h1(i))*(.85+.3*F(q*4.)),S(.008,.02,m)),.4+.2*S(.0,.02,m));}
+  else if(fm==5){vec2 g=vec2(.5),i=floor(q/g),f=abs(fract(q/g)-.5)*g;float m=.25-max(f.x,f.y);c=vec4(mix(vec3(.33,.30,.28),vec3(.36,.235,.19)*(.86+.28*h1(i))*(.88+.24*F(q*4.)),S(.008,.02,m)),.4+.2*S(.0,.02,m));}
   else if(fm==3){float f=F(q*.9),s=F(vec2(q.x*7.+F(q*2.)*3.,q.y*7.));c=vec4(mix(vec3(.30,.235,.17),vec3(.55,.45,.25),S(.42,.66,s*.7+f*.35))*(.7+.45*f),.3+s*.4);}
   else if(fm==4){float t=N(q*21.)*.5+N(q*46.)*.5;c=vec4(vec3(.50,.47,.43)*(.72+.46*t)*(.93+.12*F(q*.7)),.3+t*.55);}
   else if(fm==7)c=plank(q);
