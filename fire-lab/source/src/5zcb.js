@@ -9,14 +9,14 @@ const icE=(dx,dz)=>[SCN.x+dx,SCN.z+dz],icP=a=>a[Math.random()*a.length|0],icY=(x
 const icOb=(m,x,z,yaw=0,o={})=>{const q={m,x,z,y:icY(x,z),yaw,...o};SCN.ob.push(q);return q};
 /* what they wear. Medical calls and every ambulance crew: station uniform, gloves and safety glasses, a road vest in the street.
    Crashes, trees and leaks: bunker gear and helmet with no air pack. Anything with smoke, gas or a chemical: all of it. */
-const GLVB=hex('#2f7fd0'),icWear=r=>{if(!SCN)return'f';if(SCN.g==='med'||SCN.id==='lift'||isMd(r))return'u';return SCN.id==='mfire'&&(isEng(r)||r.k==='bru')||['gasl','co','manh','spill','auto','smel'].includes(SCN.id)?'f':'c'};
+const GLVB=hex('#2f7fd0'),icWear=r=>{if(!SCN)return'f';if(SCN.g==='med'||SCN.id==='lift'||isMd(r))return'u';return SCN.id==='mfire'&&(isEng(r)||isBr(r))||['gasl','co','manh','spill','auto','smel'].includes(SCN.id)?'f':'c'};
 // nobody needs bunker gear to ride to a medical call or to move a rig
 const icUni=r=>SCN&&(OW.ph==='ring'||OW.ph==='run')?icWear(r)==='u':OWN&&OW.ph!=='ring'&&OW.ph!=='run'&&OW.ph!=='done';
 function icDress(t,r){const w=icWear(r);if(w==='f')return;const S_=['#e3b896','#8d5a3c','#c98f6a','#6b432c'];t.men.forEach((m,k)=>{if(w==='c')m.tr='trc';else Object.assign(m,{ue:1,du:1,tr:'dut',hh:'hD',nh:true,gv:t.kd==='cmd'?0:1,eg:1,vs:SCN.road?1:0,tool:null,sk:hex(S_[(t.no*3+k)%4])})})}
 /* what each crew can do. The first name on a job is who it belongs to, the rest can cover */
 const hvy=T=>!!T&&(T.tl==='ram'||!!T.suit);
 const icCap=t=>t.kd==='ems'?['ems']:t.kd==='cmd'?['cmd']:['may','off','drv'].includes(t.kd)?[]:t.rig?.k==='res'?['res','any']:t.rig?.k==='lad'?['trk','any']:t.rig?.k==='sq3'?['eng','res','any']:['eng','any'],icRk=(T,t)=>{const c=icCap(t),s=t.rig?.k==='sq3',i=T.who.findIndex(w=>c.includes(w)&&!(s&&w==='res'&&hvy(T)));/* the squad does rescue work with a lighter set: no rams or chemical suits, and the heavy rescue goes first */return s&&i>=0&&T.who[i]==='res'?i+.5:i};
-const icRigCap=k=>k==='res'?'res':k==='lad'?'trk':MDKS.includes(k)?'ems':k==='bc'?'cmd':isEng(RIGS[k])||k==='bru'?'eng':'';
+const icRigCap=k=>k==='res'?'res':k==='lad'?'trk':MDKS.includes(k)?'ems':k==='bc'?'cmd':isEng(RIGS[k])||BRK.includes(k)?'eng':'';
 const icD=id=>!!SCN?.T.find(T=>T.id===id)?.dn,icHot=()=>VH.some(v=>!v.in_&&v.lit&&!v.done);
 const icAv=T=>!T.dn&&(!T.if||T.if())&&(!T.need||T.need.every(id=>{const q=SCN.T.find(T=>T.id===id);return!q||q.dn||q.if&&!q.if()}))&&!(T.dry&&icHot()),icOn=T=>T.by&&teams.includes(T.by)&&T.by.o?.T===T?T.by:null;
 const icT=(id,n,who,P,o={})=>{const T={id,n,who,P:P||null,sec:5,ps:'fs',d:'',a0:null,...o};SCN.T.push(T);return T};
@@ -84,7 +84,7 @@ const ICC={
 function icVic(c,x,z,a,o={}){const id=vics.reduce((a,q)=>Math.max(a,q.id),0)+1,k=o.k??icP([0,1,2]),q=newVic(k,x,z,a??rnd(6.28),id);q.inj=null;hurtInit(q);Object.assign(q,{co:.01,soot:0,burn:0,bleed:0,oxy:.96,blood:1,y:0,st:'out',t0:simT,ic:c},o.set||{});ICC[c].f(q);if(c==='trau'&&q.wd&&!q.wd.length){q.inj=TYPES[1].inj;hurtInit(q,q.inj.t);q.bleed=1}vics.push(q);if(o.y)q.y=o.y;q.c=[icP(SHRT),icP(PNTS),icP(SKNS),icP(['#2a211b','#6b3f22','#17131a','#8d8a84'])];doll(q);note(q,`${q.n}, about ${q.kg} kg: ${ICC[c].n}.`);chip();return q}
 /* ---------- the detectors. Four gases on every rig, more on the rescue ---------- */
 const MET={g4:'4 gas detector',cgd:'Gas leak detector',lzr:'Laser thermometer',pid:'PID meter',rad:'Radiation meter',php:'pH paper'};Object.assign(TLN,MET);
-const METR={eng:['g4','cgd'],en2:['g4','cgd'],en3:['g4','cgd'],lad:['g4','cgd','lzr'],res:['g4','cgd','pid','rad','php','lzr'],bc:['g4'],ten:['g4'],bru:['g4'],med:['g4'],me2:['g4'],me3:['g4'],en4:['g4','cgd'],sq3:['g4','cgd','pid']};
+const METR={eng:['g4','cgd'],en2:['g4','cgd'],en3:['g4','cgd'],lad:['g4','cgd','lzr'],res:['g4','cgd','pid','rad','php','lzr'],bc:['g4'],ten:['g4'],bru:['g4'],f17:['g4'],f18:['g4'],med:['g4'],me2:['g4'],me3:['g4'],en4:['g4','cgd'],sq3:['g4','cgd','pid']};
 // what the air is like at one spot
 function icAir(x,y,z){const a={o2:20.9,lel:0,co:0,h2s:0,voc:0,rad:.01},in_=x>0&&x<42&&z>0&&z<26;if(in_&&y<9){const r=HOUSE.rooms.findIndex(r=>!r.attic&&x>=r.x0&&x<r.x1&&z>=r.z0&&z<r.z1),s=stat[r];if(s){a.o2=20.9*clamp(s.o,.2,1);a.lel=Math.max(0,s.g||0)*200;a.co=Math.max(0,s.smk||0)*1900}}
   if(SCN)for(const r of SCN.rd){const k=r.k?r.k():1;if(k<=0)continue;let v;if(r.in){if(!in_)continue;v=k*(.62+.38*Math.exp(-Math.hypot(x-r.x,z-r.z)/9))}else{if(in_)continue;const cx=r.x+Math.sin(windDir)*wind*.35,cz=r.z-Math.cos(windDir)*wind*.35;v=k*Math.exp(-((Math.hypot(x-cx,z-cz)/r.r)**1.5))}for(const g in r.g)if(g==='o2')a.o2-=r.g.o2*v;else a[g]+=r.g[g]*v}a.o2=clamp(a.o2,4,20.9);return a}

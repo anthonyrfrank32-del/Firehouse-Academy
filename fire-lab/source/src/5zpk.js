@@ -8,7 +8,7 @@
 // column, street, how far along, how far back, half width, depth
 // the overlooks, then the second fire tower. No trees or rocks right at these
 const OVK=[[1500,8872,2.9],[2075,8705,.4],[7900,8668,2.6],[470,8850,-2.2],[7836,8720,0],[430,-365,.5],[1420,-432,.4]];
-const RSV={c:4,r:30,x:330,set:84,w:84,d:96};
+const RSV={c:10,r:32,x:330,set:88,w:88,d:78};
 {const B=K_,set=o=>Object.assign(kC,o),v3=a=>a[kC.v%a.length],rod=(b,A,C,r,c,m='wx',n=6)=>{MT=MATS[m]||0;cyl(b,A,C,r,r,kH(c),0,0,0,n);MT=0};
 /* broken rock: rings of uneven corners with flat faces between them */
 const crag=(x,z,R,H,c,n=7,b=KB_.m,sq=1)=>{const col=kH(c),ring=(y,r,j)=>Array.from({length:n},(_,k)=>{const a=(k+Rn(.5)-.25)/n*6.2832,q=r*(1-j+Rn(j*2));return[x+Math.cos(a)*q,y+Rn(.12*H)-.06*H,z+Math.sin(a)*q*sq]}),L=[ring(-1.2,R,.12),ring(H*.42,R*.86,.16),ring(H*.8,R*.6,.2),ring(H,R*.28,.3)],T=(A,B_,C)=>{let m=nrm(A,B_,C);const o=[(A[0]+B_[0]+C[0])/3-x,(A[1]+B_[1]+C[1])/3-H*.3,(A[2]+B_[2]+C[2])/3-z];if(m[0]*o[0]+m[1]*o[1]+m[2]*o[2]<0)m=m.map(v=>-v);const l=.84+Rn(.3);t3(b,A,B_,C,m,col.map(v=>v*l),'stone')};
@@ -32,12 +32,12 @@ ty_('vcent','Visitor center',100,58,36,v=>{const w=v3(['#8a5a34','#7a6248']),rc=
 ty_('ovlk','Overlook',28,20,8,()=>{const wd='#94744e',y=3.2;kbx(KB_.m,0,28,y-.4,y,-20,0,wd,'wx','tfblr');for(const x of[.6,14,27.4])for(const f of[.6,19.4])rod(KB_.d,[x,-14,-f],[x,y,-f],.42,'#6b4f35','wx',6);for(const[x0,x1,z0,z1]of[[0,28,-.3,0],[0,.3,-20,0],[27.7,28,-20,0]])for(const h of[1.5,2.6,3.6])kbx(KB_.d,x0,x1,y+h,y+h+.25,z0,z1,'#7b5a3c','wx');for(let k=0;k<8;k++)for(const z of k===0||k===7?[-.15,-10,-19.8]:[-.15])kbx(KB_.d,k*4-.15,k*4+.15,y,y+3.8,z-.15,z+.15,'#7b5a3c','wx','fblr');for(const x of[8,20]){rod(KB_.d,[x,y,-2],[x,y+4,-2],.14,'#5d6a70','metal',6);K_.box(x-.5,x+.5,y+4,y+5,1.3,2.7,'#46617a','metal')}kbx(KB_.d,10,18,y+1.3,y+1.6,-14.6,-13,'#8a6a46','wx');for(const x of[10.6,17.4])kbx(KB_.d,x-.2,x+.2,y,y+1.3,-14.4,-13.2,'#6d5236','wx','flr');kbx(KB_.d,22,26,y+1.4,y+3.4,-.5,-.35,'#2f4d38','wx');B.steps?.(faces(0,28,0,20).b,11,6,y,'#7b5a3c',5)});
 /* stone and log gateway over the parkway */
 ty_('pgate','Forest gate',60,6,24,()=>{const st='#8d877b',tm='#7a5636';for(const x of[2,58]){K_.box(x-3.4,x+3.4,G0,13.4,-.4,6.4,st,'stone');K_.box(x-3.9,x+3.9,13.4,14.4,-.9,6.9,'#6d6a62','stone');for(let k=0;k<14;k++){const u=Rn(5),h=Rn(12);kbx(KB_.d,x-3.2+u,x-1.8+u,h,h+1,.42,.52,pk(['#a39c8e','#77716a','#958b7a']),'stone','f')}rod(KB_.d,[x,14.4,-3],[x,21.6,-3],1,tm,'wx',8)}rod(KB_.d,[-3,21,-3],[63,21,-3],1.05,tm,'wx',8);rod(KB_.d,[-1,17,-3],[61,17,-3],.8,tm,'wx',8);for(const x of[12,48])rod(KB_.d,[x,17,-3],[x,21,-3],.5,tm,'wx',6);for(const z of[-2.05,-3.95])kbx(KB_.d,15,45,17.4,20.8,z-.12,z+.12,'#2f4d38','wx');text(KB_.d,'TIMBERLINE',[30,19.8,-1.86],[1,0,0],[0,1,0],.24,kH('#efe6cf'));text(KB_.d,'STATE FOREST',[30,18.2,-1.86],[1,0,0],[0,1,0],.2,kH('#efe6cf'));text(KB_.d,'TIMBERLINE',[30,19.8,-4.14],[-1,0,0],[0,1,0],.24,kH('#efe6cf'));text(KB_.d,'STATE FOREST',[30,18.2,-4.14],[-1,0,0],[0,1,0],.2,kH('#efe6cf'))});
-ty_('sgR','Reserved lot',18,2,9,()=>{for(const x of[-8,8])kbx(KB_.d,x-.5,x+.5,G0,9,-.5,.5,'#6b4a2f','wy');kbx(KB_.d,-7.6,7.6,2.4,8,-.22,.22,'#4a3a22','wx');['SITE OF THE NEW','FORESTRY STATION'].forEach((s,i)=>text(KB_.d,s,[0,6.4-i*2,.28],[1,0,0],[0,1,0],.135,kH('#efe6cf')));kbx(KB_.d,-9,9,G0,.7,-1.8,1.8,'#7d776b','stone')})}
+ty_('sgR','Forest station sign',18,2,9,()=>{for(const x of[-8,8])kbx(KB_.d,x-.5,x+.5,G0,9,-.5,.5,'#6b4a2f','wy');kbx(KB_.d,-7.6,7.6,2.4,8,-.22,.22,'#4a3a22','wx');['STATE FOREST','FIRE STATION'].forEach((s,i)=>text(KB_.d,s,[0,6.4-i*2,.28],[1,0,0],[0,1,0],.135,kH('#efe6cf')));kbx(KB_.d,-9,9,G0,.7,-1.8,1.8,'#7d776b','stone')})}
 /* where everything goes. The hills themselves are in HLS */
 const wZone=(x,z)=>z>wrz(26)+20||x<2*WCW&&z>120;
 function wPark(add,occ){const W=(...a)=>wild(add,occ,...a),X=c=>c*WCW,H=Math.PI/2;
-  // the lot that stays empty, with its sign
-  {const x=X(RSV.c)+RSV.x,z=wrz(RSV.r);occ.push([x-RSV.w-8,x+RSV.w+8,z-RSV.set-RSV.d,z-8]);add('sgR',0,x+RSV.w-14,0,z-30,0,{k:'l'})}
+  // the clearing around the forest station, with the sign by the road
+  {const x=X(RSV.c)+RSV.x,z=wrz(RSV.r);occ.push([x-RSV.w-8,x+RSV.w+8,z-RSV.set-RSV.d,z-8]);add('sgR',0,x-RSV.w+16,0,z-26,0,{k:'l'})}
   add('pgate',0,X(1),0,6660,0,{k:'l'});occ.push([X(1)-60,X(1)+60,6640,6680]);
   // on top of the high ground
   for(const[x,z,a]of[...OVK.slice(0,4),...OVK.slice(5)])add('ovlk',0,x,pad_(x-Math.sin(a)*10,z-Math.cos(a)*10,19),z,a,{k:'h'});add('ftwr',0,7836,pad_(7836,8721,20),8734,0,{k:'h'});add('cellt',0,2960,pad_(2960,-500,22),-490,0,{k:'h'});
