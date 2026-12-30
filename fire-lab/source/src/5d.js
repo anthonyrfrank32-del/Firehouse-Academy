@@ -136,7 +136,7 @@ function siteSync(){const k=[SITE.area,SITE.homes,SITE.woods,SITE.clim,bare(),OW
 /* ---------- exposures: heat in, siding softens, then it lights ---------- */
 function feltAt(x,y,z,N,wv){let q=0;for(const s of extF){const dx=s[0]-x,dy=s[1]-y,dz=s[2]-z,r2=(dx*dx+dy*dy+dz*dz)*.0929,l=Math.hypot(dx,dy,dz)||1,cs=N?Math.max(0,(dx*N[0]+dz*N[2])/l):.7,A=s[3]*.0929*.42,lean=wind?clamp(1-wind*.032*(dx*wv[0]+dz*wv[1])/l,.6,2.1):1;q+=105*A*cs*lean/(3.1416*r2+A)}return q}
 const nmE=e=>e.n.replace(' (barn)','');
-function exposures(dt){if(!site)return;if(OWN)evStep(dt);const wv=[Math.sin(windDir),-Math.cos(windDir)],rain=WX[wx].rain||0,dry=SITE.clim==='dry'?32:0;
+function exposures(dt){if(!site)return;if(OWN){evStep(dt);tfStep(dt)}const wv=[Math.sin(windDir),-Math.cos(windDir)],rain=WX[wx].rain||0,dry=SITE.clim==='dry'?32:0;
   for(const e of expo){const N=e.ax==='x1'?[1,0,0]:e.ax==='x0'?[-1,0,0]:[0,0,1],nU=e.nU;if(step%6===0){let mq=0,mT=0,F_=0;for(const p of e.p){p.q=extF.length?feltAt(e.at,p.y,p.z,N,wv):0;mq=Math.max(mq,p.q);mT=Math.max(mT,p.T);F_+=p.F}e.q=mq;e.T=mT;e.inv=F_/e.p.length}
     if(e.q<.05&&e.T<8&&e.inv<=0&&e.in_<=0)continue;let act=0;
     for(let k=0;k<e.p.length;k++){const p=e.p[k],ed=e.brick&&p.v<e.nV-1,ig=(e.brick?300:255)-dry;let q=p.q+p.F*22;if(p.F<.4){let nb=0;if(p.u)nb+=e.p[k-1].F;if(p.u<nU-1)nb+=e.p[k+1].F;if(p.v)nb+=e.p[k-nU].F*2.4;if(p.v<e.nV-1)nb+=e.p[k+nU].F*.35;q+=nb*7}
