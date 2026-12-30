@@ -12,9 +12,9 @@ function rfBlow(dt){if(OVER||!skyL.length||hrrS<.8){RFB.h=Math.max(0,RFB.h-dt*9)
   // flame height for a fire this size over an opening this wide
   const D=Math.sqrt(n*.0929*4/3.1416),q=hrrS*1000*Math.min(1,.3+n*.012)*Math.min(1,(RFB.T-280)/260),H=clamp((.235*Math.pow(q,.4)-.72*D)*3.28,5,TWO?34:30);RFB.h+=(H-RFB.h)*Math.min(1,dt*1.1);
   if(!RFB.on&&n>=9){RFB.on=1;if(simT-(RFB.s??-99)>150){RFB.s=simT;rfPuff(1.5);bang(.8,130);bang(.5,420);shake=Math.max(shake||0,.45);say(`Fire blew through the roof. Flames are ${Math.max(10,Math.round(H/5)*5)} feet over it.`,'rfb',60,6)}}
-  const h=RFB.h,wx=Math.sin(windDir)*wind*.45,wz=-Math.cos(windDir)*wind*.45,L_=RFB.L;let c=dt*Math.min(78,16+n)*clamp(h/15,.45,1.5)*(small_?.62:1);
+  const h=RFB.h,wx=Math.sin(windDir)*wind*.45,wz=-Math.cos(windDir)*wind*.45,L_=RFB.L;let c=dt*Math.min(110,26+n*1.2)*clamp(h/15,.55,1.5)*(small_?.62:1);
   // one body of fire, wide where it leaves the deck and pulled together toward the tip
-  while(c>0){if(Math.random()>c)break;c--;const k=L_[Math.random()*L_.length|0],u=Math.pow(Math.random(),2.1),g=u*.62+.12,x=lerp(k%42+Math.random(),RFB.x,g),z=lerp((k/42|0)+Math.random(),RFB.z,g),l=rnd(1,.55);puff(1,x+wx*u*.7,roofY(clamp(z,0,26))+rnd(1.6,-.6)+u*h*.62,z+wz*u*.7,wx*.45+rnd(1,-1),h*rnd(.42,.2)/l,wz*.45+rnd(1,-1),rnd(4.6,2.7)*clamp(.5+h*.03,.7,1.4)*(1-u*.42),rnd(1,.1),l,1,0,0,rnd(1,.7))}
+  while(c>0){if(Math.random()>c)break;c--;const k=L_[Math.random()*L_.length|0],lo=Math.random()<.42,u=lo?0:Math.pow(Math.random(),1.8),g=u*.62+.12,x=lerp(k%42+Math.random(),RFB.x,g),z=lerp((k/42|0)+Math.random(),RFB.z,g),l=rnd(1,.55);puff(1,x+wx*u*.7,roofY(clamp(z,0,26))+(lo?rnd(.4,-1.6):rnd(1.2,-.8))+u*h*.6,z+wz*u*.7,wx*.45+rnd(1,-1),h*(lo?rnd(.2,.06):rnd(.42,.2))/l,wz*.45+rnd(1,-1),rnd(4.6,2.7)*clamp(.5+h*.03,.7,1.4)*(1-u*.42),rnd(1,.1),l,1,0,0,rnd(1,.7))}
   if(Math.random()<dt*Math.min(9,2+n*.08)){const k=L_[Math.random()*L_.length|0],x=k%42,z=k/42|0;puff(0,x,roofY(z)+h*rnd(.95,.6),z,wx*.6+rnd(1.5,-1.5),rnd(15,9),wz*.6+rnd(1.5,-1.5),rnd(3.4,2),rnd(5,3),rnd(8,5),.86,.96,0,0,.12)}
   if(Math.random()<dt*Math.min(20,4+h*.6)){const k=L_[Math.random()*L_.length|0];spark(k%42,roofY(k/42|0)+rnd(h*.6),k/42|0,wx+rnd(4,-4),rnd(20,9),wz+rnd(4,-4),[1,.7,.25],rnd(2.6,1.1))}
   extL.push([L_[0]%42*.3+14.7,roofY(13)+h*.4,(L_[0]/42|0)*.3+9,Math.min(1.25,.35+h*.035)])}
