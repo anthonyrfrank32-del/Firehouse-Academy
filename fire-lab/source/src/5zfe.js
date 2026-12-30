@@ -85,7 +85,7 @@ const evIn=(x,z)=>x>NX-32&&x<NX+NW+32&&z>NZ-32&&z<NZ+NH+32;
 // how far this crew can get with the hose it has and what it can still add
 const xRch=t=>!t.line||!t.src?1e9:lnMax(t)+Math.max(0,4-(t.xw_||0))*100+24;
 const evOn=e=>e.gk!=null?GR&&GR.F[e.gk]>0:e.F>.03||e.T>150&&e.L>0;
-function evNext(t){const m=t.men[0],R=xRch(t),sx=t.src?.x,sz=t.src?.z,tk=new Set(teams.filter(q=>q!==t&&q.o?.k==='xfire'&&q.o.e).map(q=>q.o.e));let b=null,s=1e9,far=null;
+function evNext(t){const m=t.men[0],R=xRch(t),sx=t.src?.x,sz=t.src?.z,tk=new Set(teams.filter(q=>q!==t&&(q.o?.k==='xfire'||q.o?.k==='pnr')&&q.o.e).map(q=>q.o.e));let b=null,s=1e9,far=null;
   for(const e of EVB){if(!evOn(e)||!evIn(e.x,e.z)||t.o.no?.has(e)||tk.has(e)&&!e.bx)continue;if(t.line&&t.src&&Math.hypot(e.x-sx,e.z-sz)>R){far=e;continue}const l=Math.hypot(e.x-m.x,e.z-m.z)-Math.sqrt(e.B.fl)*3-(e.bx?60:0)-(e.wt>8?25:0)+(tk.has(e)?70:0)+(isBr(t.rig)&&hrrS>.6&&!e.bx&&e.x>-12&&e.x<54&&e.z>-12&&e.z<38?90:0);if(l<s){s=l;b=e}}
   if(GR&&GR.n)for(let i=0;i<GR.L.length;i+=1+(GR.L.length/50|0)){const k=GR.L[i];if(!(GR.F[k]>0))continue;const p=grXY(k);if(!evIn(...p))continue;if(t.line&&t.src&&Math.hypot(p[0]-sx,p[1]-sz)>R){far??={gk:k,x:p[0],z:p[1]};continue}let l=Math.hypot(p[0]-m.x,p[1]-m.z)-3;for(const e of tk)if(e.gk!=null&&Math.hypot(e.x-p[0],e.z-p[1])<18)l+=26;if(l<s){s=l;b={gk:k,x:p[0],z:p[1],h:1,r:2.5,y:0,B:{fl:9,n:'Grass'}}}}
   t.o.far=far;t.o.s_=s;return b}
@@ -103,17 +103,17 @@ const xHot=e=>e.in_>.04||e.inv>.02||e.T>70,xBad=e=>e.in_*900+e.inv*900+e.T,xProt
 // a short list of what is still going, for the radio
 function xLeft(){const S_=new Map(),a=(n,q)=>S_.set(n,(S_.get(n)||0)+q);for(const e of expo)if(e.in_>.06||e.inv>.03)a('the '+nmE(e),9);for(const e of EVB)if(e.F>.04)a(e.bx?e.B.n.toLowerCase():e.B.n.toLowerCase(),e.bx?8:e.F);if(GR&&GR.n>1)a('grass on the '+sideNm(...grXY(GR.L[0])),4);const L_=[...S_].sort((x,y)=>y[1]-x[1]).map(q=>q[0]);return L_.slice(0,3).join(', ')+(L_.length>3?` and ${L_.length-3} more`:'')}
 function xLoad(){let n=expo.filter(xHot).length,v=0;for(const e of EVB)if(e.F>.04){if(e.bx)n++;else v+=Math.sqrt(e.B.fl)*e.F}if(GR)v+=GR.n*.5;return n+(v>34?2:v>2?1:0)}
-const xCrw=()=>teams.filter(q=>q.kd==='hose'&&q.rig?.st==='on'&&!isBr(q.rig)),xOut=t=>t.o&&['xfire','protect'].includes(t.o.k);
+const xCrw=()=>teams.filter(q=>q.kd==='hose'&&q.rig?.st==='on'&&!isBr(q.rig)),xOut=t=>t.o&&['xfire','protect','pnr'].includes(t.o.k);
 // something out here that nobody is on yet
-function xFree(t){const Q=teams.filter(q=>q!==t&&q.o?.k==='xfire'&&q.o.e).map(q=>q.o.e);return EVB.some(e=>e.F>.04&&evIn(e.x,e.z)&&(e.bx||!Q.includes(e)))||!!GR&&GR.n>1&&Q.filter(e=>e.gk!=null).length<1+GR.n/40}
-function xPick(t){const h=xProt(t),v=!(t.xOff>simT)&&xFree(t);if(h&&(!v||!isBr(t.rig)||h.inv>.1))return{k:'protect',e:h,hose:1};return v?{k:'xfire',hose:1}:null}
+function xFree(t){const Q=teams.filter(q=>q!==t&&(q.o?.k==='xfire'||q.o?.k==='pnr')&&q.o.e).map(q=>q.o.e);return EVB.some(e=>e.F>.04&&evIn(e.x,e.z)&&(e.bx||!Q.includes(e)))||!!GR&&GR.n>1&&Q.filter(e=>e.gk!=null).length<1+GR.n/40}
+function xPick(t){const h=xProt(t),v=!(t.xOff>simT)&&xFree(t);if(h&&(!v||!isBr(t.rig)||h.inv>.1))return{k:'protect',e:h,hose:1};return v?isBr(t.rig)&&prOk(t.rig,t)?{k:'pnr'}:{k:'xfire',hose:1}:null}
 // automatic crews: undefined leaves it to the usual plan for the building
 function xJob(t){if(!OWN||t.kd!=='hose')return undefined;const bru=isBr(t.rig);if(!xHas())return bru?null:undefined;if(bru)return xPick(t);if(!xIns())return xPick(t)??undefined;const H=xCrw(),n=H.length<2?(off_?0:1):Math.min(H.length-1,xLoad()),L_=H.filter(q=>H.length<2||!isA(q)).sort((a,b)=>(xOut(b)?1:0)-(xOut(a)?1:0)||(isB(b)?1:0)-(isB(a)?1:0));return L_.indexOf(t)>=0&&L_.indexOf(t)<n?xPick(t)??undefined:undefined}
 // crews you have not given an order: they do not stand there and watch it spread. Any order you give still comes first
 function xSelf(dt){if(!OWN||SCN||OW.ph!=='run'||!rigs.some(r=>r.st==='on'&&(isEng(r)||isBr(r)))||(EVS.sf=(EVS.sf||0)-dt)>0)return;EVS.sf=1;if(!xHas()){for(const t of teams)t.xw=0;EVS.hlp=0;return}const H=teams.filter(q=>q.kd==='hose'&&q.rig?.st==='on'),in_=xIns(),busy=H.filter(xOut).length;let n=in_?Math.min(Math.max(1,H.length-1),xLoad())-busy:9;
   // a crew that is only working the building from the street gets pulled for something that is spreading
   for(const t of H)if(t.auto&&t.o?.k==='attack'&&!t.sw&&!t.men.some(inside)&&(t.xp=(t.xp||0)+1)>8){t.xp=0;const j=xJob(t);if(j){t.flow=null;t.at=null;t.fx=null;t.o=j;t.path=null;gear(t);say(j.k==='protect'?`${t.n}: moving to the ${nmE(j.e)}.`:`${t.n}: leaving the building, taking the outside fire.`,'xp'+t.id,40,3)}}
-  for(const t of H){if(!idle(t)||t.xOff>simT){t.xw=0;continue}const wt=isBr(t.rig)?6:in_?H.length<2||isA(t)?45:16:7;if((t.xw=(t.xw||0)+1)<wt||n<=0&&t.xw<45)continue;const j=xPick(t);if(!j)continue;t.xw=0;n--;t.o={...j,self:1};t.path=null;gear(t);say(j.k==='protect'?`${t.n} is putting water on the ${nmE(j.e)}. Give an order to move them.`:`${t.n} is taking the outside fire. Give an order to move them.`,'',0,5);crewUI()}
+  for(const t of H){if(!idle(t)||t.xOff>simT){t.xw=0;continue}const wt=isBr(t.rig)?AUTO?6:18:in_?H.length<2||isA(t)?45:16:7;if((t.xw=(t.xw||0)+1)<wt||n<=0&&t.xw<45)continue;const j=xPick(t);if(!j)continue;t.xw=0;n--;t.o={...j,self:1};t.path=null;gear(t);say(j.k==='protect'?`${t.n} is putting water on the ${nmE(j.e)}. Give an order to move them.`:`${t.n} is taking the outside fire. Give an order to move them.`,'',0,5);crewUI()}
   // not enough hands: ask for more, or send it when crews run themselves
   if(!EVS.said.hlp&&xLoad()>H.length+(in_?-1:0)&&(EVS.hlp=(EVS.hlp||0)+1)>25&&H.length){EVS.said.hlp=1;const k=[...BRK.slice().sort((a,b)=>sec9(a)-sec9(b)).slice(0,2),...ENGK.slice().sort((a,b)=>sec9(a)-sec9(b))].find(k=>!oos[k]&&free9(k));if(k){if(AUTO){sendRig(k);say(`Command: fire is spreading outside. ${RIGS[k].n} is coming too.`,'',0,6)}else say(`Command: fire is spreading outside faster than we can cover it. Send ${RIGS[k].n}.`,'',0,6)}}}
 // when everyone leaves early, what is still going burns down by itself and leaves its scar
