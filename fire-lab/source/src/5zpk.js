@@ -43,7 +43,7 @@ function wPark(add,occ){const W=(...a)=>wild(add,occ,...a),X=c=>c*WCW,H=Math.PI/
   for(const[x,z,a]of[...OVK.slice(0,4),...OVK.slice(5)])add('ovlk',0,x,pad_(x-Math.sin(a)*10,z-Math.cos(a)*10,19),z,a,{k:'h'});add('ftwr',0,7836,pad_(7836,8721,20),8734,0,{k:'h'});add('cellt',0,2960,pad_(2960,-500,22),-490,0,{k:'h'});
   W('pavil',0,3300,8180,.4);W('outh',0,3250,8176,.4);W('pavil',0,1500,7760,0);W('rangr',0,2760,7280,H);W('cabin',2,2300,7330,-.6);W('cabin',0,3260,7300,1.1);W('cabin',1,4300,8380,-1);W('pole',0,6060,7300,.5);W('aband',0,8150,7310,-.7);W('barn',1,7060,8220,-1.4);W('sawml',0,8560,7830,2.2);
   for(const[x,z,a]of[[380,7160,.4],[1040,7360,2],[4160,7000,1.2],[2500,8300,-1],[4300,8140,.3],[6200,7420,2],[7250,7340,-.8],[8600,7560,.6],[6100,8420,-2],[3900,8760,1]])W('blind',0,x,z,a);
-  for(const[x,z,a]of[[1640,7600,0],[2960,7610,0],[3260,8100,0],[6800,7610,0],[7420,8110,.4],[585,346,0]])add('kiosk',0,x,0,z,a,{k:'l'});
+  for(const[x,z,a]of[[1640,7600,0],[2960,7610,0],[3260,8100,0],[6800,7610,0],[7420,8110,.4]])add('kiosk',0,x,0,z,a,{k:'l'});
   // broken rock: thick on the mountains, some on every hill, some along the roads
   const near=(x,z)=>{for(const T of trPts())for(let i=0;i<T.length;i+=2)if(Math.abs(T[i][0]-x)<13&&Math.abs(T[i][1]-z)<13)return true;return false},rs=(s=>()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296})(40427),q=small_?.55:1;
   const put=(x,z,v)=>{if(wRd(x,z,0)<16||near(x,z)||z<20||OVK.some(o=>Math.abs(o[0]-x)<30&&Math.abs(o[1]-z)<30))return;for(const o of occ)if(x>o[0]-6&&x<o[1]+6&&z>o[2]-6&&z<o[3]+6&&!(hillY(x,z)>1))return;add('rock',v,x,hill0(x,z),z,rs()*6.28,{k:'t',hl:1})};

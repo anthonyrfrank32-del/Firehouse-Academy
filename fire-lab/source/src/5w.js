@@ -36,10 +36,10 @@ function sysStep(dt){if(teach.on||intro.on)return;SYS.gpm=0;SYS.n=0;
       if(f<.55&&!SYS.low&&(run.length>2||lk.length)){SYS.low=true;say(lk.length?'Sprinkler pressure is gone. Water is pouring out of the broken pipe.':`${run.length} heads are open and the supply cannot keep up. Pressure is dropping.`,'',0,5);logC?.('Sprinkler pressure is low.')}
       let w=-1;stat.forEach((q,k)=>{if(N_[k]>.5&&pen[k]<.62&&q.top>240&&(w<0||pen[k]<pen[w]))w=k});if(w>=0)SYS.ovT=Math.min(9,SYS.ovT+dt);else SYS.ovT=Math.max(0,SYS.ovT-dt*.7);
       if(SYS.over==null&&SYS.ovT>5&&w>=0){SYS.over=w;say(`The fire is overrunning the sprinklers in the ${RN[w].toLowerCase()}. Get a line on it.`,'',0,6);logC?.('Sprinklers overwhelmed.')}else if(SYS.over!=null&&SYS.ovT<=0)SYS.over=null}else if(SYS.over!=null&&!D_)SYS.over=null;
-    if(AUTO&&lk.length&&!run.length&&cmdUp_()){if((SYS.shT+=dt)>16&&!SYS.shut){SYS.shut=true;say('Ladder 1 shut the sprinkler valve. It was only feeding a broken pipe.','',0,4)}}
+    if(AUTO&&lk.length&&!run.length&&cmdUp_()){if((SYS.shT+=dt)>16&&!SYS.shut){SYS.shut=true;say('Truck 8 shut the sprinkler valve. It was only feeding a broken pipe.','',0,4)}}
     // engines feed the connection, and somebody shuts it down after the fire is out
     if(!SYS.fdc&&!SYS.fgone&&!SYS.shut&&AUTO&&typeof rigs!=='undefined'){const e=rigs.filter(r=>isEng(r)&&r.st==='on'&&r.pump&&r.sup).sort((a,b)=>(b.k==='en2')-(a.k==='en2'))[0];if(e&&(SYS.op||SYS.flowT!=null)){SYS.fw=(SYS.fw||0)+dt;if(SYS.fw>5)feedFdc(e)}}
-    if(AUTO&&SYS.gpm>0&&BM.uc!=null&&simT-BM.uc>14&&!SYS.shut){SYS.shut=true;say('Ladder 1 shut the sprinkler valve. Stand by it in case the fire comes back.','',0,4)}}
+    if(AUTO&&SYS.gpm>0&&BM.uc!=null&&simT-BM.uc>14&&!SYS.shut){SYS.shut=true;say('Truck 8 shut the sprinkler valve. Stand by it in case the fire comes back.','',0,4)}}
   if(SYS.stp==='on'&&SPS.use)SPS.use=0;
   civStep(dt)}
 const cmdUp_=()=>typeof rigs!=='undefined'&&rigs.some(r=>r.k==='lad'&&r.st==='on');

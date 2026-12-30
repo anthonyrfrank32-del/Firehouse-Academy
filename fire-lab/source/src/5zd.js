@@ -91,7 +91,7 @@ const K_={
 // every pane knows where it sits in its own opening, so the room behind it can be worked out
 for(const k of['W','D','G']){const f=K_[k];K_[k]=function(F,u,y,w=3.2,h=6.9,...a){const g=GLO,b=y<2.9||k!=='W'?(k==='W'?0:y)+2.6:y;GLO=g||[F.x+F.ux*(u+w/2),b,F.z+F.uz*(u+w/2),F.ux,F.uz];f.call(K_,F,u,y,w,h,...a);GLO=g}}
 const SBK_={};
-const SBAY={fs1:{x0:46,n:7,d:68,c:'#b39b74',m:'brick',h:15.6,in:'#cfccbf'},fs2:{x0:27,n:2,d:60,c:'#8b2823',m:'brick',h:15.6,in:'#d3cfc0'},fs3:{x0:0,n:3,d:62,c:'#cfc09c',m:'stone',h:17.4,in:'#dcd8ca'},fs4:{x0:18,n:3,d:62,c:'#8a6653',m:'brick',h:17.8,in:'#d6d4ca'},fs5:{x0:22,n:2,d:56,c:'#cdbb93',m:'lap',h:15.6,in:'#dcd8ca'}};
+const SBAY={fs1:{x0:46,n:7,d:68,c:'#b39b74',m:'brick',h:15.6,in:'#cfccbf'},fs2:{x0:27,n:2,d:60,c:'#8b2823',m:'brick',h:15.6,in:'#d3cfc0'},fs3:{x0:0,n:3,d:62,c:'#cfc09c',m:'stone',h:17.4,in:'#dcd8ca'},fs4:{x0:18,n:3,d:62,c:'#8a6653',m:'brick',h:17.8,in:'#d6d4ca'},fs5:{x0:22,n:2,d:56,c:'#cdbb93',m:'lap',h:15.6,in:'#dcd8ca'},/* no building: the pull-off at the foot of the fire tower */ftw:{x0:0,n:1,d:34,w:20,h:0,v:1}};
 const WPB={d:null,n:0,cap:0},WP={},KTY={};
 function kitDraw(name,v=0){const T=KTY[name];sd=(name.length*7919+name.charCodeAt(0)*131+name.charCodeAt(name.length-1)*17+v*977+11)>>>0;for(let k=0;k<3;k++)Rn();KB_.m=KB_.m||{d:F32(30000*BST),n:0};KB_.d=KB_.d||{d:F32(90000*BST),n:0};KB_.e=KB_.e||{d:F32(40000*BST),n:0};KB_.m.n=KB_.d.n=KB_.e.n=0;KB_.m.ov=KB_.d.ov=KB_.e.ov=0;kC={v,tr:'#ebe8df',wc:'#c9c4b6',wm:'lap',rc:pk(ROOF_),rm:'shg'};RR=0;MT=0;const R0=ROAD;T.f(v);MT=0;RR=0;ROAD=R0;if(KB_.d.ov||KB_.m.ov||KB_.e.ov)console.warn('kit overflow',name);return{w:T.w,d:T.d,h:T.h}}
 const ROOF_=['#3a3836','#4a423b','#42474a','#54483f','#3d3a42','#5a5047'];

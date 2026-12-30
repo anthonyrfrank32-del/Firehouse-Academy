@@ -88,7 +88,7 @@ function wStat(){const M={d:F32((small_?350000:430000)*BST),n:0},D={d:F32(290000
     // dashes between the lanes, light poles down the middle
     if(m){for(const o of[-30.6,-18.8,18.8,30.6])for(let s=0;s<r.L-12;s+=40){const a=wRp(r,s,o-.32,.07),b=wRp(r,s,o+.32,.07),c=wRp(r,s+12,o+.32,.07),d=wRp(r,s+12,o-.32,.07);q4(D,a,b,c,d,[0,1,0],'#dededa','paint')}for(const e of[0,1])for(let i=0;i<N-1;i++)if(L.cov[e][i]&&i%2)lay(D,i,(e?1:-1)*42.4-.35,(e?1:-1)*42.4+.35,.13,'#dededa','paint');
       for(let s=90;s<r.L;s+=210){const p=wRp(r,s,0),i=wRi(r,s)[0],n=[r.nx[i],r.nz[i]];kbx(D,p[0]-.35,p[0]+.35,p[1]+3,p[1]+38,p[2]-.35,p[2]+.35,'#9aa1a4','metal','fblr');obx(D,[p[0]-n[0]*11,p[2]-n[1]*11],[p[0]+n[0]*11,p[2]+n[1]*11],.2,p[1]+37.4,p[1]+38,'#9aa1a4','metal');for(const e of[-1,1]){const x=p[0]+n[0]*11*e,z=p[2]+n[1]*11*e;kbx(D,x-.7,x+.7,p[1]+37,p[1]+37.5,z-.7,z+.7,[-4,.1,0],'glass')}}}}
-  wHills(M,D);const nn_=[D.n];wGuide(M,D);nn_.push(D.n);wRail(M,D);nn_.push(D.n);wRiv(M,D);nn_.push(D.n);wLights(M,D);nn_.push(D.n,M.n);WRL.nn=nn_;
+  wTunl(M,D);wHills(M,D);const nn_=[D.n];wGuide(M,D);nn_.push(D.n);wRail(M,D);nn_.push(D.n);wRiv(M,D);nn_.push(D.n);wLights(M,D);nn_.push(D.n,M.n);WRL.nn=nn_;
   if(M.ov||D.ov)console.warn('road mesh full',M.ov,D.ov);const b={d:M.d,n:M.n};const o=F32((M.n+D.n)*BST);o.set(M.d.subarray(0,M.n*BST));o.set(D.d.subarray(0,D.n*BST),M.n*BST);WRL.sz=[M.n,D.n];return{b:{d:o,n:M.n+D.n},n1:M.n}}
 const wLerp3=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
 /* big green signs over the freeway */

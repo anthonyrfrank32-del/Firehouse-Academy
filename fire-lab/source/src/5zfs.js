@@ -1,7 +1,7 @@
 /* =====================================================================
    THE STATE FOREST STATION. Two bays under a timber gable, a long low
    crew wing with a covered porch, river stone along the bottom and a
-   green standing seam roof. Home of Engine 317 and Brush 318.
+   green standing seam roof. Home of Engine 320 and Brush 319.
    ===================================================================== */
 {const B=K_,rod=(b,A,C,r,c,m='wx',n=6)=>{MT=MATS[m]||0;cyl(b,A,C,r,r,kH(c),0,0,0,n);MT=0},lap='#cdbb93',rf='#22492f',tb='#a8743c',sn='#9b9284',SNC=['#a39a8b','#8b8376','#b1a898','#7d766b','#968c7a'];
 // round river stones scattered over a stone wall, and a cap along the top
