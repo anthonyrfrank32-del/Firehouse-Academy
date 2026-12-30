@@ -126,7 +126,7 @@ function inWay(q){const p=PKB.q,dx=q.x-p.x,dz=q.z-p.z;if(Math.abs(dx)>420||Math.
   if(big){const T2=KTY[WL_[q.id][0]],s2=Math.sin(q.a),c2=Math.cos(q.a),L2=L-q.r*.4+3;for(const[e,g]of[[0,-.5],[-.5,0],[0,0],[.5,0],[-.5,-1],[0,-1],[.5,-1],[-.5,-.5],[.5,-.5]]){const X0=dx+e*T2.w*c2+g*T2.d*s2,Z0=dz+g*T2.d*c2-e*T2.w*s2,U=X0*C-Z0*S,V=X0*S+Z0*C;for(let k=1;k<=10;k++){const X=U+a*L2*k/10,Z=V+b*L2*k/10;if(X>-T.w/2&&X<T.w/2&&Z<0&&Z>-T.d)return true}}return false}
   for(let k=0;k<=8;k++){const s=L*k/8,X=u+a*s,Z=v+b*s;if(X>-w&&X<w&&Z<q.r*.55&&Z>-T.d-q.r*.55)return true}return false}
 /* ---------- pointing at one ---------- */
-let WIB=null;const inAll=()=>WIB??=WI.filter(q=>q.k==='b'&&!/^(pavil|outh|blind|csite|cellt|ovlk|ftwr)$/.test(WL_[q.id][0]));
+let WIB=null;const inAll=()=>WIB??=WI.filter(q=>q.k==='b'&&!/^(pavil|outh|blind|csite|cellt|ovlk|ftwr|sawml)$/.test(WL_[q.id][0]));
 function inAt(o,d){let b=null,bt=1e9;for(const q of inAll()){if(q===CALLQ||q.nh>=frameN-1)continue;const T=KTY[WL_[q.id][0]],px=q.x-WO[0]-o[0],py=(q.y||0)-o[1],pz=q.z-WO[1]-o[2],R=Math.max(T.w,T.d)+T.h*.5,k=px*d[0]+py*d[1]+pz*d[2];if(k<-R||Math.hypot(px-d[0]*k,py-d[1]*k,pz-d[2]*k)>R)continue;
     const S=Math.sin(q.a),C=Math.cos(q.a),st=/^fs\d/.test(q.id),K=st?{b:[[0,T.w,0,T.d,0,18]]}:inOf(q).K,ox=-px,oz=-pz,l=[ox*C-oz*S+T.w/2,-py,ox*S+oz*C],D=[d[0]*C-d[2]*S,d[1],d[0]*S+d[2]*C];
     for(const e of K.b){if((e[1]-e[0])*(e[3]-e[2])<60)continue;const mn=[e[0],e[4],-e[3]],mx=[e[1],e[5]+1.5,-e[2]];let lo=0,hi=1e9;for(let j=0;j<3;j++){if(Math.abs(D[j])<1e-6){if(l[j]<mn[j]||l[j]>mx[j])hi=-1;continue}let a=(mn[j]-l[j])/D[j],c=(mx[j]-l[j])/D[j];if(a>c)[a,c]=[c,a];lo=Math.max(lo,a);hi=Math.min(hi,c)}if(lo<=hi&&lo>0&&lo<bt){bt=lo;b={q,t:lo,y:l[1]+D[1]*lo,st}}}}
