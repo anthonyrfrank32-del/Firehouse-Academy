@@ -6,11 +6,11 @@
    blows its own hole.
    ===================================================================== */
 const RFB={on:0,h:0,n:0,t:0,L:[],T:0,x:21,z:13};
-function rfBlow(dt){if(OVER||!skyL.length||hrrS<.8){RFB.h=Math.max(0,RFB.h-dt*9);if(!skyL.length)RFB.on=0;return}
-  if((RFB.t-=dt)<0){RFB.t=.35;const L_=RFB.L;L_.length=0;let m=0,X=0,Q=0,w=0;for(const k of skyL){if(sky[k]<.3)continue;const x=k%42,z=k/42|0;let t=0;for(let y=topA[z];y>=Math.max(0,topA[z]-7);y--)t=Math.max(t,T[at(x,y,z)]);if(t>300){L_.push(k);m=Math.max(m,t);X+=x*t;Q+=z*t;w+=t}}if(w){RFB.x=X/w+.5;RFB.z=Q/w+.5}RFB.T=m;RFB.n=L_.length}
-  const n=RFB.n;if(n<4||RFB.T<340){RFB.h=Math.max(0,RFB.h-dt*7);return}
+function rfBlow(dt){rfTick(dt);if(OVER||!skyL.length||hrrS<.8){if(RFB.n&&hrrS<.3||!skyL.length)RFB.n=0;RFB.h=Math.max(0,RFB.h-dt*9);if(!skyL.length)RFB.on=0;return}
+  if((RFB.t-=dt)<0){RFB.t=.35;const L_=RFB.L;L_.length=0;let m=0,X=0,Q=0,w=0;for(const k of skyL){if(sky[k]<.3)continue;const x=k%42,z=k/42|0;let t=0;for(let y=topA[z];y>=Math.max(0,topA[z]-7);y--)t=Math.max(t,T[at(x,y,z)]);if(t>300){L_.push(k);m=Math.max(m,t);X+=x*t;Q+=z*t;w+=t}}if(w){RFB.x=X/w+.5;RFB.z=Q/w+.5}RFB.T=m;RFB.n=L_.length;rfCount()}
+  const n=RFB.n;if(n<4||RFB.T<340){if(n<2||RFB.T<250)RFB.on=0;RFB.h=Math.max(0,RFB.h-dt*7);return}
   // flame height for a fire this size over an opening this wide
-  const D=Math.sqrt(n*.0929*4/3.1416),q=hrrS*1000*Math.min(1,.3+n*.012)*Math.min(1,(RFB.T-280)/260),H=clamp((.235*Math.pow(q,.4)-.72*D)*3.28,5,TWO?34:30);RFB.h+=(H-RFB.h)*Math.min(1,dt*1.1);
+  const D=Math.sqrt(n*.0929*4/3.1416),q=hrrS*1000*Math.min(1,.3+n*.012)*Math.min(1,(RFB.T-280)/260),H=clamp((.235*Math.pow(q,.4)-.72*D)*3.28,5,TWO?34:30)*(1-.82*RFX.w);RFB.h+=(H-RFB.h)*Math.min(1,dt*1.1);
   if(!RFB.on&&n>=9){RFB.on=1;if(simT-(RFB.s??-99)>150){RFB.s=simT;rfPuff(1.5);bang(.8,130);bang(.5,420);shake=Math.max(shake||0,.45);say(`Fire blew through the roof. Flames are ${Math.max(10,Math.round(H/5)*5)} feet over it.`,'rfb',60,6)}}
   const h=RFB.h,wx=Math.sin(windDir)*wind*.45,wz=-Math.cos(windDir)*wind*.45,L_=RFB.L;let c=dt*Math.min(110,26+n*1.2)*clamp(h/15,.55,1.5)*(small_?.62:1);
   // one body of fire, wide where it leaves the deck and pulled together toward the tip

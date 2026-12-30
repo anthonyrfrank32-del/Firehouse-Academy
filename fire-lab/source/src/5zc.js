@@ -34,6 +34,7 @@ function cvHint(){const e=$('cvH');let t='',sub='';if(CV.mx!=null&&ptr.seen&&!SE
     else if(hm?.m&&!SEL.men.has(hm.m)){const q=teamOf(hm.m);t=hm.m.nm;sub=`${q.n}. ${MAY&&hm.m===MAY.m&&T0?'Right-click to send RIT':doing(q)}`}
     else if(r&&r.st==='on'){t=arm?cv_KN[arm]||'':'Park here';sub=arm?'Click':add}
     else if(T0){const h=cast(o,d,RAYM,{els:true,vic:true}),g=groundHit(o,d),p_=h&&!h.tr?h.p:g;if(p_){const k=arm||kindFor(T0,h,p_),in_=p_[0]>0&&p_[0]<42&&p_[2]>0&&p_[2]<26,hy=!arm&&T0.kd!=='ems'&&hydSt().some(q=>Math.hypot(q.x-p_[0],q.z-p_[2])<2.4);t=hy?'Take this hydrant':k==='move'&&in_?'Move to '+cv_roomAt(p_).toLowerCase():k==='search'?'Search '+(cv_roomAt(p_).toLowerCase()||'the building'):k==='attack'?in_&&cv_roomAt(p_)?'Attack from '+cv_roomAt(p_).toLowerCase():h?.el?'Attack through here':cv_KN.attack:cv_KN[k]||'';sub=add}}}
+  if(!t&&flHB){const I=inOf(flHB.q);t=I.nm;sub=I.L.length>1?`${I.L[flHB.i].at?'Attic':'Floor '+I.L[flHB.i].n}. Click to look inside`:'Click to look inside'}
   if(!t&&flH>=0){const l=FLVS[flH],n=flMen(flH);t=`Floor ${l.n}`;sub=(l.sim===2&&hrrS>.05?'Fire floor. ':'')+(n?`${n} inside. `:'')+'Click to look inside'}
   if(!t){e.hidden=true;CV.hint='';return}const h=`${t}<small>${sub}</small>`;if(h!==CV.hint){CV.hint=h;e.innerHTML=h}e.hidden=false;const x=Math.min(CV.mx+18,innerWidth-e.offsetWidth-8),y=Math.min(CV.my+20,innerHeight-60);e.style.transform=`translate(${x|0}px,${y|0}px)`}
 

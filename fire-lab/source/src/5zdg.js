@@ -9,8 +9,8 @@ Object.assign(HOW,{dgun:'Tap what the deck gun should hit.',gun:'Runs the deck g
 const dgV=m=>m==='squad'?[0,12.4,-1.1]:DGV,dgAt=r=>rp(r,...dgV(r.m)),dgDir=r=>{const d=r.dg,y=r.yaw+(d?.y||0),p=d?.p??.2;return[Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p)]},dgMuz=r=>{const P_=dgAt(r),D=dgDir(r);return P_.map((k,j)=>k+D[j]*2.45+(j===1?.3:0))};
 // put it on a spot. o.au: the crew decided on its own
 function dgAim(r,p,o={}){if(r.st!=='on')return say(`${r.n} has to be parked on scene first.`,'',0,2);const P_=dgAt(r),l=Math.hypot(p[0]-P_[0],p[2]-P_[2]);if(l>DGR){if(!o.au)say(`That is ${Math.round(l)} feet out. The deck gun on ${r.n} reaches about ${DGR}. Move the engine closer.`,'',0,3);return false}
-  const n=!r.dg;r.dg??={y:0,p:.2,acc:{e:0},t0:simT};Object.assign(r.dg,{g:[p[0],Math.max(G0+1.5,p[1]),p[2]],off:false,go:false,wn:0,nw:0,au:!!o.au,end:0});if(o.till)r.dg.till=simT+o.till;else r.dg.till=0;
-  if(!o.au)say(n?`${r.n} is setting up the deck gun.`:`${r.n} is swinging the deck gun over.`,'',0,2);dgMan(r,o);crewUI();return true}
+  const n=!r.dg;r.dg??={y:0,p:.2,acc:{e:0},t0:simT};Object.assign(r.dg,{g:[p[0],Math.max(G0+1.5,p[1]),p[2]],off:false,go:false,wn:0,nw:0,au:!!o.au,end:0,rf:p.rf?1:0});if(o.till)r.dg.till=simT+o.till;else r.dg.till=0;
+  if(!o.au)say(p.rf?`${r.n} is putting the deck gun on the fire through the roof.`:n?`${r.n} is setting up the deck gun.`:`${r.n} is swinging the deck gun over.`,'',0,2);dgMan(r,o);crewUI();return true}
 function dgMan(r,o={}){if(dgWho(r))return;const d=teams.find(t=>t.rig===r&&t.kd==='drv'),t=d&&d.o?.k!=='sup'?d:o.au?null:teams.find(t=>t.rig===r&&t.kd!=='drv'&&!t.line&&!t.o);if(t){give(t,{k:'gun',r});r.dg.q=0;return}if(!r.dg.q&&!o.au){r.dg.q=1;say(`${d?d.n:r.n} is on the supply line. The deck gun is next.`,'',0,2)}}
 const dgStow=r=>{if(r.dg)Object.assign(r.dg,{end:1,off:true,fl:null})};
 /* ---------- the one who climbs up ---------- */
@@ -24,19 +24,19 @@ function gunJob(t,dt){const o=t.o,r=o.r,m=t.men[0],d=r.dg;if(!r||r.st!=='on'||!d
 /* ---------- the gun itself ---------- */
 function dgStep(dt){for(const t of teams){const m=t.men[0];if(m?.top&&t.o?.k!=='gun'){const p=rp(m.top,5.4,0,-2.7);m.x=p[0];m.y=G0;m.z=p[2];m.top=null;t.path=null}}
   for(const r of rigs){const d=r.dg;if(!d){continue}if(r.st!=='on'||r.way){r.dg=null;continue}
-    const T_=dgAt(r),g=d.end?null:d.g,dx=g?g[0]-T_[0]:0,dz=g?g[2]-T_[2]:0,tt=g?Math.hypot(dx,g[1]-T_[1],dz)/96:0,wy=g?wrapA(Math.atan2(dx,dz)-r.yaw):0,wp=g?clamp(Math.atan2(g[1]-T_[1]+16*tt*tt,Math.hypot(dx,dz)),-.12,1.2):.2,w=dgWho(r),up=w?.o.s===2&&w.o.up;
+    const T_=dgAt(r);if(!d.end)rfKeep(d,T_,dt);const sw=d.rf?.4:1,g=d.end?null:d.g,dx=g?g[0]-T_[0]:0,dz=g?g[2]-T_[2]:0,tt=g?Math.hypot(dx,g[1]-T_[1],dz)/96:0,wy=g?wrapA(Math.atan2(dx,dz)-r.yaw):0,wp=g?clamp(Math.atan2(g[1]-T_[1]+16*tt*tt,Math.hypot(dx,dz)),-.12,1.2):.2,w=dgWho(r),up=w?.o.s===2&&w.o.up;
     if(!w){if(d.end){r.dg=null;continue}if((d.mt=(d.mt||0)-dt)<0){d.mt=1;dgMan(r,{au:d.au})}}
     if(up){d.y+=clamp(wy-d.y,-.75*dt,.75*dt);d.p+=clamp(wp-d.p,-.45*dt,.45*dt)}
     if(d.till&&simT>d.till&&!d.end){dgStow(r);continue}
     if(!up||d.off||!g||Math.abs(wy-d.y)>.05||Math.abs(wp-d.p)>.06){d.fl=null;continue}
     const in_=g[0]>-2&&g[0]<44&&g[2]>-2&&g[2]<28?allMen().filter(inside).length:0;if(in_&&!d.go){d.fl=null;if(d.au){dgStow(r);continue}if(!d.wn){d.wn=1;say(`The deck gun is holding. ${in_} ${in_===1?'firefighter is':'firefighters are'} still inside. Get them out, or press Flow water.`,'',0,4)}continue}
     const tip=dgTip(r),gp=tip[2],tp=DGT[r.gt??0];if(!r.wet&&!(r.k_>.3)){d.fl=null;r.use=(r.use||0)+gp;if((d.nw+=dt)>3&&!d.w0){d.w0=1;say(`${r.n} is out of water for the deck gun. ${hydSt().length?'Get a supply line in.':'Get water from Tanker 4 or another truck.'}`,'',0,5)}continue}d.w0=0;d.nw=0;
-    const n=dgMuz(r),q=[g[0]+Math.sin(clockT*1.1)*3,g[1]+Math.sin(clockT*1.7)*1.1,g[2]+Math.cos(clockT*.9)*2.6],k=r.wet?1:r.k_;if(!d.fl){say(r.sup?`${r.n} deck gun is flowing ${gp} gpm.`:`${r.n} deck gun is flowing ${gp} gpm off the tank. That is about ${Math.max(5,Math.round(r.tank/gp*12)*5)} seconds of water.`,'dg'+r.k,8,4);if(!d.n1){d.n1=1;bang(.3,320)}}
+    const n=dgMuz(r),q=[g[0]+Math.sin(clockT*1.1)*3*sw,g[1]+Math.sin(clockT*1.7)*1.1*sw,g[2]+Math.cos(clockT*.9)*2.6*sw],k=r.wet?1:r.k_;if(!d.fl){say(r.sup?`${r.n} deck gun is flowing ${gp} gpm.`:`${r.n} deck gun is flowing ${gp} gpm off the tank. That is about ${Math.max(5,Math.round(r.tank/gp*12)*5)} seconds of water.`,'dg'+r.k,8,4);if(!d.n1){d.n1=1;bang(.3,320)}}
     d.fl=q;BM.wf??=simT;r.use=(r.use||0)+gp*k;crewG+=gp*k;curFoam=foamUse(r,gp*k,dt);line_('dg',tp,n,q,dt*k,d.acc);curFoam=null}
   if(AUTO)dgAuto(dt)}
 /* ---------- crews on their own: big fire on arrival, and defensive work ---------- */
 let dgT=0;
-function dgSpot(r){let b=null,s=0;const T_=dgAt(r);for(const q of wins){if(!(q.open||q.cv!=='board'))continue;const a=P[q.p],c=pt(a,(q.u0+q.u1)/2,q.v1-.7);if((T_[0]-c[0])*a.N[0]+(T_[2]-c[2])*a.N[2]<8)continue;const i=q.r>=0?stat[q.r]:null,h=(i?i.top:0)*(q.open?1.4:1)+(q.v0>8?200:0)*(TWO&&hrrS>3?1:0);if(h>s){s=h;b=[c[0]-a.N[0]*1.5,c[1],c[2]-a.N[2]*1.5]}}const o=P.roofF?.open;if(o){let n=0;for(const k of o)n+=k;if(n>40&&!off_)b=[21,roofY(13)-1,13]}return s>160||b&&!off_?b:null}
+function dgSpot(r){let b=null,s=0;const T_=dgAt(r);if(RFB.h>4&&!(aer?.pipe?.rf&&aer.fl)&&!rigs.some(q=>q!==r&&q.dg?.rf&&q.dg.fl)){const R=rfSpot(T_);if(R)return R}for(const q of wins){if(!(q.open||q.cv!=='board'))continue;const a=P[q.p],c=pt(a,(q.u0+q.u1)/2,q.v1-.7);if((T_[0]-c[0])*a.N[0]+(T_[2]-c[2])*a.N[2]<8)continue;const i=q.r>=0?stat[q.r]:null,h=(i?i.top:0)*(q.open?1.4:1)+(q.v0>8?200:0)*(TWO&&hrrS>3?1:0);if(h>s){s=h;b=[c[0]-a.N[0]*1.5,c[1],c[2]-a.N[2]*1.5]}}const o=P.roofF?.open;if(o){let n=0;for(const k of o)n+=k;if(n>40&&!off_)b=[21,roofY(13)-1,13]}return s>160||b&&!off_?b:null}
 function dgAuto(dt){if((dgT-=dt)>0)return;dgT=2.5;if(evac&&simT-evac<14||allMen().some(inside))return;for(const r of rigs){if(!isEng(r)||r.st!=='on'||r.way||r.dg&&!r.dg.au)continue;const def=!off_&&hrrS>1.2&&(r.sup||r.tank>300&&!freeHyd(r));
     if(r.dg?.au&&!r.dg.end&&!r.sup&&r.tank<260){dgStow(r);say(`${r.n} is shutting the deck gun down to save water for the lines.`,'',0,3)}
     if(def&&(r.sup||r.tank>700)){const p=dgSpot(r);if(p&&(!r.dg||simT-(r.dg.at||0)>9)){if(!r.dg)say(`Command to ${r.n}: put the deck gun to work.`,'',0,3);if(dgAim(r,p,{au:1}))r.dg.at=simT}}

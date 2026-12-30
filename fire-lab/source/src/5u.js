@@ -27,7 +27,7 @@ function floorDown(q){if(q.down)return;q.down=true;q.s=0;const C_=P.ceil,x0=q.k*
   for(const v of vics)if(v.st==='in'&&Math.abs(v.x-x0-1)<2.2&&v.z>z0-1&&v.z<z1+1){v.still=0;if(!v.hitR){v.hitR=true;hurt(v,'roof')}}
   if(typeof teams!=='undefined')for(const t of teams.slice())for(const m of t.men.slice()){if(!inside(m)||Math.abs(m.x-x0-1)>1.7||m.z<z0-.5||m.z>z1+.5||['may','off'].includes(t.kd))continue;if(m.lv){m.lv=0;m.y=.05;m.hp=Math.min(m.hp,.6);mayday(m,'fell')}else mayday(m,'trap')}}
 /* everybody out, fight it from the street */
-function pullOut(msg){if(evac||typeof teams==='undefined'||!teams.some(t=>t.men.some(inside)||t.men.some(m=>m.y>4)))return;evac=simT;off_=false;for(const t of teams)if(!['ems','drv','cmd','may','off'].includes(t.kd)&&t.o?.k!=='rit'){if(t.o?.q?.tow||t.men.every(m=>m.z>43&&m.y<9)||!AUTO&&!t.men.some(m=>inside(m)||m.y>4||hotZone(m)))continue;give(t,{k:'move',x:clamp(6+t.no*7,4,60),z:46+(t.no&1)*3});t.auto=AUTO}say(msg,'',0,6);bang(.5,500);bang(.5,700)}
+function pullOut(msg){if(evac||typeof teams==='undefined'||!teams.some(t=>t.men.some(inside)||t.men.some(m=>m.y>4)))return;evac=simT;off_=false;for(const t of teams)if(!['ems','drv','cmd','may','off'].includes(t.kd)&&t.o?.k!=='rit'){if(t.o?.rf&&!t.men.some(m=>inside(m)||m.y>4)||t.o?.q?.tow||t.men.every(m=>m.z>43&&m.y<9)||!AUTO&&!t.men.some(m=>inside(m)||m.y>4||hotZone(m)))continue;give(t,{k:'move',x:clamp(6+t.no*7,4,60),z:46+(t.no&1)*3});t.auto=AUTO}say(msg,'',0,6);bang(.5,500);bang(.5,700)}
 
 /* ---------- readouts ---------- */
 const word_=p=>p>.78?'Holding':p>.5?'Weakened':p>.25?'Sagging':p>0?'Failing':'Down';
