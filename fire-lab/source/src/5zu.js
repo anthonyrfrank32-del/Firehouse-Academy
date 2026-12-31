@@ -35,7 +35,7 @@ function wKeep(dt){if(OW.veh||BM.wf!=null||OW.ph!=='ring'&&OW.ph!=='run'||warp>0
 const shCall=()=>{SHS.c++;SHS.s+=vics.filter(q=>q.st!=='in'&&q.st!=='gone'||q.st==='gone').length;SHS.n+=vics.length;SHS.g+=gallons;const f=BM.os==null?null:BM.os-OW.t0;if(f>0&&(SHS.b==null||f<SHS.b))SHS.b=f;OW.cdone=1;setTimeout(shSave,50)};
 const shLine=()=>`Shift so far: ${SHS.c} ${SHS.c===1?'call':'calls'}, ${SHS.s} of ${SHS.n} people out${SHS.b!=null?`, fastest first rig ${mmss(SHS.b)}`:''}.`;
 const SVK=['hr','wd','dl','sea','wx','cool','cap','fs','auto'];
-function shSave(){if(!OWN||OW.menu==='home'||MENU)return;wSave();try{const s=wLoad();if(!s)return;const o={};for(const k of SVK)o[k]=MNS[k];localStorage.setItem('bsfl_save',JSON.stringify({v:1,at:Date.now(),s,set:o,i:OWA,w:JSON.stringify(WAD[OWA]),call:(OW.ph==='ring'||OW.ph==='run')&&!OW.cdone?{i:OWA,k:scene,n:OW.call}:null}))}catch{}}
+function shSave(){if(!OWN||OW.menu==='home'||MENU||FGE.on)return;wSave();try{const s=wLoad();if(!s)return;const o={};for(const k of SVK)o[k]=MNS[k];localStorage.setItem('bsfl_save',JSON.stringify({v:1,at:Date.now(),s,set:o,i:OWA,w:JSON.stringify(WAD[OWA]),call:(OW.ph==='ring'||OW.ph==='run')&&!OW.cdone?{i:OWA,k:scene,n:OW.call}:null}))}catch{}}
 const shLoad=()=>{try{const s=JSON.parse(localStorage.getItem('bsfl_save')||'null');return s?.v===1&&s.s?s:null}catch{return null}};
 addEventListener('pagehide',()=>{if(!OW.going)shSave()});document.addEventListener('visibilitychange',()=>{if(document.hidden)shSave()});
 // the map grows between updates, so the address is looked up again. One that is gone just means no call to go back to
