@@ -12,9 +12,10 @@ function mcFling(){const h=MCP.h,t=performance.now();MCP.h=[];if(h.length<2||t-h
 // zoom on a spot on the screen instead of the middle of it
 function mcZoom(z,cx,cy){z=clamp(z,PIX?ZMIN:.28,PIX?ZMAX:2.6);if(!isoOn()){orb.z=z;return}const r=cv.getBoundingClientRect(),x=ptr.x,y=ptr.y;ptr.x=(cx-r.left)/r.width;ptr.y=(cy-r.top)/r.height;camera(0);const f=CV.fol;zoomAt(z/orb.z);CV.fol=f;ptr.x=x;ptr.y=y}
 const mcTip=d=>{lookQ=null;orb.pit=clamp(orb.pit+d,.24,1.48)};
-function mcTick(dt){const M=MCP;if(M.v){if(!isoOn()||pts.size||lookQ){M.v=null}else{panBy(M.v[0]*dt,M.v[1]*dt);const k=Math.exp(-dt*4.4);M.v[0]*=k;M.v[1]*=k;if(Math.hypot(...M.v)<14)M.v=null}}
+function mcTick(dt){const M=MCP;{const n=performance.now();dt=Math.max(dt,Math.min(.25,(n-(M.l||n))/1000));M.l=n}if(M.v){if(!isoOn()||pts.size||lookQ){M.v=null}else{panBy(M.v[0]*dt,M.v[1]*dt);const k=Math.exp(-dt*4.4);M.v[0]*=k;M.v[1]*=k;if(Math.hypot(...M.v)<14)M.v=null}}
   if(M.rx||M.ry){lookQ=null;orb.yaw-=M.rx*dt*1.9;mcTip(M.ry*dt*.95)}if(M.z){lookQ=null;orb.z=clamp(orb.z*Math.exp(M.z*dt*1.5),ZMIN,ZMAX)}
   if((M.t=(M.t||0)-dt)<0){M.t=.3;const on=mcTouch()&&isoOn()&&!OW.menu&&!teach.on&&!intro.on;if(on!==M.on){M.on=on;$('mcP').hidden=!on}
+    const dk=!mcTouch()&&isoOn()&&OWN&&!OW.menu&&!teach.on&&!intro.on;if(dk!==M.dk){M.dk=dk;$('mcD').hidden=!dk}if(dk){const b=$('mcD').lastElementChild,t=orb.z>=mcZ()*.45?'Back':'City';if(b.textContent!==t)b.textContent=t;const mm=$('mmM'),r=mm&&!mm.hidden?mm.getBoundingClientRect():null,x=(r&&r.width?Math.round(innerWidth-r.left+8):12)+'px';if(M.dx!==x){M.dx=x;$('mcD').style.right=x}}
     // when the unit panel is open the other controls move out of its way
     const c=$('cp'),q=c&&!c.hidden&&phone_()?Math.round(c.getBoundingClientRect().top):0;if(q!==M.cp){M.cp=q;const b=document.body,l=b.classList;l.toggle('cpo',q>0);l.toggle('cpt',q>0&&q<322);l.toggle('cps',q>0&&q<150);b.style.setProperty('--cpy',q+'px')}}}
 {const y=document.createElement('section');y.id='mcP';y.hidden=true;y.setAttribute('aria-label','Camera');
@@ -26,3 +27,13 @@ function mcTick(dt){const M=MCP;if(M.v){if(!isoOn()||pts.size||lookQ){M.v=null}e
   pd.onpointerdown=e=>{e.preventDefault();audio();MCP.id=e.pointerId;pd.setPointerCapture(e.pointerId);mcStop();mv(e)};pd.onpointermove=e=>{if(e.pointerId===MCP.id)mv(e)};pd.onpointerup=pd.onpointercancel=off;pd.onkeydown=e=>{const k={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,.08],ArrowDown:[0,-.08]}[e.key];if(k){e.preventDefault();e.stopPropagation();orb.yaw-=k[0];mcTip(k[1])}};
   for(const b of y.querySelectorAll('[data-z]')){b.onpointerdown=e=>{e.preventDefault();audio();b.setPointerCapture(e.pointerId);mcStop();MCP.z=+b.dataset.z};b.onpointerup=b.onpointercancel=()=>{MCP.z=0};b.oncontextmenu=e=>e.preventDefault()}
   y.querySelector('.hm').onclick=()=>{audio();lookQ={...(lookQ||{}),yaw:Math.round((orb.yaw+Q45)/(2*Q45))*2*Q45-Q45,pit:.66,t:1.1}}}
+
+/* ---------- on a computer: zoom in, zoom out, and one press to see the city and come back ---------- */
+const mcZ=()=>innerWidth<1100?60:88;
+function mcCity(){if(orb.z>=mcZ()*.45){const b=MCP.bk||{z:3.5};lookQ={...b,t:1.6};MCP.bk=null}else{MCP.bk={z:orb.z,tx:orb.tx,tz:orb.tz};CV.fol=null;lookQ={z:mcZ(),t:1.6}}}
+{const y=document.createElement('section');y.id='mcD';y.hidden=true;y.setAttribute('aria-label','Zoom');y.innerHTML='<button data-z="-1" aria-label="Zoom in" title="Zoom in (+)">+</button><button data-z="1" aria-label="Zoom out" title="Zoom out (-)">−</button><button class="ct" title="See the city, press again to come back">City</button>';document.body.append(y);
+  const s=document.createElement('style');s.textContent=`#mcD{position:fixed;right:12px;bottom:12px;z-index:3;display:grid;gap:4px;width:52px;user-select:none;-webkit-user-select:none}#mcD[hidden],body.menu #mcD,body.bare #mcD,body.plcing #mcD,body.fgon #mcD{display:none!important}#mcD button{background:#1b1d1fe8;border:1px solid #45494b;border-radius:3px;color:#f1f2f0;min-height:44px;padding:0;font-size:24px;line-height:1}#mcD .ct{font-size:14px;min-height:38px}#mcD button:hover{background:#2c3032}#mcD button:active{background:#d3352a}`;document.head.append(s);
+  for(const b of y.querySelectorAll('[data-z]')){b.onpointerdown=e=>{if(e.button)return;e.preventDefault();audio();b.setPointerCapture(e.pointerId);lookQ=null;orb.z=clamp(orb.z*(+b.dataset.z>0?1.18:.85),ZMIN,ZMAX);MCP.z=+b.dataset.z*1.5};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{MCP.z=0};b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();lookQ=null;orb.z=clamp(orb.z*(+b.dataset.z>0?1.35:.74),ZMIN,ZMAX)}}}
+  y.lastElementChild.onclick=()=>{audio();mcCity()};
+  // + and - on the keyboard
+  addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||openP||MMK.full||!isoOn()||OW.menu||e.target.matches?.('input,textarea,select'))return;const d=e.key==='+'||e.key==='='?-1:e.key==='-'||e.key==='_'?1:0;if(!d)return;e.preventDefault();lookQ=null;orb.z=clamp(orb.z*(d>0?1.18:.85),ZMIN,ZMAX)})}

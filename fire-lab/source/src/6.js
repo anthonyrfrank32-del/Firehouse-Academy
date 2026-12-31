@@ -156,7 +156,7 @@ const up=e=>{pts.delete(e.pointerId);if(pin){if(!pts.size)pin=null;return}
   if(vdrag){const q=vdrag.q,tp=vdrag.m<8;vdrag=null;if(tp){if(q.st==='out')openMed(q);else say('Drag the victim to an open door. Pull them through the hallway and outside.','dv',3)}if(e.pointerType==='touch')ptr.seen=false;return}
   if(cut0)endCut();ptr.on=false;if(e.pointerType==='touch')ptr.seen=false};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',()=>{if(!pts.size)ptr.seen=false});cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('wheel',e=>{e.preventDefault();if(camM==='in'){const s=e.deltaY<0?1:-1;walk.x+=FW[0]*s;walk.z+=FW[2]*s}else if(PIX){setPtr(e);camera(0);zoomAt(e.deltaY<0?.89:1.124)}else orb.z=clamp(orb.z*(e.deltaY<0?.9:1.1),.28,2.6)},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(camM==='in'){const s=e.deltaY<0?1:-1;walk.x+=FW[0]*s;walk.z+=FW[2]*s}else if(PIX){setPtr(e);camera(0);zoomAt(whK(e))}else orb.z=clamp(orb.z*whK(e),.28,2.6)},{passive:false});
 function tapVic(q){if(q.st==='out')openMed(q);else say('Drag the victim to an open door and outside.');return true}
 for(const[id_,S_]of[['stick',stick],['stick2',stick2]])
 {const s=$(id_),b=s.firstElementChild;let id=null;const mv=e=>{const r=s.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}S_.x=Math.abs(x)<.12?0:x;S_.y=Math.abs(y)<.12?0:-y;b.style.transform=`translate(${x*36}px,${y*36}px)`};
