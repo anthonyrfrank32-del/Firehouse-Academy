@@ -19,6 +19,7 @@ const DKS=(()=>{if(!KF)return[];const o=[],X=KWP.X,Z=26;for(const[f,x,z,u,w,y,p]
 const deckY=(X,Z)=>{let h=-99;for(const d of DKS)if(X>d[0]-.4&&X<d[1]+.4&&Z>d[2]-1&&Z<d[3]+.3)h=Math.max(h,d[5]?d[4]-(d[4]+.75)*clamp((Z-d[2])/(d[3]-d[2]),0,1):d[4]);return h};
 // where the feet of somebody standing at a spot on the plan really are
 function wrpM(x,y,z){wrp(x,y,z);if(KWP&&y<1.2&&(x<-.3||x>42.3||z<-.3||z>26.3)){const h=deckY(wX,wZ);if(h>wY)wY=h}else if(KWP&&y>(TWO?15.4:7.9)&&KRH){const h=krhAt(wX,wZ);if(h>-50)wY=Math.max(wY-3,h+(y-(FLAT?RFH:Math.min(FH+6.4,FH-.5+(13-Math.abs(z-13))*.5))))}}
+const wrpR=p=>{wrpM(p[0],p[1],p[2]);return[wX,wY,wZ]};
 // the top of the real roof, on a two foot grid
 let KRH=null;const krhAt=(X,Z)=>{const g=KRH,i=Math.floor((X-g.x)/2),j=Math.floor((Z-g.z)/2);return i<0||j<0||i>=g.w||j>=g.d?-99:g.h[j*g.w+i]};
 /* what the drawing code does with each corner it is given: 0 leaves it, 1 fits it to the building, 2 moves the whole thing by the same amount */

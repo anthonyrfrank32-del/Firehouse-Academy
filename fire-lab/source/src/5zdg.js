@@ -8,7 +8,8 @@ Object.assign(HOW,{dgun:'Tap what the deck gun should hit.',gun:'Runs the deck g
 {const o=TBN;o.g='Deck gun';o.u='Bumper turret'}
 /* The brush trucks and Engine 320 have a small remote turret on the front bumper instead. Whoever is in the cab runs it with a joystick */
 const TUV={fbr:[0,3.55,10.55],brush:[0,3.9,11.3],fen:[0,4.0,13.2]},TUR=80,TUT={s:[['ss','Straight stream',60],['fog','Fog',60],['ss','Straight stream',100],['fog','Fog',100]],b:[['ss','Straight stream',125],['fog','Fog',125],['ss','Straight stream',250],['fog','Fog',250]]},isTu=r=>!!TUV[r.m],guN=r=>isTu(r)?'bumper turret':'deck gun',tuUp=r=>isTu(r)&&!!r.pr&&r.pr.s>0&&!!(r.pr.dm||r.pr.dv||r.pr.t.men[0]?.cab);
-const dgV=m=>TUV[m]||(m==='squad'?[0,12.4,-1.1]:DGV),dgAt=r=>rp(r,...dgV(r.m)),dgDir=r=>{const d=r.dg,y=r.yaw+(d?.y||0),p=d?.p??.2;return[Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p)]},dgMuz=r=>{const P_=dgAt(r),D=dgDir(r);return P_.map((k,j)=>k+D[j]*(isTu(r)?1.5:2.45)+(j===1?isTu(r)?.12:.3:0))};
+/* where the gun stands on each truck, and where the firefighter stands to run it */
+const DGK={squad:[[.2,10.95,1.4],[.2,9.2,-.5]],eng1:[[-1.2,9.8,-.65],[.1,8.65,-1.2]],eng2:[[0,10.35,.2],[0,8.65,-.8]],eng3:[[1.1,9.65,-1.4],[-.2,8.6,-2.1]],eng4:[[0,9.8,-.9],[1.1,8.02,-1.0]]},dgV=m=>TUV[m]||DGK[m]?.[0]||DGV,dgAt=r=>rp(r,...dgV(r.m)),dgDir=r=>{const d=r.dg,y=r.yaw+(d?.y||0),p=d?.p??.2;return[Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p)]},dgMuz=r=>{const P_=dgAt(r),D=dgDir(r);return P_.map((k,j)=>k+D[j]*(isTu(r)?1.5:2.45)+(j===1?isTu(r)?.12:.3:0))};
 // put it on a spot. o.au: the crew decided on its own
 function dgAim(r,p,o={}){if(r.st!=='on')return say(`${r.n} has to be parked on scene first.`,'',0,2);const P_=dgAt(r),l=Math.hypot(p[0]-P_[0],p[2]-P_[2]);const R_=isTu(r)?TUR:DGR;if(l>R_&&isTu(r)&&!o.au&&!o.drv&&tuDrive(r,p))return true;if(l>R_){if(!o.au)say(`That is ${Math.round(l)} feet out. The ${guN(r)} on ${r.n} reaches about ${R_}. Move the truck closer.`,'',0,3);return false}
   const n=!r.dg;r.dg??={y:0,p:.2,acc:{e:0},t0:simT};Object.assign(r.dg,{g:[p[0],Math.max(G0+1.5,p[1]),p[2]],off:false,go:false,wn:0,nw:0,au:!!o.au,end:0,rf:p.rf?1:0});if(o.till)r.dg.till=simT+o.till;else r.dg.till=0;
@@ -17,7 +18,7 @@ function dgMan(r,o={}){if(dgWho(r)||tuUp(r))return;const d=teams.find(t=>t.rig==
 const dgStow=r=>{if(r.dg)Object.assign(r.dg,{end:1,off:true,fl:null})};
 /* ---------- the one who climbs up ---------- */
 function gunJob(t,dt){const o=t.o,r=o.r,m=t.men[0],d=r.dg;if(!r||r.st!=='on'||!d&&!o.s){m.top=null;finish(t);if(t.kd==='drv')t.auto=true;return}
-  if(isTu(r))return tuJob(t,dt,r,m,d);const A=rp(r,5.15,0,-2.7),B=rp(r,3.3,r.m==='squad'?10.65:9.15,-2.7);o.s??=0;
+  if(isTu(r))return tuJob(t,dt,r,m,d);const Bk=DGK[r.m]?.[1]||[3.3,9.15,-2.7],A=rp(r,5.15,0,Bk[2]),B=rp(r,...Bk);o.s??=0;
   if(o.s===0){if(d.end){r.dg=null;finish(t);if(t.kd==='drv')t.auto=true;return}if(!r.pump){const[x,,z]=rp(r,5.6,0,.5);if(leadTo(t,x,z,1.4,dt)||Math.hypot(m.x-x,m.z-z)<2.4){m.yaw=turnTo(m.yaw,r.yaw-Math.PI/2,dt*5);if((o.w=(o.w||0)+dt)>1.4){r.pump=true;o.w=0;say(`${r.n} pump is in gear.`,'',0,1);crewUI()}}return}
     if(leadTo(t,A[0],A[2],1.3,dt)||Math.hypot(m.x-A[0],m.z-A[2])<2.2){o.s=1;o.w=0;t.path=null}return}
   if(o.s===1){o.w+=dt/2.6;m.top=r;climb(m,[A[0],G0,A[2]],B,Math.min(1,o.w),o.w*26);m.yaw=turnTo(m.yaw,r.yaw-Math.PI/2,dt*7);if(o.w>=1){o.s=2;o.w=0}return}

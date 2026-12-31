@@ -296,7 +296,7 @@ function draw(dt,now){
   
   for(const q of wins){if(!q.cl||q.open||P[q.p].gh||q.v0+P[q.p].o[1]>cy_)continue;const a=P[q.p],m=pt(a,q.u0,q.v0),d=Math.hypot(m[0]-eye[0],m[1]-eye[1],m[2]-eye[2]),wd_=Math.max(.012,d*.0005),n_=nd(.35,1);for(const e of q.cl){const X=e[2]-e[0],Y=e[3]-e[1],l=Math.hypot(X,Y)||1,nx=-Y/l*wd_,ny=X/l*wd_,o=a.N,g=k=>{const b=pt(a,k[0],k[1]);fv(b[0]+o[0]*.035,b[1],b[2]+o[2]*.035,.86*n_,.9*n_,.92*n_,.8)},A=[e[0]-nx,e[1]-ny],B=[e[2]-nx,e[3]-ny],C=[e[2]+nx,e[3]+ny],D=[e[0]+nx,e[1]+ny];g(A);g(B);g(C);g(A);g(C);g(D)}}
   const gl0=fl.n;
-  for(const q of drops){const wd=(q.k===1?.045:q.k===2?.035:q.big?.13:.085),X=q.x-q.px,Y=q.y-q.py,Z=q.z-q.pz,vx=q.x-eye[0],vy_=q.y-eye[1],vz=q.z-eye[2];let a=Y*vz-Z*vy_,c_=Z*vx-X*vz,e=X*vy_-Y*vx;const m=wd*(q.k===1?.85:1.4)/(Math.hypot(a,c_,e)||1);a*=m;c_*=m;e*=m;const k=q.k===2?.42:q.k===1?.34:.66,h=q.k===0?.75:.5,W_=(x,y,z,o)=>fv(x,y,z,.80,.87,.92,o);
+  for(const q of drops){if(q.nv)continue;const wd=(q.k===1?.045:q.k===2?.035:q.big?.13:.085),X=q.x-q.px,Y=q.y-q.py,Z=q.z-q.pz,vx=q.x-eye[0],vy_=q.y-eye[1],vz=q.z-eye[2];let a=Y*vz-Z*vy_,c_=Z*vx-X*vz,e=X*vy_-Y*vx;const m=wd*(q.k===1?.85:1.4)/(Math.hypot(a,c_,e)||1);a*=m;c_*=m;e*=m;const k=q.k===2?.42:q.k===1?.34:.66,h=q.k===0?.75:.5,W_=(x,y,z,o)=>fv(x,y,z,.80,.87,.92,o);
     // a streak: solid down the middle, nothing at the edges
     const tx=q.px-X*h,ty=q.py-Y*h,tz=q.pz-Z*h,cx=lerp(tx,q.x,.68),cy=lerp(ty,q.y,.68),cz=lerp(tz,q.z,.68);for(const s of[-1,1]){const lx=cx+a*s,ly=cy+c_*s,lz=cz+e*s;W_(tx,ty,tz,0);W_(cx,cy,cz,k);W_(lx,ly,lz,0);W_(q.x+X*.12,q.y+Y*.12,q.z+Z*.12,0);W_(cx,cy,cz,k);W_(lx,ly,lz,0)}}
   sprayFx(now);streamFx(now);
