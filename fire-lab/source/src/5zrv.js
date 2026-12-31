@@ -85,7 +85,7 @@ const rvSide=(h,q)=>{const e=Math.min(3.9999,q),s=e|0,f=e-s,{hu,hv}=h,a=s===0?le
 function rvOpen(h){let s=0;const seen=new Set();for(let a=-h.hu+.3;a<=h.hu;a+=.6)for(let b=-h.hv+.3;b<=h.hv;b+=.6){const p=wun(h.C[0]+h.U[0]*a+h.V[0]*b,h.C[1]+h.V[1]*b,h.C[2]+h.U[2]*a+h.V[2]*b),x=clamp(p[0],.3,41.7),z=clamp(p[2],.3,25.7),f=z>=13,A=f?P.roofF:P.roofB,u=f?x+1:43-x,v=f?27-z:z+1;eachPx(A,u-.75,u+.75,v-.75,v+.75,j=>{if(!A.mask[j*2]&&!A.vd[j]){A.mask[j*2]=255;s++}});A.dm=true;if(rvMask)for(let j=-2;j<3;j++)for(let i=-2;i<3;i++){const X=clamp(Math.floor(x+1)+i,0,43),Z=clamp(Math.floor(z+1)+j,0,27);rvMask[Z*44+X]=1}seen.add((x|0)+','+(z|0))}dirty=true;return s}
 function rvCeil(h){const p=wun(...h.C),x=clamp(p[0],2,40),z=clamp(p[2],2,24),A=TWO?P.ceil2||P.ceil:P.ceil;for(const[i,j]of[[0,0],[1.4,1.1],[-1.3,-1],[1.2,-1.2],[-1.2,1.2]])pull(A,clamp(x+i,1,41),26-clamp(z+j,1,25),1.35)}
 // is there water on it yet
-const rvWet=()=>teams.some(q=>q.line&&q.wet>1&&(q.o?.k==='attack'||q.o?.k==='xfire'));
+const rvWet=()=>teams.some(q=>q.line&&q.wet>1&&(q.o?.k==='attack'||q.o?.k==='xfire'||q.o?.k==='ob'));
 const rvTxt={0:'Going to the roof',1:'Throwing the ladder',2:'Climbing to the roof',3:'Crossing the roof',4:'Cutting the roof',5:'Opening the hole',6:'Coming off the roof',7:'Climbing down'};
 function rvQuit(t,why,p=3){rvQuit0(t);if(why){say(`${t.n}: ${why}`,'',0,p);t.wh=why[0].toUpperCase()+why.slice(1)}}
 function rvQuit0(t){const o=t.o;t.vented=true;crewSaw=false;for(const m of t.men){m.rw=null;m.an=null;m.nt=false;m.busy=false}if(o.l)o.l.crew=null;

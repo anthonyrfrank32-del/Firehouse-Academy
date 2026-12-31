@@ -16,6 +16,7 @@ const sbMark=()=>{if(OWN&&OW.ph==='quiet'&&!OW.self){OW.self=.01;OW.veh=false}};
 function sbOther(o,d,h){if(!OWN||OW.menu||crewOn||tool==='look')return null;const n=inAt(o,d);if(n&&n.t<Math.min(h&&!h.ex&&!h.ground&&!h.tr&&!h.ev?h.t:1e9,flAt(o,d)<0?1e9:flAt.t))return n;return!OW.rdy&&OW.ph==='quiet'&&h&&(h.a||h.g)&&CALLQ?{q:CALLQ,i:Math.max(0,flCur()),again:1}:null}
 function sbGo(n){const q=n.q,nm=KTY[WL_[q.id][0]].n;if(n.st)return say(`${nm} is yours. The tools work on every other building.`,'',0,2);
   if(OW.ph==='back')return say('Crews are still picking up. Try again when they are back in service.','',0,3);
+  {const b=OBL.find(b=>b.q===q);if(b&&obTool(b))return}
   if(OW.ph!=='quiet'){if(tool==='flare'){const e=[...EV,...expo].find(e=>e.g&&e.g.kit===q);if(e){if(e.p){for(const p of e.p.slice(0,2)){p.T=330;p.W=0;p.F=.4}exDirty=true}else evIgnite(e);return say(`Ignited the ${nm.toLowerCase()}.`,'',0,2)}}return say(`A call is running, so the tools stay on the building in this call. ${tool==='flare'?'That one is too far away to light.':'Ignite also works on the ones next to it.'}`,'',0,4)}
   if(sbBusy()&&!n.again)return say(`Something is still burning at ${wname(WAD[OWA])}. Finish that one first.`,'',0,4);
   let i=q.adr;if(i==null){i=wNear(q);if(i<0)return say('No road close enough to that one. Pick another building.','',0,3);if(tool!=='flare')return say(`That ${nm.toLowerCase()} only takes Ignite. Use the other tools on a building with an address.`,'',0,4);try{sessionStorage.setItem('bsfl_kb',q.bi)}catch{}return wForce('out',i)}
