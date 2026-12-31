@@ -4,7 +4,7 @@
    flame leaving the house, melt, light, and can be protected with water.
    ===================================================================== */
 const SITE={area:'suburb',homes:'mixed',woods:'some',clim:'temp'};
-const siteB=boxBuf(small_?140000:185000),exB=boxBuf(26000),actB=boxBuf(small_?2050000:2560000),G0=-.75;
+const siteB=boxBuf(small_?140000:185000),exB=boxBuf(26000),/* the trucks, cars, people and tools are the same in every building, so they are made once per visit */MKP=GPU.kept.has('mesh'),actB=(GPU.hold++,(b=>(GPU.hold--,b))(GPU.kept.get('act')||boxBuf(small_?2050000:2560000))),G0=-.75;
 const AREA={academy:{z:93,h:13,k:1,cars:2,v:28,ppl:0,lane:5.6},rural:{z:90,h:10,k:0,cars:2,v:58,ppl:2,lane:5},suburb:{z:93,h:13,k:1,cars:4,v:35,ppl:6,lane:5.6},city:{z:88,h:18,k:2,cars:9,v:28,ppl:14,lane:5.4},lake:{z:88,h:10,k:0,cars:2,v:34,ppl:4,lane:5}};
 let ROAD=AREA.suburb,runs=[],sun_=[],expo=[],ntr=[],lamps=[],cars=[],folk=[],exDirty=true,exT=0,siteKey='';const extF=[];
 let sd=7;const Rn=(a=1,b=0)=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return b+sd/4294967296*(a-b)},pk=l=>l[Rn()*l.length|0];
@@ -162,9 +162,9 @@ function castSite(o,d,max){let b=null;if(!site)return b;if(OWN&&EV.length){b=evC
 function lightSite(h){if(h.ev){h.ev.T=700;h.ev.W=0;return say(h.ev.B.n+' lit.')}if(h.tr){h.tr.T=320;h.tr.W=0;return say('Tree lit.')}const e=h.ex,p=e.p.reduce((a,q)=>Math.hypot(q.z-h.p[2],q.y-h.p[1])<Math.hypot(a.z-h.p[2],a.y-h.p[1])?q:a);p.T=330;p.W=0;p.F=.4;exDirty=true;say(`Ignited the ${nmE(e)}.`)}
 
 /* ---------- traffic and people ---------- */
-const MESH={},POSE={},CARD={};let DPT=0,dpL=0; // how far a rig or car is tipped by the grade it is on
+const MESH=MKP?{...GPU.kept.get('mesh')}:{},POSE=MKP?GPU.kept.get('pose'):{},CARD=MKP?GPU.kept.get('card'):{};let DPT=0,dpL=0; // how far a rig or car is tipped by the grade it is on
 
-{const b=actB,put=(n,f)=>{const n0=b.n;f();MESH[n]=[n0,b.n-n0]},dkg=Hx('#12171a'),tire=Hx('#17171a'),rim=Hx('#9da3a7'),wh=(x,z,r=1.08,w=.7)=>{for(const s of[-1,1]){MT=MATS.rubber;cyl(b,[s*x-s*w/2,r,z],[s*x+s*w/2,r,z],r,r,tire,0,0,0,14);MT=MATS.metal;cyl(b,[s*x+s*.1,r,z],[s*x+s*(w/2+.03),r,z],r*.6,r*.55,rim,0,0,0,10)}MT=0},pf=(x,p,cl,m,tk=.16)=>{MT=MATS[m];prof(b,-x,x,p,cl,0,0,0,tk);MT=0},
+{const b=actB,put=(n,f)=>{if(MKP)return;const n0=b.n;f();MESH[n]=[n0,b.n-n0]},dkg=Hx('#12171a'),tire=Hx('#17171a'),rim=Hx('#9da3a7'),wh=(x,z,r=1.08,w=.7)=>{for(const s of[-1,1]){MT=MATS.rubber;cyl(b,[s*x-s*w/2,r,z],[s*x+s*w/2,r,z],r,r,tire,0,0,0,14);MT=MATS.metal;cyl(b,[s*x+s*.1,r,z],[s*x+s*(w/2+.03),r,z],r*.6,r*.55,rim,0,0,0,10)}MT=0},pf=(x,p,cl,m,tk=.16)=>{MT=MATS[m];prof(b,-x,x,p,cl,0,0,0,tk);MT=0},
   lt=(x,y,zf,zb)=>{for(const s of[-1,1]){MT=MATS.glass;RR=.08;obb(b,[s*x,y,zf],[.5,0,0],[0,.22,0],[0,0,.12],Hx('#f3f5f2'));obb(b,[s*x,y+.1,zb],[.42,0,0],[0,.24,0],[0,0,.1],Hx('#a11f18'));RR=0}MT=0},bb=(x,y,z,X,Y,Z,cl,m='paint',r=0)=>{MT=MATS[m];RR=r;obb(b,[x,y,z],[X,0,0],[0,Y,0],[0,0,Z],cl);RR=0;MT=0};
   put('tractor',()=>{bb(0,4.4,2.6,1.2,1.3,3.4,Ta_,'metal',.2);bb(0,2.9,0,1,.7,5.4,Hx('#26282a'));bb(0,7.2,-2.2,2,2.2,1.9,dkg,'glass',.1);bb(0,9.5,-2.2,2.3,.2,2.2,Ta_,'metal',.1);for(const s of[-1,1])bb(s*2,7.2,-4,.1,2.2,.1,Hx('#1b1c1d'));wh(3.1,-2.6,2.9,1.5);wh(2.2,4.6,1.6,.9);MT=MATS.metal;cyl(b,[.8,5.6,4],[.8,8.4,4],.14,.14,Hx('#26282a'),0,0,0,8);MT=0});
   // people: eight walking frames, standing, and standing with a phone up
@@ -175,7 +175,7 @@ const MESH={},POSE={},CARD={};let DPT=0,dpL=0; // how far a rig or car is tipped
   for(let k=0;k<8;k++)put('w'+k,()=>man('w',k));put('s',()=>man('s'));put('p',()=>man('p'));
   put('coat',()=>{MT=MATS.cloth;cyl(b,[0,2.5,0],[0,4.95,0],.74,.62,Ta_,0,14,0,12);ellA(b,0,4.86,0,.78,.36,.5,Ta_,'cloth',0,14);ellA(b,0,5.98,-.02,.37,.32,.42,Tb_,'cloth',0,10);MT=0});
   put('umb',()=>{MT=MATS.metal;cyl(b,[.35,3.9,.75],[.2,7.4,.35],.03,.03,Hx('#2a2c2e'),0,0,0,5);MT=MATS.cloth;cyl(b,[.2,6.85,.35],[.2,7.6,.35],2,.1,Tb_,0,0,0,12);MT=0});
-  upBox(b)}
+  if(!MKP)upBox(b)}
 const PAINT=['#c9cbc9','#17191c','#6b7075','#8f1f1b','#25456b','#e6e5e0','#3a4a3d','#a8a08c','#2f3338','#7d2f22','#46617a'],SHIRT=['#7b2f2b','#2f4a63','#c7c3b8','#3d5a46','#1f2124','#8a7a4e','#6a7480','#b4552e','#d8d6cf','#4a3a58'],PANT=['#23262b','#33415a','#5b5348','#1a1b1d','#6b6455'],SKIN=['#e3b896','#c98f6a','#8d5a3c','#5e3b28','#f0cbad'];
 const pick_=l=>Hx(l[Math.random()*l.length|0]);
 function newCar(q,at0){const a=SITE.area,r_=Math.random();q.t=a==='rural'?(r_<.55?'pickup':r_<.75?'suv':r_<.9?'sedan':'tractor'):a==='city'?(r_<.40?'sedan':r_<.66?'suv':r_<.8?'van':r_<.9?'bus':'truck'):(r_<.44?'sedan':r_<.8?'suv':r_<.92?'pickup':'van');q.c=q.t==='tractor'?Hx('#2f6b34'):q.t==='bus'?Hx('#2e5f8c'):q.t==='van'||q.t==='truck'?Hx(Math.random()<.6?'#e6e5e0':'#7a5a3a'):pick_(PAINT);q.d=rigs.length?1:Math.random()<.5?1:-1;q.pl=0;q.L={bus:20,truck:12,van:9.3,pickup:9.2,tractor:7}[q.t]||7.6;q.f=rnd(1.12,.88)*(q.t==='tractor'?.34:1);q.x=at0?rnd(300,-260):q.d>0?-300-rnd(260):340+rnd(260);q.v=ROAD.v*q.f;q.hold=0;return q}

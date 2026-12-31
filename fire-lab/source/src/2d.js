@@ -2,6 +2,6 @@ SET=setRead(BT);let TY=SET.ty,RK=SET.rf;const HOUSE=(H=>{if(WAX){if(WAX.w!==unde
 const gf=v=>{const s=Math.abs(v)<1e-5?'0':String(+(+v).toFixed(6));return s.includes('.')?s:s+'.'},RYG=z=>FLAT?gf(RFH):`(${FH}.+min(${z},26.-${z})*.5)`;
 let rfK=FLAT?RK==='bow'?'bow':'bar':'';const AT='the '+RN[5].toLowerCase();
 // a different building means a different grid of walls, so the page starts over with it
-function goBld(k,then,set){if(set)setSave(k,set);try{sessionStorage.setItem('bsfl_b',k);sessionStorage.setItem('bsfl_then',then||'calls');sessionStorage.setItem('bsfl_wx','')}catch{}try{location.hash='b='+k+'&t='+(then||'calls')}catch{}__E.again({k,then:then||'calls'})}
+function goBld(k,then,set,fast){if(set)setSave(k,set);try{sessionStorage.setItem('bsfl_b',k);sessionStorage.setItem('bsfl_then',then||'calls');sessionStorage.setItem('bsfl_wx','')}catch{}try{location.hash='b='+k+'&t='+(then||'calls')}catch{}__E.again({k,then:then||'calls',fast:fast?1:0})}
 // where the overhead door hangs, and how wide it is
 const GDX=KF&&HOUSE.gdoor?HOUSE.gdoor.u0:2,GDW=KF&&HOUSE.gdoor?Math.max(4,Math.round(HOUSE.gdoor.u1-HOUSE.gdoor.u0)):9,GDC=GDX+GDW/2;

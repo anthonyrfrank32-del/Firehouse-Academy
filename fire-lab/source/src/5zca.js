@@ -3,7 +3,7 @@
    tools, detectors, hazmat suits, decon, drums, the stretcher and the
    rest of what comes off the rigs.
    ===================================================================== */
-{const b={d:F32(42000*BST),n:0},base=actB.n,put=(n,f)=>{const n0=b.n;MT=0;RR=0;f();MT=0;RR=0;MESH[n]=[base+n0,b.n-n0]},hx=c=>typeof c==='string'?Hx(c):c;
+if(!MKP){const b={d:F32(42000*BST),n:0},base=actB.n,put=(n,f)=>{const n0=b.n;MT=0;RR=0;f();MT=0;RR=0;MESH[n]=[base+n0,b.n-n0]},hx=c=>typeof c==='string'?Hx(c):c;
 const S5=[];{const p=(i,j)=>{const x=i/6*6.2832,y=j/4*3.14159;return[Math.cos(x)*Math.sin(y),Math.cos(y),Math.sin(x)*Math.sin(y)]};for(let i=0;i<6;i++)for(let j=0;j<4;j++){if(j)S5.push(p(i,j),p(i+1,j+1),p(i+1,j));if(j<3)S5.push(p(i,j),p(i,j+1),p(i+1,j+1))}}
 const el=(x,y,z,rx,ry,rz,c,m='cloth')=>{c=hx(c);for(const q of S5){const n=[q[0]/rx,q[1]/ry,q[2]/rz],l=1/Math.hypot(...n);vput(b,x+q[0]*rx,y+q[1]*ry,z+q[2]*rz,n[0]*l,n[1]*l,n[2]*l,c,0,0,2*(MATS[m]||0))}},
  lg=(A,B,r0,r1,c,m='metal',n=6)=>{MT=MATS[m]||0;cyl(b,A,B,r0,r1,hx(c),0,0,0,n);MT=0},
@@ -68,3 +68,4 @@ put('lumb',()=>{for(let k=0;k<6;k++){const a=k*.52-1.3,C=Math.cos(a),S=Math.sin(
 put('sofa',()=>{bb(0,.75,0,3.2,.5,1.3,'#5d6a58','cloth',.12);bb(0,1.7,-1.1,3.2,.9,.35,'#5d6a58','cloth',.12);for(const s of[-1,1])bb(s*3.0,1.2,0,.35,.75,1.3,'#546150','cloth',.12)});
 put('dumb',()=>{bb(0,.5,0,1.1,.5,1.1,'#2f3336','metal',.05);lg([0,1,0],[0,1.25,0],1.1,.9,'#6d7376','metal',10);MT=MATS.emit;MT=0});
 if(base+b.n>actB.cap)console.warn('scene gear does not fit',base,b.n,actB.cap);if(b.ov)console.warn('scene gear overflow',b.n);gl.bindBuffer(gl.ARRAY_BUFFER,actB.vb);gl.bufferSubData(gl.ARRAY_BUFFER,base*BST*4,b.d,0,b.n*BST);actB.n+=b.n}
+if(!MKP){GPU.kept.set('act',actB);GPU.kept.set('mesh',{...MESH});GPU.kept.set('pose',POSE);GPU.kept.set('card',CARD)}

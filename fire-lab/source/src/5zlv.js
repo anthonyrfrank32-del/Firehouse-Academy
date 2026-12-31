@@ -1,7 +1,7 @@
 /* =====================================================================
    THE LIVING WORLD, PART 2: PEOPLE, ANIMALS AND TRAFFIC. The shapes.
    ===================================================================== */
-{const b={d:F32((small_?150000:150000)*BST),n:0},base=actB.n,put=(n,f)=>{const n0=b.n;MT=0;RR=0;f();MT=0;RR=0;MESH[n]=[base+n0,b.n-n0]};
+if(!MKP){const b={d:F32((small_?150000:150000)*BST),n:0},base=actB.n,put=(n,f)=>{const n0=b.n;MT=0;RR=0;f();MT=0;RR=0;MESH[n]=[base+n0,b.n-n0]};
 const T6=[];{const p=(i,j)=>{const x=i/6*6.2832,y=j/4*3.14159;return[Math.cos(x)*Math.sin(y),Math.cos(y),Math.sin(x)*Math.sin(y)]};for(let i=0;i<6;i++)for(let j=0;j<4;j++){if(j)T6.push(p(i,j),p(i+1,j+1),p(i+1,j));if(j<3)T6.push(p(i,j),p(i,j+1),p(i+1,j+1))}}
 let K=1,Y0=0;const hx=c=>typeof c==='string'?Hx(c):c,
  el=(x,y,z,rx,ry,rz,c,m='cloth')=>{c=hx(c);for(const q of T6){const n=[q[0]/rx,q[1]/ry,q[2]/rz],l=1/Math.hypot(...n);vput(b,(x+q[0]*rx)*K,(y+q[1]*ry)*K+Y0,(z+q[2]*rz)*K,n[0]*l,n[1]*l,n[2]*l,c,0,0,2*(MATS[m]||0))}},

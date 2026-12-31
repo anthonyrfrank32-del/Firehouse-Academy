@@ -6,7 +6,7 @@
    level with the simulation, and the map turns around it to fit.
    ===================================================================== */
 const sm3=(a,b,x)=>{const t=x<=a?0:x>=b?1:(x-a)/(b-a);return t*t*(3-2*t)};
-function wF0(x,z){let X=x,Z=z;
+function wF1(x,z){let X=x,Z=z;
   {const dx=x-2950,dz=z-800,r=Math.hypot(dx,dz*1.2);if(r<2500){const a=-.165*(1-sm3(850,2500,r)),c=Math.cos(a),s=Math.sin(a);X=2950+dx*c-dz*s;Z=800+dx*s+dz*c}}
   const n=1-sm3(2000,2500,z),E=sm3(4500,5500,x)*n,W=(1-sm3(1700,2500,x))*n;
   if(E){const q=(x-4500)/560,p=z/360+.4;Z+=E*(52*Math.sin(q)+20*Math.sin(q*2.3+1));X+=E*(40*Math.sin(p)+14*Math.sin(p*2.1+x/1900))}
@@ -18,6 +18,11 @@ function wF0(x,z){let X=x,Z=z;
   // the park roads bend more, except by the freeway
   const r2=sm3(6790,7220,z)*sm3(320,660,Math.abs(x-5120));if(r2>0){Z+=r2*38*Math.sin(x/205+z/700+.6);X+=r2*40*Math.sin(z/190+x/900+.3)}
   return[X,Z]}
+/* the bend is worked out once, on a net of 32 foot squares that is kept for the whole visit, and read back with a smooth curve
+   between the knots. That is several times quicker than the sums, and this gets asked half a million times while the map is laid out */
+const WN_K=32,WNx=-1600,WNz=-1600,WNw=Math.ceil((WXM+3200)/32)+4,WNh=Math.ceil((WZM+3200)/32)+4,WNT=(()=>{let t=__E.keep.get('bend');if(!t){t=new Float64Array(WNw*WNh*2);for(let j=0,k=0;j<WNh;j++)for(let i=0;i<WNw;i++){const x=WNx+i*32,z=WNz+j*32,p=wF1(x,z);t[k++]=p[0]-x;t[k++]=p[1]-z}__E.keep.set('bend',t)}return t})();
+function wF0(x,z){const u=(x-WNx)/32,v=(z-WNz)/32,i=Math.floor(u),j=Math.floor(v);if(i<1||j<1||i>WNw-3||j>WNh-3)return wF1(x,z);const f=u-i,g=v-j,f2=f*f,f3=f2*f,g2=g*g,g3=g2*g,a0=(-f3+2*f2-f)*.5,a1=(3*f3-5*f2+2)*.5,a2=(-3*f3+4*f2+f)*.5,a3=(f3-f2)*.5,b0=(-g3+2*g2-g)*.5,b1=(3*g3-5*g2+2)*.5,b2=(-3*g3+4*g2+g)*.5,b3=(g3-g2)*.5,T=WNT,w=WNw*2;let k=((j-1)*WNw+i-1)*2,X=0,Z=0;
+  X+=b0*(a0*T[k]+a1*T[k+2]+a2*T[k+4]+a3*T[k+6]);Z+=b0*(a0*T[k+1]+a1*T[k+3]+a2*T[k+5]+a3*T[k+7]);k+=w;X+=b1*(a0*T[k]+a1*T[k+2]+a2*T[k+4]+a3*T[k+6]);Z+=b1*(a0*T[k+1]+a1*T[k+3]+a2*T[k+5]+a3*T[k+7]);k+=w;X+=b2*(a0*T[k]+a1*T[k+2]+a2*T[k+4]+a3*T[k+6]);Z+=b2*(a0*T[k+1]+a1*T[k+3]+a2*T[k+5]+a3*T[k+7]);k+=w;X+=b3*(a0*T[k]+a1*T[k+2]+a2*T[k+4]+a3*T[k+6]);Z+=b3*(a0*T[k+1]+a1*T[k+3]+a2*T[k+5]+a3*T[k+7]);return[x+X,z+Z]}
 let wLoc=null;
 function wF(x,z){const p=wF0(x,z),L=wLoc;if(!L)return p;const dx=p[0]-L.X,dz=p[1]-L.Z,X=L.X+dx*L.c-dz*L.s,Z=L.Z+dx*L.s+dz*L.c,b=L.b,e=Math.hypot(Math.max(b[0]-x,0,x-b[1]),Math.max(b[2]-z,0,z-b[3]));if(e>=640)return[X,Z];const k=1-sm3(0,640,e);return[X+(L.X+L.g*(x-L.x)-X)*k,Z+(L.Z+L.g*(z-L.z)-Z)*k]}
 // back from the map to the plan

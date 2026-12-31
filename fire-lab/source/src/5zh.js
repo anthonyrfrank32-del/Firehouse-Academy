@@ -143,7 +143,7 @@ function wLights(M,D){wLL.length=0;const wire=(A,B)=>{obx(D,[A[0],A[2]],[B[0],B[
         const y=p[1]-1;b(-.62,.62,y-4,y,-.45,.45,'#16181a');b(-.08,.08,y,y+1.2,-.1,.1,'#1d2022');['#4a1512','#4a3a12','#123d24'].forEach((cl,j)=>{const R=(a,f,y)=>[p[0]+a*co+f*s,y,p[2]-a*s+f*co],Y=y-.75-j*1.28;q4(D,R(-.42,.49,Y-.42),R(.42,.49,Y-.42),R(.42,.49,Y+.42),R(-.42,.49,Y+.42),[s,0,co],cl,'paint');q4(D,R(-.55,.45,Y+.5),R(-.55,1.1,Y+.4),R(.55,1.1,Y+.4),R(.55,.45,Y+.5),[0,1,0],'#101214','paint')});
         wLL.push({x:p[0],y:y-.75,z:p[2],a:yw,c:g.c,r:g.r,ew:!!dx})}}}}
 /* the lamps that are lit, and the freeway trucks */
-{const b={d:F32(30000*BST),n:0},base=actB.n,put=(n,f)=>{const n0=b.n;f();MESH[n]=[base+n0,b.n-n0]},lamp=(n,c)=>put(n,()=>{MT=MATS.emit;obb(b,[0,0,.6],[.54,0,0],[0,.54,0],[0,0,.05],c);MT=0});lamp('sg0',[1.5,.12,.06]);lamp('sg1',[1.4,.85,.06]);lamp('sg2',[.08,1.4,.55]);
+if(!MKP){const b={d:F32(30000*BST),n:0},base=actB.n,put=(n,f)=>{const n0=b.n;f();MESH[n]=[base+n0,b.n-n0]},lamp=(n,c)=>put(n,()=>{MT=MATS.emit;obb(b,[0,0,.6],[.54,0,0],[0,.54,0],[0,0,.05],c);MT=0});lamp('sg0',[1.5,.12,.06]);lamp('sg1',[1.4,.85,.06]);lamp('sg2',[.08,1.4,.55]);
  const dk=Hx('#12171a'),tire=Hx('#17171a'),rim=Hx('#9da3a7'),wh=(x,z)=>{for(const s of[-1,1]){MT=MATS.rubber;cyl(b,[s*x-s*.9,1.65,z],[s*x+s*.4,1.65,z],1.65,1.65,tire,0,0,0,12);MT=MATS.metal;cyl(b,[s*x+s*.4,1.65,z],[s*x+s*.45,1.65,z],.9,.85,rim,0,0,0,8)}MT=0},bb=(x,y,z,X,Y,Z,c,m='paint')=>{MT=MATS[m];obb(b,[x,y,z],[X,0,0],[0,Y,0],[0,0,Z],c);MT=0};
  // what shows at night: head and tail lights for everything on the road, and the lit strip on a rig
  gl.bindBuffer(gl.ARRAY_BUFFER,actB.vb);gl.bufferSubData(gl.ARRAY_BUFFER,base*BST*4,b.d,0,b.n*BST);actB.n+=b.n;if(b.ov)console.warn('road lamps full')}

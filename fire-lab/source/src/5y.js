@@ -19,7 +19,7 @@ const vNear=(v,l)=>{let b=null,bs=1e9;for(const k in VPART){if(k==='pool'&&v.pt.
 const vehHot=()=>VH.some(v=>!v.in_&&(v.lit||Object.values(v.pt).some(p=>p.F>.03))),vOut=()=>VH.find(v=>!v.in_);
 /* where a car is parked for each building */
 let vkCall=0;const VSPOT=(()=>{const h=HOUSE;if(KF){const D=DRV0[KF.look];return D?[20+D[0],Math.max(38,26-D[2]+9),0]:[20+Math.min(KF.W/2+14,64),26+KWP.zi-12,Math.PI/2]}if(HM)return[6.6,42,0];if(BT==='burn')return[-34,20,0];if(BT==='barn'||h.cat==='Rural')return[52,40,.25];if(h.cat==='Homes'||h.cat==='Vacant')return[49.5,34,0];return[30.4,43.5,Math.PI]})();
-function vehReset(){for(const v of VH)vhGone(v);VH.length=0;const n=o=>o.d.n==='Car';for(const o of objs)if(n(o)){o.hideV=true;vehAdd(o.x+2.85,o.z+7.1,0,{in_:o,y:o.y})}const[x,z,w_]=VSPOT;if(!KF||DRV0[KF.look]||vkCall)vehAdd(x,z,w_,{y:gy(x,z)+.02,bt:['sedan','suv','pickup','sedan','mini','suv'][Math.abs((x*13+z*7+(OWN?OWA*5:3))|0)%6]});vHrr=0;VMG.up=0;objDirty=true}
+function vehReset(){for(const v of VH)vhGone(v);VH.length=0;const n=o=>o.d.n==='Car';for(const o of objs)if(n(o)){o.hideV=true;vehAdd(o.x+2.85,o.z+7.1,0,{in_:o,y:o.y})}const[x,z,w_]=VSPOT;if(!KF||DRV0[KF.look]&&KF.look!=='dgarg'||vkCall)vehAdd(x,z,w_,{y:gy(x,z)+.02,bt:['sedan','suv','pickup','sedan','mini','suv'][Math.abs((x*13+z*7+(OWN?OWA*5:3))|0)%6]});vHrr=0;VMG.up=0;objDirty=true}
 function vLight(v,k,h=560){const p=v.pt[k];p.T=Math.max(p.T,h);p.F=Math.max(p.F,.25);p.W=0;v.lit=true}
 function vSay(v,k,t,p=3){if(v.said[k])return;v.said[k]=1;say(t,'',0,p)}
 const vBit=(v,l,vel,c,a,b_,c2,m='metal')=>{const w_=vW(v,l);bitOf(...w_,vel,c,a,b_,c2,m)};
