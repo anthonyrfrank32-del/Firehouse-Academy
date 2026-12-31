@@ -1,7 +1,11 @@
 
 /* ---------- WebGL ---------- */
-const cv=$('view'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
-if(!gl){document.body.classList.remove('intro');$('nogl').hidden=false;throw Error('no webgl2')}
+const cv=$('view');let glWhy='';cv.addEventListener('webglcontextcreationerror',e=>{glWhy=e.statusMessage||''});
+const gl=cv.getContext('webgl2',{antialias:false,alpha:false,...(__E.tryN?{}:{powerPreference:'high-performance'})});
+if(!gl){document.body.classList.remove('intro');throw Error('no webgl2. '+glWhy)}
+/* Windows browsers draw through Direct3D. The big programs there can keep the graphics driver busy for minutes, and while it is busy nothing shows on the screen.
+   So on those the game starts with the simple stand-ins, and only changes over to the big ones on its own when they have worked on this computer before */
+const RND=(()=>{try{const x=gl.getExtension('WEBGL_debug_renderer_info');return String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)||'')}catch{return''}})(),HOLD=/direct3d|d3d\d/i.test(RND)||__E.lite>0||__E.hold;__E.card=RND;
 const HF=!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float')),ANI=gl.getExtension('EXT_texture_filter_anisotropic');
 const HD=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;precision highp sampler3D;precision highp sampler2DShadow;
@@ -22,7 +26,7 @@ function pUse(c){if(c.e===__E.n)return c;c.e=__E.n;const g=c.g,was=gl.getParamet
   if(c.U.uAd)gl.uniform4fv(c.U.uAd,ADV);gl.useProgram(was);return c}
 function prog(vs,fs,lt){const o={vs,fs,c:null,l:null,q:null,get g(){return pUse(this.q||(this.q=this.c||(this.c=pMake(vs,fs)))).g},get U(){this.g;return this.q.U}};if(lt&&PSX&&!GPU.pc.get(vs+'\n//|\n'+fs)?.U)o.l=pMake(lt[0]||vs,lt[1]);else o.c=pMake(vs,fs);PRG.push(o);return o}
 // called at the top of a frame, so nothing changes in the middle of one
-let pLite=[],pLt=0;const pReal=[];function pSwap(){if(!pLite.length||(pLt=(pLt+1)%4))return;pLite=pLite.filter(o=>{if(!pDone(o.c))return true;o.q=o.c;o.l=null;for(const f of pReal)f(o);return false})}
+let pLite=[],pLt=0,pHold=[];const pReal=[];function pSwap(){if(!pLite.length||(pLt=(pLt+1)%4))return;pLite=pLite.filter(o=>{if(!pDone(o.c))return true;o.q=o.c;o.l=null;for(const f of pReal)f(o);return false})}
 const tex=(t,f,w=gl.CLAMP_TO_EDGE)=>{const x=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(t,x);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(t,k,f);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R])gl.texParameteri(t,k,w);return x};
 const mips=()=>{gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(ANI)gl.texParameterf(gl.TEXTURE_2D,ANI.TEXTURE_MAX_ANISOTROPY_EXT,8)};
 const none=gl.createVertexArray(),bind=(n,t,x)=>{gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(t,x)};
@@ -582,7 +586,7 @@ void main(){ivec2 P=ivec2(gl_FragCoord.xy),S=textureSize(uC,0)-1;vec3 c=texelFet
  o=vec4(c,1.);}`);
 // the driver works through all of them at the same time while the loading screen keeps moving. The small ones have to be there; for the big ones it is worth a short wait and no more
 {const cp=o=>o.l||o.c;if(PSX){const t0=performance.now(),nt=()=>new Promise(r=>setTimeout(r,20));let k=-1;const wait=async(L_,ms)=>{for(;;){const n=L_.filter(pDone).length,t=performance.now()-t0;if(n>=L_.length||gl.isContextLost()||t>ms)return n>=L_.length;if(t>2500&&n!==k){k=n;__E.say(`Getting the graphics ready, ${n} of ${L_.length}. This is only slow the first time`)}await nt()}};
-  const A=PRG.map(cp);if(!A.every(pDone))await wait(A,90000);const B=PRG.filter(o=>o.l);if(B.length){for(const o of B){o.q=o.l;o.c=pMake(o.vs,o.fs)}await wait(B.map(o=>o.c),performance.now()-t0+2600);pLite=B.filter(o=>{if(!pDone(o.c))return true;o.q=o.c;o.l=null;return false});if(pLite.length)console.info('big programs still being put together: '+pLite.length)}}
+  const A=PRG.map(cp);if(!A.every(pDone))await wait(A,90000);const B=PRG.filter(o=>o.l);if(B.length&&HOLD){for(const o of B){o.q=o.l;o.c=null}pHold=B}else if(B.length){for(const o of B){o.q=o.l;o.c=pMake(o.vs,o.fs)}await wait(B.map(o=>o.c),performance.now()-t0+2600);pLite=B.filter(o=>{if(!pDone(o.c))return true;o.q=o.c;o.l=null;return false});if(pLite.length)console.info('big programs still being put together: '+pLite.length)}}
  else{let i=0;for(const o of PRG){if(!o.c.U){__E.say(`Getting the graphics ready, ${++i} of ${PRG.length}. This is only slow the first time`);await __E.tick()}o.g}}}
 const vTex=tex(gl.TEXTURE_3D,gl.LINEAR),vBuf=new Uint8Array(PN*4);gl.texImage3D(gl.TEXTURE_3D,0,gl.RGBA8,PX,PZ,PY,0,gl.RGBA,gl.UNSIGNED_BYTE,vBuf);
 const lTex=tex(gl.TEXTURE_3D,gl.LINEAR),lBuf=new Uint8Array(PN*4).fill(128);gl.texImage3D(gl.TEXTURE_3D,0,gl.RGBA8,PX,PZ,PY,0,gl.RGBA,gl.UNSIGNED_BYTE,lBuf);
