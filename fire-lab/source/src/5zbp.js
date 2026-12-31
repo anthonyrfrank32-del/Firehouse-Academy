@@ -3,7 +3,7 @@
    dumpster, a tree, a bush, a fence or a patch of grass. The call goes to
    the closest address, and the fire starts in the thing you picked.
    ===================================================================== */
-let bpAt=null;
+let bpCm=null;
 const BPT={rof:'Dumpster fire',tcn:'Trash fire',bag:'Trash fire',cbd:'Trash fire',shd:'Shed fire',wpl:'Wood pile fire',fwd:'Fence fire',fpk:'Fence fire',frl:'Fence fire',bsh:'Brush fire',hdg:'Brush fire',brn:'Brush fire',tgr:'Grass fire',cat:'Brush fire',pal:'Rubbish fire',hbl:'Hay fire',upl:'Pole fire',lgf:'Brush fire',sap:'Tree fire',lpl:'Leaf fire',flw:'Mulch fire',gdn:'Brush fire'},bpA=n=>{const l=n==='Dog house'?'dog house':n.toLowerCase();return/s$/.test(l)&&!/(ss|bus)$/.test(l)?l:(/^[aeio]/.test(l)?'an ':'a ')+l},
  bpBr=q=>{const p=q.id[1]==='p',b=q.id[0]==='b';return{n:b?'Bushes':p?'Pine tree':'Tree',r:b?2.6:p?6:9,h:b?3.4:p?36:32,t:!b}};
 // how well the ground burns at a spot on the plan: 0 is pavement, water or bare dirt
@@ -22,7 +22,7 @@ function bpNear(X,Z){let b=-1,bd=1e9;for(const h of WI){if(h.adr==null)continue;
 function bpTap(o,d,tb){const G=bpGround(o,d);if(!G)return null;const q=bpThing(o,d,G);let P=null,m=null;if(q&&q.t<tb+3){P={k:q.k,n:q.n,v:q.v,a:q.a,X:q.X,Z:q.Z,nm:q.nm,car:q.car?1:0};m={p:[q.x,q.y+.2,q.z],r:Math.max(3,q.r+1)}}else if(tb<1e8)return null;else{const v=grVal(G.g[0],G.g[1]);if(!(v>.15))return{n:'That will not burn',s:wWet(G.g[0],G.g[1])?'Water. Tap something else.':'Pavement and bare ground do not burn. Tap grass, a tree, a car, a building or anything else.'};P={k:'gr',n:'gr',X:G[0]+WO[0],Z:G[2]+WO[1],nm:v>.8?'Woods and brush':v>.6?'Tall grass':'Grass'};m={p:[G[0],G[1]+.2,G[2]],r:9}}
   /* kept as a place on the plan, because the ground is laid out fresh around every address */{const g=wG(P.X,P.Z);P.gx=g[0];P.gz=g[1];if(P.a!=null)P.a-=wYaw(g[0],g[1],0)}mark={...m,t:60};const i=bpNear(P.X,P.Z);return i<0?{n:P.nm,s:'Too far from any address for a crew to reach. Pick something closer to a road.'}:{i,bp:P,n:P.nm,s:'Near '+wname(WAD[i])}}
 // the pick, once that address is ready. Called by outPick after everything around it is listed
-function bpOut(){const P=BPQ;BPQ=null;{const p=wF(P.gx,P.gz);P.X=p[0];P.Z=p[1]}bpAt=[P.X-WO[0],P.Z-WO[1]];if(P.k==='gr'){const x=P.X-WO[0],z=P.Z-WO[1];return[['gr',P.nm==='Woods and brush'?'Brush fire':'Grass fire',P.nm==='Woods and brush'?'brush on fire in the woods. It is moving':'a grass fire. It is moving'],1,null,[x,z]]}
+function bpOut(){const P=BPQ;BPQ=null;{const p=wF(P.gx,P.gz);P.X=p[0];P.Z=p[1]}bpCm=[P.X-WO[0],P.Z-WO[1]];if(P.k==='gr'){const x=P.X-WO[0],z=P.Z-WO[1];return[['gr',P.nm==='Woods and brush'?'Brush fire':'Grass fire',P.nm==='Woods and brush'?'brush on fire in the woods. It is moving':'a grass fire. It is moving'],1,null,[x,z]]}
   const find=()=>{let b=null,m=12;for(const e of EV){if((e.M?.n||e.k)!==P.n)continue;const l=Math.hypot(e.X+WO[0]-P.X,e.Z+WO[1]-P.Z);if(l<m){m=l;b=e}}return b};let b=find();
   // small things are set out again around every address, so put the one that was picked back where it stood
   if(!b&&P.k==='lw'){const c=LWC.get(lwK_(P.X,P.Z)),id=P.n+'~'+(P.v||0);if(c?.[id]&&!Array.isArray(c[id]))c[id]=Array.from(c[id]);lwAdd(P.n,P.v||0,P.X,P.Z,wYaw(P.gx,P.gz,P.a||0),hilM(P.gx,P.gz));evBuild();b=find()}if(!b)return null;const c=b.B.car,n=b.B.n;return[[c?'car':P.n,c?'Vehicle fire':BPT[P.n]||(b.k==='wi'?n==='Bushes'?'Brush fire':'Tree fire':n+' fire'),bpA(n)+' on fire'],1,[b]]}
