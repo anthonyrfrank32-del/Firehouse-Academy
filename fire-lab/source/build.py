@@ -19,7 +19,7 @@ ORDER = """
 5zwd.js 5zfs.js 5zf.js 5zws.js 5zwa.js 5zkb.js 5zrv.js 5zat.js 5zfw.js 5zh.js 5zwh.js 5zpk.js 5zm.js 5zg.js 5zq.js 5zbp.js
 5zs.js 5zx.js 5zu.js 5zy.js 5zsn.js 5zst.js 5zvf.js 5zla.js 5zlv.js 5zlw.js 5zlp.js 5zpv.js 5zls.js 5zwc.js 5zsu.js 5zsv.js
 5zfe.js 5zxb.js 5zxj.js 5zpr.js 5zwf.js 5ztc.js 5zpl.js 5zrf.js 5zrx.js 5zin.js 5zkf.js 5zsb.js 5zsr.js 5zdg.js 5zfo.js 5zca.js 5zcb.js 5zcp.js 5zcc.js
-5zbk.js 5zcu.js 5zwt.js 5zmc.js 5zn.js 5zsw.js 6.js
+5zbk.js 5zcu.js 5zwt.js 5zmm.js 5zmc.js 5zn.js 5zsw.js 6.js
 """.split()
 
 missing = [f for f in ORDER if not (HERE / "src" / f).is_file()]
@@ -35,6 +35,7 @@ page = "".join(read(HERE / "src" / f) for f in ORDER) + "};__fgRun();\n</script>
 page = page.replace("%%loader%%", read(HERE / "src" / "0.js").strip())
 page = re.sub(r"%%snd:(\w+)%%", lambda m: b64(HERE / "snd" / (m[1] + ".mp3")), page)
 page = re.sub(r"%%img:(\w+)%%", lambda m: "data:image/jpeg;base64," + b64(HERE / "img" / (m[1] + ".jpg")), page)
+page = re.sub(r"%%webp:(\w+)%%", lambda m: "data:image/webp;base64," + b64(HERE / "img" / (m[1] + ".webp")), page)
 
 # With Node installed, catch typing mistakes before the file is written.
 node = shutil.which("node")

@@ -69,11 +69,11 @@ function obDrop(o,q,x,y,z){const l=obL(o,[x,y,z]),m=q.m;if(q.ev&&q.ev.obi===o){c
   const e=o.e,k=m/(1+Math.sqrt(e.B.fl)*.11);e.W=Math.min(1.3,e.W+.05*k);e.T*=1-Math.min(.5,.045*k);o.fx=Math.max(0,o.fx-.034*k);if(o.sl>=0)obWetC(o,l,m);return true}
 function obWetC(o,l,m){const k=l[1]>o.pl-.5?obRoofC(o,l[0],l[2]):-1;if(k>=0)for(const d of[0,1,-1,OBW,-OBW])if(o.c[k+d]>.05&&o.c[k+d]<1)o.c[k+d]=Math.max(.05,o.c[k+d]-.0006*m)}
 /* ---------- flame and smoke ---------- */
-function obFx(o,dt){if(!o.on)return;const wx_=Math.sin(windDir)*wind*.45,wz=-Math.cos(windDir)*wind*.45,hot=o.T>330,k=o.Q/(o.a*.0929*.4);
+function obFx(o,dt){if(o.cp?.length)o.cp=o.cp.filter(c=>simT-c[2]<.2).slice(-6);if(!o.on)return;const wx_=Math.sin(windDir)*wind*.45,wz=-Math.cos(windDir)*wind*.45,hot=o.T>330,k=o.Q/(o.a*.0929*.4);
   // the outside of the wall that caught
   if(o.fx>.04){const L=o.hf<2?o.W:o.D;for(let c=26*o.fx*dt*(L/20);c>0;c--)if(Math.random()<c){const u=L/2+(Math.random()-.5)*L*Math.min(1,.3+o.fx),p=obAt(o,o.hf,u,rnd(o.pl+1,.3),.3);puff(1,...p,rnd(1,-1)+wx_*.4,rnd(6,2.4),rnd(1,-1)+wz*.4,rnd(2.1,.9),rnd(1.2,.3),rnd(.95,.45),1,0,0,rnd(1,.7))}if(Math.random()<dt*4*o.fx){const p=obAt(o,o.hf,L*Math.random(),o.pl+1,.5);puff(0,...p,wx_*.6,rnd(9,5),wz*.6,rnd(2.2,1.1),rnd(4,2),rnd(7,4),.62,.6,0,0,.1)}}
   if(o.F>.012){// in the room
-    const s=o.seat,r=Math.sqrt(o.F)*Math.max(o.W,o.D)*.62;const sz_=.7+Math.min(1.15,.3*Math.sqrt(o.Q));for(let c=(5+Math.min(80,10*o.Q))*dt;c>0;c--)if(Math.random()<c){const a=Math.random()*6.283,R=r*Math.sqrt(Math.random()),x=clamp(s[0]+Math.cos(a)*R,.8,o.W-.8),z=clamp(s[1]+Math.sin(a)*R,.8,o.D-.8),p=obP(o,x,rnd(hot&&!o.cl?6.6:3.4,.2),z);puff(1,...p,rnd(.8,-.8),rnd(o.cl?7:3.6,1.2),rnd(.8,-.8),rnd(2.4,1)*sz_,rnd(.9,.2),rnd(.8,.35),1,0,0,rnd(1,.6))}
+    const s=o.seat,r=Math.sqrt(o.F)*Math.max(o.W,o.D)*.62;const sz_=.7+Math.min(1.15,.3*Math.sqrt(o.Q));for(let c=(5+Math.min(80,10*o.Q))*dt;c>0;c--)if(Math.random()<c){const a=Math.random()*6.283,R=r*Math.sqrt(Math.random()),x=clamp(s[0]+Math.cos(a)*R,.8,o.W-.8),z=clamp(s[1]+Math.sin(a)*R,.8,o.D-.8);if(o.cp?.some(c=>Math.hypot(c[0]-x,c[1]-z)<5))continue;const p=obP(o,x,rnd(hot&&!o.cl?6.6:3.4,.2),z);puff(1,...p,rnd(.8,-.8),rnd(o.cl?7:3.6,1.2),rnd(.8,-.8),rnd(2.4,1)*sz_,rnd(.9,.2),rnd(.8,.35),1,0,0,rnd(1,.6))}
     if(!o.cl&&Math.random()<dt*7*Math.min(1,o.T/300)){const p=obP(o,rnd(o.W-1,1),rnd(7.4,5),rnd(o.D-1,1));puff(0,...p,rnd(1,-1),rnd(.6,-.2),rnd(1,-1),rnd(2,1.2),rnd(1.4,.6),rnd(2.6,1.4),.42,.75,0,0,.2)}
 }
   if(o.T>70)for(const p of o.op){const A=obA(p);if(!A){// what leaks around a shut door
