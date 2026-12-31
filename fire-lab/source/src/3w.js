@@ -23,7 +23,7 @@ const wrpR=p=>{wrpM(p[0],p[1],p[2]);return[wX,wY,wZ]};
 // the top of the real roof, on a two foot grid
 let KRH=null;const krhAt=(X,Z)=>{const g=KRH,i=Math.floor((X-g.x)/2),j=Math.floor((Z-g.z)/2);return i<0||j<0||i>=g.w||j>=g.d?-99:g.h[j*g.w+i]};
 /* what the drawing code does with each corner it is given: 0 leaves it, 1 fits it to the building, 2 moves the whole thing by the same amount */
-let WMD=0,oX=0,oY=0,oZ=0,oA=1,oC=1;
+/* oT: tipped over or crushed, about the middle of its bottom, before it is put in its room */let oT=null;let WMD=0,oX=0,oY=0,oZ=0,oA=1,oC=1;
 // a piece of furniture keeps its place in its room: as close to each wall as it was, never through one
 function furnFit(a,c,e,f,y){const up=y>7.6,L=up?HOUSE.up||[]:HOUSE.rooms.filter(r=>!r.attic&&!r.bs),X=(a+c)/2,Z=(e+f)/2,r=X>0&&X<42&&Z>0&&Z<26&&y>-1?L.find(r=>X>=r.x0&&X<=r.x1&&Z>=r.z0&&Z<=r.z1)||{x0:0,x1:42,z0:0,z1:26}:null;wrp(X,up?Math.max(y,8.02):y,Z);const o={x:wX-X,y:wY-y,z:wZ-Z,a:1,c:1};if(!r)return o;
   const ax=(lo,hi,r0,r1,q0,q1)=>{const w=hi-lo,W=r1-r0,V=q1-q0-.5,k=V/W,n=Math.min(w,Math.max(w*k*1.2,Math.min(w,V*.45)),V),t=W-w>.05?clamp((lo-r0)/(W-w),0,1):.5,s=q0+.25+t*(V-n);return[s-lo*(n/w),n/w]},x=k=>KWP.xl+k*(KWP.xr-KWP.xl)/42,z=k=>KWP.zr+k*(KWP.zf-KWP.zr)/26;[o.x,o.a]=ax(a,c,r.x0,r.x1,x(r.x0),x(r.x1));[o.z,o.c]=ax(e,f,r.z0,r.z1,z(r.z0),z(r.z1));return o}

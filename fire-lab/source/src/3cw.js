@@ -54,7 +54,7 @@ function wsBreak(f,s,k){const q=f.q,A=wsAt(f,s);if(!q.ext){A.p[0]=clamp(A.p[0],.
   if(mas){for(let m=0;m<3*big;m++)bitOf(A.p[0]+rnd(1,-1),Math.max(.2,A.p[1]+rnd(.6,-.6)),A.p[2]+rnd(1,-1),v(),WSX().w==='brick'?m%4===3?'#a29a8d':wsTone(rnd(.86,.58)):['#a29a8d','#8f8c86','#b3aea2'][m%3],m%3?rnd(1.1,.6):rnd(2.4,1.3),m%3?.3:.45,m%3?rnd(.7,.35):rnd(1.7,.9),'stone')}
   else if(!q.ext&&Math.random()<.45){}else{const c=f.C[0].map(k=>k*(dk?.22:.92));bitOf(...A.p,v(),dk?'#221d1a':'#'+c.map(k=>Math.round(clamp(k,0,1)*255).toString(16).padStart(2,'0')).join(''),s.w*2,.12,s.h*2,WSX().w==='metal'?'metal':'wx');if(q.ext||Math.random()<.4)bitOf(A.p[0],A.p[1]+.2,A.p[2],v(),dk?'#2a231f':'#a8845a',.14,.3,rnd(6,3),'wx');if(big>1&&Math.random()<.5)bitOf(A.p[0]+rnd(.8,-.8),A.p[1]+.1,A.p[2]+rnd(.8,-.8),v(),dk?'#4a443d':'#cfcabf',rnd(1.8,.8),.06,rnd(1.6,.7),'stone')}
   if(s.t>200&&Math.random()<.6)for(let m=0;m<4;m++)spark(...A.p,rnd(5,-5),rnd(10,3),rnd(5,-5),[1,.7,.25],rnd(1.6,.6))}
-function wsLand(f){const q=f.q,a=q.a;q.st=3;bang(1.5,70);bang(1,180);shake=Math.max(shake,.7);const H=Math.min(q.v1,q.v0+9);
+function wsLand(f){const q=f.q,a=q.a;q.st=3;faSoon(.05);bang(1.5,70);bang(1,180);shake=Math.max(shake,.7);const H=Math.min(q.v1,q.v0+9);
   for(let k=0;k<(small_?10:22);k++){const u=rnd(q.u1,q.u0),o=rnd(H*1.15,0)*q.sg*(f.md?.4:1),p=wsXZ(q,u,o),fa=k&1;puff(0,p[0],rnd(2.5,.3),p[2],a.N[0]*q.sg*rnd(fa?15:7,1)+rnd(5,-5),rnd(fa?2:4.5,.3),a.N[2]*q.sg*rnd(fa?15:7,1)+rnd(5,-5),rnd(3,1.3),rnd(6,3),rnd(fa?10:7,4),.5,.12,0,0,.08)}
   if(q.ext&&typeof teams!=='undefined'&&teams.length&&simT-wsP>80){wsP=simT;later(1.2,()=>{for(let k=0;k<3;k++)setTimeout(()=>bang(.5,900),k*420)});later(7,()=>{if(teams.length)parCheck()})}
   // what falls in keeps burning, and buries what was there

@@ -12,7 +12,7 @@ function plateBit(k){const x=k*2+1,z=[6.5,8.7,13,17.3,19.5][Math.random()*5|0];b
 const FQ=()=>FRM[RK],FL=()=>({fs:FQ().fs,cn:FQ().cn,sh:FQ().sk,ck:FQ().ck}),RLOAD={none:0,hvac:.03,snow:.13},rLoad=()=>RLOAD[SET.load]||0;
 function frame(dt){const f=FL(),li=RK==='v0',bar=!!FQ().st;let bad=0;
   for(let k=0;k<(OVER||RK==='con'?0:21);k++){const q=truss[k];
-    if(q.fall>0&&q.fall<1){q.fall=Math.min(1,q.fall+dt*(.45+q.fall*2.6));sagV=1;if(q.fall>.4&&!q.hit){q.hit=true;openCeil(k)}if(q.fall>=1)land(k);continue}
+    if(q.fall>0&&q.fall<1){q.fall=Math.min(1,q.fall+dt*(.45+q.fall*2.6));sagV=1;if(q.fall>.4&&!q.hit){q.hit=true;openCeil(k);faSoon(.05)}if(q.fall>=1)land(k);continue}
     if(q.down)continue;let a=0,t=0,wt=0,n=0;for(let z=0;z<26;z++)for(let x=k*2;x<k*2+2;x++){const i=at(x,topA[z],z),j=at(x,FH,z);a+=cC[i]+cC[j];t+=Math.max(T[i],T[j]);wt+=Math.min(1,cW[j]);n++}a/=2*n;t/=n;wt/=n;q.ch=a;q.t=t;
     q.sT+=(t-q.sT)*Math.min(1,dt/(bar?60:16));const r=.62*clamp((q.sT-120)/330,0,1.7)*f.fs*q.rs*(1-.8*wt);q.pl=Math.max(0,q.pl-r*dt);if(r>0&&Math.random()<dt*.10)ping();
     if(q.pl<.7&&r>0)say(FQ().m,'gp',45);
@@ -21,11 +21,11 @@ function frame(dt){const f=FL(),li=RK==='v0',bar=!!FQ().st;let bad=0;
     if(q.s<.62){const g=(.62-q.s)*5.2;if(q.sag<g){q.sag=Math.min(g,q.sag+dt*(li?.045:.028)*(1+(.62-q.s)*5));sagV++}if(q.sag>.35){bad++;say(FQ().sg,'sag',50)}}
     if(q.s<.28||q.sag>1.75)collapse(k)}
   if(bad>2&&!OVER&&typeof pullOut==='function')pullOut('Command: roof is failing. All crews out. Going defensive.');
-  propStep(dt);if(step%10===0){skin(dt*10);floorStep(dt*10);wsStep(dt*10)}}
-function openCeil(k){const C_=TWO&&P.ceil2||P.ceil;const x0=k*2;eachPx(C_,x0,x0+2,0,26,(j,x,y)=>{C_.fr[j]=255;if(noise(x+k*5,y)>.2)C_.mask[j*2]=255});C_.dm=true;dirty=true;for(let m=0;m<4;m++)bits(C_,x0+1,rnd(25,1),1.4,cons?'plas':'gyp',false,4);if(cons===2)bits(C_,x0+1,13,4,'lath',false,6);if(cons===3)bits(C_,x0+1,13,4,'wire',false,2)}
+  propStep(dt);faStep(dt);if(step%10===0){skin(dt*10);floorStep(dt*10);wsStep(dt*10)}}
+function openCeil(k){const C_=TWO&&P.ceil2||P.ceil;const x0=k*2,hold=faWalls(TWO?1:0,x0-1,x0+3);eachPx(C_,x0,x0+2,0,26,(j,x,y)=>{C_.fr[j]=255;if(noise(x+k*5,y)>.2||!hold((x+.5)/PP,26-(y+.5)/PP))C_.mask[j*2]=255});C_.dm=true;dirty=true;for(let m=0;m<4;m++)bits(C_,x0+1,rnd(25,1),1.4,cons?'plas':'gyp',false,4);if(cons===2)bits(C_,x0+1,13,4,'lath',false,6);if(cons===3)bits(C_,x0+1,13,4,'wire',false,2)}
 function collapse(k){const q=truss[k];if(q.down)return;q.down=true;q.fall=.01;const r=HOUSE.rooms.find(r=>!r.attic&&k*2+1>=r.x0&&k*2+1<r.x1),f=FL();for(let d=1;d<4;d++)for(const e of[k-d,k+d])if(truss[e]&&!truss[e].down)truss[e].pl=Math.max(0,truss[e].pl-f.sh/d);bang(1,90);bang(.7,240);shake=Math.max(shake,.25);
   say(FQ().dn.replace('@',r?r.n.toLowerCase():'building'),'col',4,3)}
-function land(k){const x0=k*2,x1=x0+2,big=small_?1:2;for(const q of vics)if(q.st==='in'&&q.x>x0-1.6&&q.x<x1+1.6&&!q.hitR){q.hitR=true;hurt(q,'roof')}
+function land(k){const x0=k*2,x1=x0+2,big=small_?1:2;faUnder(x0,x1,0,26,TWO?1:0,.75);faSoon(.1);for(const q of vics)if(q.st==='in'&&q.x>x0-1.6&&q.x<x1+1.6&&!q.hitR){q.hitR=true;hurt(q,'roof')}
   for(const a of[P.roofF,P.roofB])eachPx(a,a===P.roofF?x0+1-.5:43-x1-.5,a===P.roofF?x1+1.5:43-x0+.5,.7,13.6+rnd(.6),(j,x,y)=>{a.fr[j]=255;if(noise(x*2+k*9,y*2)>.12||x%16>4&&x%16<12)a.mask[j*2]=255});
   for(const a of[P.roofF,P.roofB])a.dm=true;dirty=true;const dk=truss[k].ch>.35;
   // broken members, slabs of deck with shingles still on, plates
@@ -39,7 +39,7 @@ function land(k){const x0=k*2,x1=x0+2,big=small_?1:2;for(const q of vics)if(q.st
   hngRoof(k,clamp(truss[k].ch*1.3,0,1));const n=truss.filter(q=>q.down).length;if(n>=8)say(`The roof is down over most of the ${HM?"house":"building"}. What is left of the walls has no bracing.`,'rd',60,3);
   if((TY===3||TY===4)&&!OVER)for(const[a,l]of[[P.left,[0,1,2]],[P.right,[18,19,20]]])if(!a.lean&&l.filter(e=>truss[e].down).length>1){a.lean=simT+rnd(15,9);say(`The side ${a===P.left?'B':'D'} ${FLAT?'wall':'brick gable'} lost its roof and is leaning. Clear one and a half times its height.`,'',0,5);if(typeof teams!=='undefined')for(const t of teams){const m=t.men[0],s=a===P.left?-1:1;if((s<0?m.x<1&&m.x>-26:m.x>41&&m.x<68)&&m.z>-14&&m.z<42&&!['ems','drv','cmd','may','off'].includes(t.kd)&&t.o?.k!=='rit'){give(t,{k:'move',x:s<0?16:26,z:47});t.auto=AUTO}}}}
 /* brick gable falls outward in one piece, then breaks up */
-function gableDown(a){a.lean=1e9;const s=a.N[0];eachPx(a,0,a.w,3.4,a.h,(j,x,y)=>{if(y/PP>5+noise(x*1.4,3)*2.6||noise(x*2,y*2)>.72){a.mask[j*2]=255;a.fr[j]=255}});a.dm=true;dirty=true;for(let k=0;k<(small_?60:150);k++){const U=rnd(26),Y=rnd(14,5),b=pt(a,U,Math.min(Y,7+Math.min(U,26-U)*.55));bitOf(b[0]+s*.4,b[1],b[2],[s*rnd(4+b[1]*1.5,1),rnd(1.5,-2),rnd(1.5,-1.5)],['#7d3a2b','#8c4635','#6b3226','#a29a8d'][k%4],k%7?.66:rnd(2.2,1.2),k%7?.21:.33,k%7?.33:rnd(1.6,.9),'stone')}
+function gableDown(a){a.lean=1e9;faSoon(.3);const s=a.N[0];eachPx(a,0,a.w,3.4,a.h,(j,x,y)=>{if(y/PP>5+noise(x*1.4,3)*2.6||noise(x*2,y*2)>.72){a.mask[j*2]=255;a.fr[j]=255}});a.dm=true;dirty=true;for(let k=0;k<(small_?60:150);k++){const U=rnd(26),Y=rnd(14,5),b=pt(a,U,Math.min(Y,7+Math.min(U,26-U)*.55));bitOf(b[0]+s*.4,b[1],b[2],[s*rnd(4+b[1]*1.5,1),rnd(1.5,-2),rnd(1.5,-1.5)],['#7d3a2b','#8c4635','#6b3226','#a29a8d'][k%4],k%7?.66:rnd(2.2,1.2),k%7?.21:.33,k%7?.33:rnd(1.6,.9),'stone')}
   for(let k=0;k<14;k++)puff(0,a.o[0]+s*rnd(12,1),rnd(3,.5),rnd(26),s*rnd(12,2),rnd(3),rnd(3,-3),rnd(2.4,1.2),rnd(5,3),rnd(6,3),.55,.25,0,0,.1);shake=1;bang(1.6,70);bang(1.1,190);say('Brick gable is down. That is why the collapse zone is one and a half times the height.','',0,5)}
 /* siding, lintels, drywall screws, concrete, open stud bays */
 function skin(dt){

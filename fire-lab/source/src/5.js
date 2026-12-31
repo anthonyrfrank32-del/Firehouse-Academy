@@ -227,7 +227,7 @@ function dyn(dt,now){const b=live;b.n=0;b.ov=0;gdDraw(b);boardDraw(b);wsDraw(b);
     else if(tool==='hook'){obb(b,o(2.4,-2),[0,1,2].map(j=>(RT[j]*1.2-UP[j])*1.9*k),[0,1,2].map(j=>(RT[j]+UP[j]*1.2)*.07*k),sc(FW,.1*k),HX.yel);bx(o(.1,.05),.3,.09,.09,HX.steel);bx(o(-.2,-.2),.08,.3,.09,HX.steel)}
     else if(tool==='place'&&hit.p[1]<4){const d=STUFF[item];for(const q of d.b)obb(b,[p_[0]-1.6+q[0]+q[3]/2,p_[1]+2+q[1]+q[4]/2+Math.sin(now*3)*.15,p_[2]-1+q[2]+q[5]/2],[q[3]/2,0,0],[0,q[4]/2,0],[0,0,q[5]/2],hex(q[6]))}}
   if(!rsDraw(b,now)){const q=cutQ[0],tn=q?q.tool:tool;if(q||(tool==='k12'||tool==='saw')&&hit?.a&&(ptr.seen||ptr.on)&&hit.a.kind!=='floor'){const a=q?q.a:hit.a,o=q?pt(a,q.u,q.v):hit.p,s=(a.N[0]*(eye[0]-o[0])+a.N[1]*(eye[1]-o[1])+a.N[2]*(eye[2]-o[2]))>0?1:-1,j=sawS.busy>.5?.03:eng[tn]?.012:0,D=cut0&&!q&&cut0.B!==cut0.A?[0,1,2].map(k=>a.U[k]*(cut0.B[0]-cut0.A[0])+a.V[k]*(cut0.B[1]-cut0.A[1])):sawS.dir;sawModel(b,o.map(k=>k+rnd(j,-j)),Math.hypot(...D)>.01?D:a.U,sc(a.N,s),tn,eng[tn]?now:0)}}
-  drawRockets(b);stationLive(b);if(HV)propDraw(b);vehDraw(b,now);if(HV){rvLive(b);sysDraw(b,now)}crewLive(b,now);teachLive(b);
+  drawRockets(b);stationLive(b);if(HV){propDraw(b);if(FAL.length)faDraw(b)}vehDraw(b,now);if(HV){rvLive(b);sysDraw(b,now)}crewLive(b,now);teachLive(b);
   if(typeof drawVics==='function'){drawVics(b,now);WMD=0}}
 
 /* ---------- line and glass batch ---------- */

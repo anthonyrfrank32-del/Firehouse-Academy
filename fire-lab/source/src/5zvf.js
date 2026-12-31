@@ -25,7 +25,7 @@ function vfTick(dt){if(!OW.cars)return;let g=0;for(const q of OW.cars)if(q.gone)
   for(const q of vfCars()){const v=q.vf;if(v.st===2){if(rigOf(v.rk))v.w=0;else if((v.w=(v.w||0)+dt)>26+v.k*5&&!vfCars().some(o=>o!==q&&(o.vf.st===1||o.vf.st===3||o.vf.st===4)))vfLeave(q)}}}
 function vfPark(q){const v=q.vf;q.x=vfX(VF.sx(v.k));q.z=vfZ(VF.sz);q.y=Math.PI;q.v=0;q.tr=0;v.st=2;v.w=0;wOutXY(q)}
 const vfLn=(P,R,vm)=>wLine(P,R,vm);
-function vfLeave(q){const v=q.vf,x=q.x,z=q.z,az=vfZ(VF.az);v.st=3;v.t=0;v.l=vfLn([[x,z],[x,az],[x+13,az]],12,6)}
+function vfLeave(q){const v=q.vf,x=q.x,z=q.z,az=vfZ(VF.az);v.st=3;v.t=0;v.s=0;v.l=vfLn([[x,z],[x,az],[x+13,az]],12,6)}
 /* one step of a member's car. true: it was moved here and the street code leaves it alone */
 function vfStep(q,dt,hot){const v=q.vf;v.t+=dt;if(v.st===2){q.v=0;return true}
   if(v.st===0){q.pw=1e3;if(!q.tr&&!q.ok&&q.len-q.s<26&&q.v<15){const N=wNode(...q.B);if((v.sw=(v.sw||0)+dt)>.5&&!OW.cars.some(o=>o!==q&&Math.hypot(o.x-N[0],o.z-N[1])<58&&o.v>5&&(o.tr||o.d[0]*q.d[0]+o.d[1]*q.d[1]===0))){q.ok=1;v.sw=0}}if(q.tr||q.rt.length||q.nx||q.A[1]!==STN.fs4[1]||q.B[1]!==q.A[1])return false;const dx=vfX(VF.dx),g=(dx-q.x)*q.d[0]-16;if(g>0){q.pw=Math.sqrt(14*14+2*9*g);return false}
@@ -37,7 +37,7 @@ function vfStep(q,dt,hot){const v=q.vf;v.t+=dt;if(v.st===2){q.v=0;return true}
   if(v.st!==3)for(const o of vfCars())if(o!==q&&(o.vf.st===1||o.vf.st===3)){const X=o.x-q.x,Z=o.z-q.z,f=X*Math.sin(q.y)+Z*Math.cos(q.y),s=X*Math.cos(q.y)-Z*Math.sin(q.y);if(f>0&&f<30&&Math.abs(s)<7&&(o.vf.st===1?o.vf.t<v.t||o.vf.s>v.s:1)&&(v.jm=(v.jm||0)+dt)<12)want=Math.min(want,Math.max(0,(f-q.L-o.L-3)*.8))}
   q.v+=clamp(want-q.v,-20*dt,8*dt);v.s=Math.min(l.L,v.s+Math.max(.02,q.v)*dt);const a=wAt(l,v.s),n=a[2],m=Math.min(l.N-1,n+1),f=l.s[m]>l.s[n]?(v.s-l.s[n])/(l.s[m]-l.s[n]):0;q.x=lerp(l.gx[n],l.gx[m],f);q.z=lerp(l.gz[n],l.gz[m],f);const p0=Math.max(0,n-1),p1=Math.min(l.N-1,n+2),y=Math.atan2(l.gx[p1]-l.gx[p0],l.gz[p1]-l.gz[p0])+(v.st===3?Math.PI:0);q.y+=wrapA(y-q.y)*Math.min(1,dt*8);
   if(v.s>=l.L-.15){if(v.st===1){vfPark(q)}else if(v.st===3){const d=Math.random()<.5?1:-1,dx=vfX(VF.dx),[c,r]=vfBlk(),z=wrz(r)+d*wLn([c,r],[c+1,r]);v.st=4;v.s=0;v.d=d;q.v=0;v.l=vfLn([[q.x,q.z],[dx,q.z],[dx,z],[dx+d*70,z]],14,24)}else{const[c,r]=vfBlk(),d=v.d;q.A=d>0?[c,r]:[c+1,r];q.B=d>0?[c+1,r]:[c,r];q.vf=null;q.rt=null;q.nx=null;q.tr=0;q.pl=0;q.f=1;q.ok=0;wSeg(q);q.s=(q.x-q.p0[0])*q.d[0];wOutXY(q);return false}}
-  wOutXY(q);return true}
+  if(!Number.isFinite(q.x+q.z)){q.gone=1;q.x=q.z=0;return true}wOutXY(q);return true}
 // a red light on the dash while they are responding
 const vfLit=q=>q.vf&&q.vf.st<2&&((clockT*2.9+q.vf.k*.37)%1<.55);
 function vfGlo(glo){if(!OWN||pzF>4)return;for(const q of OW.cars)if(vfLit(q)){const S=Math.sin(q.Y),C=Math.cos(q.Y),h=CTY[q.t]?.[0]||8;glo([q.X-WO[0]+S*h*.18,G0+q.hy+(q.t==='sedan'?5.3:6.4),q.Z-WO[1]+C*h*.18],1.6,[1.7,.12,.08],night?.95:.8)}}
