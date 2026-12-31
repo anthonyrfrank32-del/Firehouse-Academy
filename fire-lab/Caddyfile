@@ -15,7 +15,12 @@
 		Cache-Control "no-cache"
 		-Server
 	}
-	respond /health 200
-	try_files {path} /index.html
-	file_server
+	# answered before the page rule, or the health check would get the whole game back
+	handle /health {
+		respond "ok" 200
+	}
+	handle {
+		try_files {path} /index.html
+		file_server
+	}
 }
