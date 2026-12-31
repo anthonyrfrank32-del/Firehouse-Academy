@@ -8,7 +8,8 @@
 const MMX=-155,MMW=9270,MMK=__E.keep.get('mm')||(()=>{const o={v:{x:3000,z:900,k:.045},m:{k:.062},full:0,tag:1,hyd:1,dry:1,nm:1,mini:1};try{Object.assign(o,JSON.parse(localStorage.getItem('pf_map')||'{}'));o.full=0;o.m={k:.062,...o.m};o.v={x:3000,z:900,k:.045,...o.v}}catch{}__E.keep.set('mm',o);return o})();
 const mmSave=()=>{try{localStorage.setItem('pf_map',JSON.stringify({m:{k:MMK.m.k},hyd:MMK.hyd,dry:MMK.dry,nm:MMK.nm,mini:MMK.mini}))}catch{}};
 let mmImg=__E.keep.get('mmi')||null,mmRd=null,mmBd=null,mmPt=null,mmSelQ=null,mmAcc=0,mmDirty=true,mmR=[];
-if(!mmImg){mmImg=new Image();mmImg.decoding='async';mmImg.onload=()=>{mmDirty=true};mmImg.src='%%webp:cmap%%';__E.keep.set('mmi',mmImg)}
+if(!mmImg){mmImg=new Image();mmImg.decoding='async';mmImg.src='%%webp:cmap%%';__E.keep.set('mmi',mmImg)}
+/* the picture outlives this call, so it must not hold on to anything of it once it is there */mmImg.onload=mmImg.complete&&mmImg.naturalWidth?null:()=>{mmDirty=true;mmImg.onload=null};
 /* ---------- from the world of this call to the map, and back ---------- */
 const mmP=(gx,gz)=>wF0(gx,gz),mmC=(X,Z)=>{const g=wG(X,Z);return wF0(g[0],g[1])},mmL=(x,z)=>mmC(x+WO[0],z+WO[1]),
  mmG=(cx,cz)=>{let x=cx,z=cz;for(let k=0;k<20;k++){const p=wF0(x,z),ex=cx-p[0],ez=cz-p[1];x+=ex;z+=ez;if(Math.abs(ex)+Math.abs(ez)<.1)break}return[x,z]},mmB=(cx,cz)=>{const g=mmG(cx,cz);return wF(g[0],g[1])},mmT=()=>wLoc?Math.atan2(wLoc.s,wLoc.c):0;
