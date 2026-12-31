@@ -9,7 +9,7 @@
 const WA0=WAD.length;WAD.forEach(a=>{a[4]=a[2]*WCW+320;a[5]=1});
 // the address this page was opened for, handed over by the page before it
 if(OWN&&WAX&&!WAD[OWX])WAD[OWX]=WAX.a;if(OWN&&OWX>=WA0&&WAD[OWX])OWA=OWX;
-let ROADs=null;const wRoadS=()=>{const a=WAD[OWA];if(ROADs?.a===a)return ROADs;const A=AREA[warea(a)];return ROADs={...A,z:a[6]?26+clamp(a[6],33,130):A.z,a}};
+let ROADs=null;const wRoadS=()=>{const a=WAD[OWA];if(ROADs?.a===a)return ROADs;const A=AREA[warea(a)];return ROADs={...A,z:a[6]?26+clamp(a[6],33,150):A.z,a}};
 /* give every building on the map its address */
 // lots where the building has to sit a little to one side: a bend or a wide corner takes some of the room
 const WLOT={'mixed,2849,587':[4,0],'dstore,2892,587':[4,0],'bar,3639,587':[4,0],'restr,6469,802':[8.9,0],'gasst,7102,802':[4,0],'gasst,8382,802':[6.5,0],'gasst,1722,1050':[-6.5,0],'mixed,2876,901':[4,0],'laund,3256,1083':[-4,0],'dstore,3412,1083':[4,0],'dstore,3248,901':[-4,0],'bar,4529,934':[6.4,0],'colon,1336,1297':[27.3,-1.6],'duplx,2992,1182':[30,0],'dbrick,3054,1182':[6.5,0],'frame2,4991,1431':[7.2,0],'autor,4556,1678':[4.4,0],'split,701,2423':[3.6,0],'farmh,3257,3415':[3.8,0],'dstore,3248,3629':[3.8,0],'cabin,7093,5955':[6.5,0],'cabin,6453,8142':[7.4,0],'offic,3334,835':[0,-3.8],'offic,3079,1083':[0,-3.8],'bung,4529,1182':[-3.5,0]};

@@ -4,9 +4,9 @@
    says where a spot on that plan really is in the building on the map,
    and wun goes the other way. Away from the building nothing moves.
    ===================================================================== */
-let wX=0,wY=0,wZ=0;const KWP=(()=>{if(!KF)return null;const set=(WAX?.a||WAD0[OWX<0?0:OWX])?.[6],xl=20-KF.W/2+KF.x0,xr=20-KF.W/2+KF.x1,zf=26-KF.f0,zr=26-KF.f1,zi=Math.max(40,26+(set?clamp(set,33,130):66)-16),a0=Math.min(-64,xl-64),a1=Math.max(106,xr+64),b0=Math.min(-90,zr-70);
+let wX=0,wY=0,wZ=0;const KWP=(()=>{if(!KF)return null;const set=(WAX?.a||WAD0[OWX<0?0:OWX])?.[6],xl=20-KF.W/2+KF.x0,xr=20-KF.W/2+KF.x1,zf=26-KF.f0,zr=26-KF.f1,zi=Math.max(40,26+(set?clamp(set,33,150):66)-16),a0=Math.min(-64,xl-64),a1=Math.max(106,xr+64),b0=Math.min(-90,zr-70);
   const y=KF.yk.map(k=>k.slice());for(let j=1;j<y.length;j++)y[j][1]=Math.max(y[j][1],y[j-1][1]+.02);y.push([y[y.length-1][0]+30,y[y.length-1][1]+30]);
-  return{xl,xr,zf,zr,zi,x:[[a0,a0],[-20,xl-20],[0,xl],[42,xr],[62,xr+20],[a1,a1]],z:[[b0,b0],[-20,zr-20],[0,zr],[26,zf],[zi,zi]],y,X:20-KF.W/2,Z:26}})();
+  return{xl,xr,zf,zr,zi,/* the inside sits a hair in from the real walls, so nothing in it shows through them */x:[[a0,a0],[-20,xl-20],[0,xl+.1],[42,xr-.1],[62,xr+20],[a1,a1]],z:[[b0,b0],[-20,zr-20],[0,zr+.1],[26,zf-.1],[zi,zi]],y,X:20-KF.W/2,Z:26}})();
 const pcw=(K,v,i,o)=>{const n=K.length;if(v<=K[0][i]||v>=K[n-1][i])return v+(v<=K[0][i]?K[0][o]-K[0][i]:K[n-1][o]-K[n-1][i]);for(let j=1;j<n;j++)if(v<=K[j][i]){const p=K[j-1],q=K[j];return p[o]+(v-p[i])/(q[i]-p[i])*(q[o]-p[o])}return v};
 // how much of the sideways shift is left out in front, and how much of the floor height at the edge of the building
 const wfz=z=>z<=28?1:z>=KWP.zi?0:1-(z-28)/(KWP.zi-28),wfy=(x,z)=>{const d=Math.max(-x,x-42,-z,z-26);return d<=.7?1:d>=5?0:1-(d-.7)/4.3};
