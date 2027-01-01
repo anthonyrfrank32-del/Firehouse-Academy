@@ -1,6 +1,6 @@
 const hideUp=y=>TWO&&camM==='lab'&&cutLv===1&&y>6.4;let cutLv=1; // which floor the cutaway shows in a two-story building
 // glide the outside camera to a rig or a firefighter picked in the panel
-const RAYM=4000;let lookQ=null;const lookAtQ=(x,z,o={})=>{if(camM==='in'||teach.on)return;lookQ={tx:clamp(x,-110,190),tz:clamp(z,-40,105),t:1.6,...o}};
+const RAYM=4000;let lookQ=null;const lookAtQ=(x,z,o={})=>{if(camM==='in'||teach.on)return;lookQ={tx:clamp(x,BNX[0],BNX[1]),tz:clamp(z,BNX[2],BNX[3]),t:1.6,...o}};
 
 /* ---------- puffs: smoke, steam and flame leaving the house, flame inside ---------- */
 const puffs=[],puffCap=small_?420:620;let nFire=0,nSmoke=0;const extL=[];

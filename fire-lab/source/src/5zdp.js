@@ -13,7 +13,7 @@ function dpBox(X=WO[0]+21,Z=WO[1]+13){const g=wG(X,Z),x=g[0],z=g[1],s=z<2811&&x<
 const dpNear=s=>Math.min(...Object.keys(RIGS).filter(k=>RIGS[k].sn===s).slice(0,1).map(k=>{try{const l=wOut({k});return l?l.L/46:999}catch{return 999}}));
 /* when a unit can be here: getting dressed or driving in from home, then the road */
 const DPV=38,dpEta=k=>{const r=rigOf(k);if(r?.st==='on')return 0;if(r&&r.st==='go')return wEta(r);const s=sec9(k);return s>=999?999:s+(RIGS[k].sn===4&&!r?DPV:0)};
-const dpFree=k=>{if(oos[k])return'out of service';const r=rigOf(k);if(!r||r.st==='post'&&!r.sh||r.st==='ret'&&!r.rvs)return'';return r.st==='on'?'already here':r.st==='go'?'already on the way':r.sh||r.df?'hauling water':'busy'};
+const dpFree=k=>{if(oos[k])return'out of service';const r=rigOf(k);if(r?.xc)return'on another call';if(!r||r.st==='post'&&!r.sh||r.st==='ret'&&!r.rvs)return'';return r.st==='on'?'already here':r.st==='go'?'already on the way':r.sh||r.df?'hauling water':'busy'};
 // a building that belongs to the State Forest
 const dpOwn=()=>/ranger|fire watch tower|fire tower|picnic shelter|outhouse/i.test((C9?.t?.[0]||'')+' '+(OW.call||''))||/^(rangr|pavil|outh|ftwr)$/.test(WAD[OWA]?.[1]||'');
 const DPVG=/Grass|Brush|Woods|Forest|Roadside|burning|Campfire|Lightning|Tree fire|Wildfire|Leaf|Hay fire/i;
@@ -53,7 +53,7 @@ const dpLbl=()=>{const g=$('dpGo');if(!g)return;const n=DP.plan.out.filter(q=>!D
 function dpSend(L){for(const q of DP.plan.out)if(L.includes(q.k))DP.job[q.k]=[q.j,q.nm];else DP.no.add(q.j);/* a unit he took off the plan is not asked for again */if(dpM()===2&&!AUTO)setAuto(true);disp9(L)}
 /* ---------- while the call is running: jobs that opened after the first units were sent ---------- */
 const dpVeg=()=>GR?.n>14||EVB.filter(e=>evOn(e)&&!e.bx&&/tree|grass|bush|brush|hedge|leaf|woods|log/i.test(e.B?.n||'')).length>(GR?.n>6?0:2);
-function dpOpen(){const N=[],J=Object.entries(DP.job).filter(([k])=>{const r=rigOf(k);return r&&['go','on','mv'].includes(r.st)||r?.sh||r?.df}).map(q=>q[1][0]),has=j=>J.filter(x=>x===j).length,add=(j,w)=>{if(j!=='E'||!DP.dd[w])N.push([j,w])},med=SCN?.g==='med';if(med)return N;const here=teams.some(t=>t.rig?.st==='on');if(!here)return N;
+function dpOpen(){const N=[],J=Object.entries(DP.job).filter(([k])=>{const r=rigOf(k);return r&&!r.xc&&['go','on','mv'].includes(r.st)||r?.sh||r?.df}).map(q=>q[1][0]),has=j=>J.filter(x=>x===j).length,add=(j,w)=>{if(j!=='E'||!DP.dd[w])N.push([j,w])},med=SCN?.g==='med';if(med)return N;const here=teams.some(t=>t.rig?.st==='on');if(!here)return N;
   // what the first units left open comes first
   for(const j of new Set(DP.card.R)){const w=DP.card.R.filter(x=>x===j).length;if(has(j)<w&&!DP.no.has(j))add(j,'the run card still has this job open')}
   if(SCN){if(SCN.pt.some(p=>p.trap)&&!has('R'))add('R','somebody is trapped');if(SCN.pt.filter(p=>p.st==='car'||p.st==='out').length>2*has('M')&&has('M')<3)add('M','more patients than medics')}
