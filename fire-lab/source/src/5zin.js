@@ -177,7 +177,8 @@ function inRooms(U){if(!PKB||camM!=='out')return;if(PKB.d)inBuild();const B_=PKB
 // its walls, up to the floor you are looking at
 function inShell(){if(!PKB||wN>=WCAP||camM!=='out')return;const q=PKB.q,P=WP[q.id];if(!P)return;const i=wN*4;wIA[i]=q.x;wIA[i+1]=kitY(q);wIA[i+2]=q.z;wIA[i+3]=q.a;wN++;wGr.push([P.n0,P.n,wN-1,1,'b',null,litOf(q.id),PKB.ch||0,0,3]);if(PKB.d)inBuild();inPark(flB_)}
 // would this stand between you and the rooms you opened? Then it steps aside
-function inWay(q){const p=PKB.q,dx=q.x-p.x,dz=q.z-p.z;if(Math.abs(dx)>420||Math.abs(dz)>420)return false;const T=KTY[PKB.I.look],w=T.w/2+q.r*.55,S=Math.sin(p.a),C=Math.cos(p.a),l=Math.hypot(FW[0],FW[2])||1,ux=FW[0]/l,uz=FW[2]/l,L=Math.max(0,((q.y||0)+q.h-PKB.y)*l/Math.max(.05,-FW[1]))+q.r*.4;const u=dx*C-dz*S,v=dx*S+dz*C;const a=ux*C-uz*S,b=ux*S+uz*C,big=q.k==='b';
+const IWC={};function inWs(q,k,y){IWC.q=q;IWC.k=k;IWC.y=y;return q}
+function inWay(q){const p=IWC.q,dx=q.x-p.x,dz=q.z-p.z;if(Math.abs(dx)>420||Math.abs(dz)>420)return false;const T=KTY[IWC.k],w=T.w/2+q.r*.55,S=Math.sin(p.a),C=Math.cos(p.a),l=Math.hypot(FW[0],FW[2])||1,ux=FW[0]/l,uz=FW[2]/l,L=Math.max(0,((q.y||0)+q.h-IWC.y)*l/Math.max(.05,-FW[1]))+q.r*.4;const u=dx*C-dz*S,v=dx*S+dz*C;const a=ux*C-uz*S,b=ux*S+uz*C,big=q.k==='b';
   if(big){const T2=KTY[WL_[q.id][0]],s2=Math.sin(q.a),c2=Math.cos(q.a),L2=L-q.r*.4+3;for(const[e,g]of[[0,-.5],[-.5,0],[0,0],[.5,0],[-.5,-1],[0,-1],[.5,-1],[-.5,-.5],[.5,-.5]]){const X0=dx+e*T2.w*c2+g*T2.d*s2,Z0=dz+g*T2.d*c2-e*T2.w*s2,U=X0*C-Z0*S,V=X0*S+Z0*C;for(let k=1;k<=10;k++){const X=U+a*L2*k/10,Z=V+b*L2*k/10;if(X>-T.w/2&&X<T.w/2&&Z<0&&Z>-T.d)return true}}return false}
   for(let k=0;k<=8;k++){const s=L*k/8,X=u+a*s,Z=v+b*s;if(X>-w&&X<w&&Z<q.r*.55&&Z>-T.d-q.r*.55)return true}return false}
 /* ---------- pointing at one ---------- */
