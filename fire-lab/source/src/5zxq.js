@@ -7,13 +7,13 @@
    ===================================================================== */
 // id, group, name, what the caller says, usual units, who it cannot be done without, how long it takes, how often, what it becomes if the player has to take it, needs a long street
 const XQK=[
-['chest','med','Chest pain',['A man in his sixties has chest pain and is sweating.','A woman says her chest feels tight and her arm hurts.'],'EM','M',[75,115],8],
-['breath','med','Trouble breathing',['A woman cannot catch her breath.','A man with bad lungs is out of oxygen and struggling.'],'EM','M',[70,105],7],
-['fall','med','Fall',['An older woman fell and her hip hurts.','A man fell off a step ladder and hurt his back.'],'EM','M',[75,115],7],
-['diab','med','Low blood sugar',['A man is confused and sweating. He is diabetic.'],'EM','M',[60,95],4],
-['faint','med','Person passed out',['Somebody passed out in the kitchen. She is breathing.','A man passed out at the front door. He is awake now.'],'EM','M',[65,100],5],
-['seiz','med','Seizure',['A man is having a seizure on the floor.'],'EM','M',[65,100],4],
-['alrg','med','Allergic reaction',['A woman was stung and her face is swelling.'],'EM','M',[60,90],3],
+['chest','med','Chest pain',['A man in his sixties has chest pain and is sweating.','A woman says her chest feels tight and her arm hurts.'],'EM','M',[75,115],8,'chest'],
+['breath','med','Trouble breathing',['A woman cannot catch her breath.','A man with bad lungs is out of oxygen and struggling.'],'EM','M',[70,105],7,'sob'],
+['fall','med','Fall',['An older woman fell and her hip hurts.','A man fell off a step ladder and hurt his back.'],'EM','M',[75,115],7,'fall'],
+['diab','med','Low blood sugar',['A man is confused and sweating. He is diabetic.'],'EM','M',[60,95],4,'dia'],
+['faint','med','Person passed out',['Somebody passed out in the kitchen. She is breathing.','A man passed out at the front door. He is awake now.'],'EM','M',[65,100],5,'pout'],
+['seiz','med','Seizure',['A man is having a seizure on the floor.'],'EM','M',[65,100],4,'seiz'],
+['alrg','med','Allergic reaction',['A woman was stung and her face is swelling.'],'EM','M',[60,90],3,'sick'],
 ['auto','alm','Automatic fire alarm',['The alarm company says a smoke detector is going off.','The alarm panel shows a pull station on the first floor.'],'ETB','E',[60,95],13,'auto'],
 ['co','haz','Carbon monoxide alarm',['The carbon monoxide alarm keeps going off. Nobody feels sick.'],'E','E',[60,95],5,'co'],
 ['lift','srv','Lift assist',['A man slid out of his chair and cannot get up. He is not hurt.'],'E','E',[40,65],6,'lift'],
@@ -36,8 +36,12 @@ const xqY=(x,z)=>{const g=wG(x+WO[0],z+WO[1]);return G0+wHy(g[0],g[1])};
 const xqBusy=r=>{const c=xqOf(r.xc);say(`${r.n} is on the ${c?xqK(c)[2].toLowerCase()+' at '+xqAd(c):'other call'}. Release it there first.`,'',0,4)};
 /* ---------- a new one ---------- */
 function xqPick(k,cat){const K=XQK[k],m=wF(WAD[OWA][4]??WAD[OWA][2]*WCW+320,wrz(WAD[OWA][3])),P=XQ.L.map(c=>{const q=WI.find(q=>q.adr===c.i);return q?[q.x,q.z,700]:null}).filter(Boolean);P.push([m[0],m[1],1000],[WO[0],WO[1],1000]);for(let n=0;n<40;n++){const i=wPick(K[9]?1:0,0,cat||''),q=WI.find(q=>q.adr===i);if(!q||i===OWA||K[1]!=='fire'&&/^(dgar|shed)/.test(WAD[i][0])||XQ.L.some(c=>c.i===i)||K[9]&&!wLong(WAD[i])||P.some(p=>Math.hypot(p[0]-q.x,p[1]-q.z)<p[2]))continue;const g=wG(q.x+Math.sin(q.a)*8,q.z+Math.cos(q.a)*8),b=wSnap(g[0],g[1]);if(!b||b.d>330||!b.e)continue;return i}return-1}
-function xqNew(g,cat){let L=XQK.map((k,i)=>[i,k[7]]).filter(([i])=>!g||XQK[i][1]===g);if(!L.length)L=XQK.map((k,i)=>[i,k[7]]);let u=Math.random()*L.reduce((a,q)=>a+q[1],0),k=L[0][0];for(const q of L)if((u-=q[1])<=0){k=q[0];break}
-  const i=xqPick(k,cat);if(i<0)return null;const K=XQK[k],c={id:++XQ.n,k,i,t:0,w:0,lv:K[1]==='fire'?rnd(.42,.16):K[1]==='veh'?.75:0,sec:rnd(K[6][1],K[6][0]),say:K[3][Math.random()*K[3].length|0],sd:Math.random(),nw:1};if(!xqSite(c))return null;XQ.L.push(c);OW.log.push(i);
+// which of these each county call is worked as out here
+const XQC={sick:'faint',sob:'breath',chest:'chest',fall:'fall',pout:'faint',od:'faint',seiz:'seiz',dia:'diab',arr:'chest',trau:'fall',burn:'fall',auto:'auto',tbone:'tbone',single:'single',roll:'single',ped:'single',smel:'smel',lift:'lift',plc:'lift',veh:'veh',co:'co',gasl:'co',watr:'watr',fire:'fire'};
+function xqNew(g,cat){if(!g&&!cat){const m=wF(WAD[OWA][4]??WAD[OWA][2]*WCW+320,wrz(WAD[OWA][3])),P=XQ.L.map(c=>{const q=WI.find(q=>q.adr===c.i);return q?[q.x,q.z,700]:null}).filter(Boolean);P.push([m[0],m[1],1000]);const far=i=>{const q=WI.find(q=>q.adr===i);if(!q||P.some(p=>Math.hypot(p[0]-q.x,p[1]-q.z)<p[2]))return false;const g=wG(q.x+Math.sin(q.a)*8,q.z+Math.cos(q.a)*8),b=wSnap(g[0],g[1]);return!!b&&b.e&&b.d<330};for(let t=0;t<6;t++){const n=cyNext({cat:['med','alm','mva','smk','pub','veh','gas','fire'],ok:null}),k=n&&XQC[n.k]?XQK.findIndex(q=>q[0]===XQC[n.k]):-1;if(k<0||!far(n.i)||XQK[k][9]&&!wLong(WAD[n.i]))continue;cyLog(n.s,n.c,n.k,n.cl,n.i);return xqMake(k,n.i,n)}}
+  let L=XQK.map((k,i)=>[i,k[7]]).filter(([i])=>!g||XQK[i][1]===g);if(!L.length)L=XQK.map((k,i)=>[i,k[7]]);let u=Math.random()*L.reduce((a,q)=>a+q[1],0),k=L[0][0];for(const q of L)if((u-=q[1])<=0){k=q[0];break}
+  const i=xqPick(k,cat);if(i<0)return null;{const a=WAD[i],q=XQK[k][0];cyLog(cySt(a),XQK[k][1]==='med'?'med':CYR[q]||'mis',q,cyCls(a),i)}return xqMake(k,i)}
+function xqMake(k,i,n){const K=XQK[k],c={id:++XQ.n,k,i,t:0,w:0,lv:K[1]==='fire'?rnd(.42,.16):K[1]==='veh'?.75:0,sec:rnd(K[6][1],K[6][0]),say:K[3][Math.random()*K[3].length|0],sd:Math.random(),nw:1,s:n?.s||cySt(WAD[i])};if(!xqSite(c))return null;XQ.L.push(c);OW.log.push(i);
   tones();bang(.3,1500);say(`Another call: ${K[2].toLowerCase()} at ${xqAd(c)}.`,'',0,6);logC?.(`911: ${K[2]}, ${xqAd(c)}.`);if(MNS.dm===2)c.cd=7;XQ.key='';return c}
 function xqPlan(){XQ.P=[];const f=MNS.mc;if(!f)return;const u=Math.random();if(f===1&&u<.2)XQ.P=[rnd(200,80)];if(f===2&&u<.55)XQ.P=[rnd(180,60)];if(f===3){XQ.P=[rnd(95,35)];if(Math.random()<.55)XQ.P.push(XQ.P[0]+rnd(200,80))}}
 /* ---------- who goes ---------- */
@@ -51,8 +55,8 @@ function xqDrive(r,c){const S=xqSite(c);if(!S)return;const p=S.at(S.u,S.v-S.hw-3
 /* the end of the drive: slow down, ease over to the curb, and swing out around whoever is already parked there */
 function xqCurb(l,r,b){const w=Math.max(4.4,WRH[b.k]-5),D=Math.sign(b.e?l.gx[l.N-1]-l.gx[Math.max(0,l.N-8)]:l.gz[l.N-1]-l.gz[Math.max(0,l.N-8)])||1,P=rigs.filter(o=>o!==r&&o.xc===r.xc&&o.xsd===D&&o.goal),ps=Math.min(4.4,w-10.4)-4.4;r.xsd=D;for(let i=1;i<l.N;i++){const u=b.e?l.gx[i]:l.gz[i],m=b.e?l.gz[i]-b.p[1]:l.gx[i]-b.p[0];if(Math.abs(m)>13)continue;let k=0;for(const o of P){const d=Math.abs(u-o.goal[b.e?0:1])-(o.L+r.L*.8+5);k=Math.max(k,ss_(48,0,d))}const e=(w-4.4)*ss_(96,38,l.L-l.s[i])*(1-k)+ps*k;if(!e)continue;const j=Math.min(l.N-1,i+1),a=Math.max(0,i-1),dx=l.gx[j]-l.gx[a],dz=l.gz[j]-l.gz[a],h=Math.hypot(dx,dz)||1,q=wF(l.gx[i]-dz/h*e,l.gz[i]+dx/h*e);l.nx??=[];l.nx.push([i,q[0],q[1]])}
   for(const[i,x,z]of l.nx||[]){l.x[i]=x;l.z[i]=z}l.nx=null;l.v[l.N-1]=5;for(let i=l.N-2;i>=0;i--)l.v[i]=Math.min(l.v[i],Math.sqrt(l.v[i+1]**2+2*11*(l.s[i+1]-l.s[i])))}
-function xqArr(r){const c=xqOf(r.xc);r.siren=false;if(!c||r.xl){r.xc=0;return rigHome(r)}r.xa=1;r.lights=true;{const S=xqSite(c);if(S)r.xy=wYaw(...wG(r.x+WO[0],r.z+WO[1]),(r.xsd||1)*Math.PI/2)}const n=xqOn(c).length,g=xqG(c);XQ.key='';crewUI();if(n>1)return say(`${r.n} is on scene at ${xqAd(c)}.`,'',0,2);c.os=c.t;
-  if(g==='alm'&&c.sd<.1&&!c.tn){c.tn=1;c.k=XQK.findIndex(k=>k[0]==='fire');c.lv=.2;tones();say(`${r.n} on scene at ${xqAd(c)}. We have smoke showing. This is a working fire, send the rest.`,'',0,8);if(MNS.dm===2)c.cd=5;return}
+function xqArr(r){const c=xqOf(r.xc);r.siren=false;if(!c||r.xl){r.xc=0;return rigHome(r)}r.xa=1;r.lights=true;CY.u[r.k]=(CY.u[r.k]||0)+1;{const S=xqSite(c);if(S)r.xy=wYaw(...wG(r.x+WO[0],r.z+WO[1]),(r.xsd||1)*Math.PI/2)}const n=xqOn(c).length,g=xqG(c);XQ.key='';crewUI();if(n>1)return say(`${r.n} is on scene at ${xqAd(c)}.`,'',0,2);c.os=c.t;cyRt(c.s,c.t);
+  if((g==='alm'&&c.sd<.1||xqK(c)[0]==='smel'&&c.sd<.08)&&!c.tn){c.tn=1;c.k=XQK.findIndex(k=>k[0]==='fire');c.lv=.2;tones();say(`${r.n} on scene at ${xqAd(c)}. We have smoke showing. This is a working fire, send the rest.`,'',0,8);if(MNS.dm===2)c.cd=5;return}
   say(`${r.n} on scene at ${xqAd(c)}. ${g==='med'?'Going in to the patient.':g==='alm'?'Nothing showing. Checking the panel.':g==='mva'?(isMd(r)?'We have one patient.':'Blocking the lane and checking the driver.'):g==='veh'?'Car on fire. Pulling a line.':g==='fire'?c.lv>.6?'Heavy fire showing.':c.lv>.35?'Fire showing from the front.':'Light smoke showing.':'Going in to check.'}`,'',0,5)}
 // a unit that is done there. The crew walks back and gets in first
 function xqFree1(r){if(!r.xc||r.xl)return;r.xl=1;r.xw=0;if(!r.xa){r.xc=r.xl=0;rigHome(r)}XQ.key=''}
@@ -112,7 +116,7 @@ function xqFx(dt){for(const c of XQ.L){const g=xqG(c);if(g!=='fire'&&g!=='veh')c
     // the water
     for(const r of rigs){if(r.xc!==c.id||!r.xm||c.kd&&c.w>14)continue;const m=r.xm.find(m=>m.nz&&!m.mv&&!(m.w>0));if(!m||drops.length>420)continue;const t=S.at(...(g==='veh'?xqPt(c,S):[m.aim?.[0]||0,.5])),n=[m.x+Math.sin(m.yaw)*2,m.y+3.5,m.z+Math.cos(m.yaw)*2],e=[t[0],(g==='veh'?m.y+3:xqY(S.x,S.z)+(m.aim?.[1]||5)+1),t[1]],d=Math.hypot(e[0]-n[0],e[1]-n[1],e[2]-n[2])||1,sp=62,tt=d/sp;for(let k=60*far*dt;k>0;k--)if(Math.random()<k){const j=()=>rnd(.03,-.03)*sp;drops.push({ev:null,x:n[0],y:n[1],z:n[2],vx:(e[0]-n[0])/tt+j(),vy:(e[1]-n[1])/tt+16*tt+j(),vz:(e[2]-n[2])/tt+j(),m:.6,k:0,l:tt,e:0,cap:0,g:0})}if(Math.random()<dt*2.2*far)puff(-1,e[0],e[1],e[2],S.F.s*4,rnd(5,2),S.F.c*4,1.1,2.6,rnd(3,1.6),.32,.2,0,0,.4)}}}
 /* ---------- carried over to the next call ---------- */
-const XQP=['id','k','i','t','w','lv','sec','say','sd','nw','os','r1','aw','ask','kd','big','tn','cd','dv','hd'];
+const XQP=['id','k','i','t','w','lv','sec','say','sd','nw','os','r1','aw','ask','kd','big','tn','cd','dv','hd','s'];
 const xqPack=()=>({n:XQ.n,go:XQ.go,L:XQ.L.map(c=>{const o={};for(const k of XQP)if(c[k]!=null)o[k]=c[k];o.u=xqU(c).filter(r=>!r.xl).map(r=>[r.k,r.xa?1:0,...wG(r.x+WO[0],r.z+WO[1]),r.yaw+Math.atan2(wLoc.s,wLoc.c)]);return o})});
 function xqLoad(s){if(!s)return;XQ.n=s.n||0;XQ.go=s.go||null;for(const o of s.L||[]){const u=o.u||[];delete o.u;if(!XQK[o.k]||!WAD[o.i]||!xqSite(o)||o.i===OWA)continue;XQ.L.push(o);for(const[k,a,x,z,y]of u){if(!RIGS[k]||rigOf(k))continue;const p=wF(x,z),r={k,...RIGS[k],x:p[0]-WO[0],z:p[1]-WO[1],yaw:y-Math.atan2(wLoc.s,wLoc.c),v:0,hy:wHy(x,z),st:'post',lights:true,siren:false,pump:false,t:0,tank:RIGS[k].cap||0,sup:false,use:0,ab:[],xc:o.id,xa:a,xl:0};rigs.push(r);if(!a){xqDrive(r,o);if(r.st!=='mv'){r.xa=1;r.siren=false}}}}XQ.key=''}
 {const r0=wRing;wRing=function(){const g=XQ.go;XQ.go=null;r0();if(!g||g.i!==OWA||OW.ph!=='ring')return;if(g.f&&OW.pre)OW.pre=1.3+14*Math.pow(g.lv,1.5);if(g.u.length){XQ.tk=g;if(C9)C9.done=true;$('n9').hidden=true;say(`Taking you to the ${g.n.toLowerCase()}.`,'',0,3)}else if(C9&&g.t>40){C9.t=[...C9.t,`This call has been waiting ${xqT(g.t)}.`];draw9()}}}
