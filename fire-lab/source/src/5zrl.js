@@ -14,7 +14,7 @@ function rlA(){if(!rlOn())return undefined;const r=rlAtk();return r?rlHs(r):unde
 function rlB(){if(!rlOn()||!rlAtk())return undefined;return rlHs(rigs.find(r=>RL.R[r.k]==='bak'))||null}
 function rlS(){return rlOn()?teams.find(t=>t.id==='q3t'&&RL.R.sq3==='res'):undefined}
 /* where a truck's water comes from */
-const rlLink=r=>{const L=WLq.filter(l=>l.to===r);if(!L.length)return'';if(L.some(l=>l.hyd))return'hyd';if(L.some(l=>l.lk))return'draft';if(L.some(l=>l.dt))return'drop';const f=L.map(l=>l.from).find(Boolean);return!f?'':WLq.some(l=>l.to===f&&(l.hyd||l.lk))?'relay':'tank'},rlSure=r=>!!r&&/hyd|relay|draft|drop/.test(rlLink(r)),rlLay=r=>LAYS.some(o=>o.r===r)||teams.some(q=>q.o?.k==='sup'&&q.o.to===r);
+const rlLink=r=>{const L=WLq.filter(l=>l.to===r);if(!L.length)return'';if(L.some(l=>l.hyd))return'hyd';if(L.some(l=>l.lk))return'draft';if(L.some(l=>l.dt))return'drop';const f=L.map(l=>l.from).find(Boolean);return!f?'':WLq.some(l=>l.to===f&&(l.hyd||l.lk||l.dt&&DTq))?'relay':'tank'},rlSure=r=>!!r&&/hyd|relay|draft|drop/.test(rlLink(r)),rlLay=r=>LAYS.some(o=>o.r===r)||teams.some(q=>q.o?.k==='sup'&&q.o.to===r);
 const rlFlow=r=>!!r&&((r.dem||0)>5||!off_&&r.st==='on'&&(r.jk||0)>=1);
 /* jobs nobody has yet, in the order they matter */
 function rlNeed(E){const has=j=>E.some(r=>RL.R[r.k]===j),A=rlAtk(),L=rigOf('lad'),N=[];if(!A)return['atk'];
@@ -55,7 +55,7 @@ function rlSop(t){if(!rlOn()||t.kd!=='hose'||!rlE(t.rig||{})||BM.ovh!=null)retur
   if(j==='rit'&&!t.line)return{k:'rsb'};if(j==='sta'&&!t.line)return{k:'stg'};if(j==='res'&&!t.line)return BM.ps==null&&off_&&!t.srch?(t.srch=true,{k:'search'}):{k:'rsb'};return undefined}
 const rlHyd=r=>{const h=freeHyd(r);return h&&Math.abs(h.x-r.x)<(hsOf(rlE(r)?r:rlAtk()||r).ldh||0)-60?{k:'sup',to:r,hyd:h,sz:supSz}:null};
 /* ---------- what it says on the unit ---------- */
-function rlJob(r){if(!rlShow()||!r||r.st!=='on'||!rlOn())return'';const j=RL.R[r.k];if(j)return['sta','rit','res'].includes(j)&&rlHs(r)?.line&&BM.ovh==null?'Extra line':RLN[j];return r.k==='lad'?rlFlow(r)&&(r.dem>5||aer?.pipe&&!aer.off)?'Master stream':'Truck work':r.k==='res'?'Search and rescue':r.k==='bc'?'Command':isMd(r)?vics.some(q=>q.st==='out')?'Patient care':'Medical standby':r.k==='ten'?r.job?'Drop tank':'Tank water':''}
+function rlJob(r){if(!rlShow()||!r||r.st!=='on'||!rlOn())return'';const j=RL.R[r.k];if(j)return['sta','rit','res'].includes(j)&&rlHs(r)?.line&&BM.ovh==null?'Extra line':RLN[j];return r.k==='lad'?rlFlow(r)&&(r.dem>5||aer?.pipe&&!aer.off)?'Master stream':'Truck work':r.k==='res'?'Search and rescue':r.k==='bc'?'Command':isMd(r)?vics.some(q=>q.st==='out')?'Patient care':'Medical standby':isTk(r)?tkSt(r)||'Tank water':''}
 function rlWs(r){if(!r?.cap||!['on','mv'].includes(r.st)&&!r.sh&&!r.df)return'';if(r.sh)return r.sh.s==='fill'?'Refilling the tank':'Water shuttle active';if(r.df)return r.df.on?'Drafting':'Setting up a draft';
   const k=rlLink(r),to=WLq.filter(l=>l.from===r).map(l=>l.to.n),p=r.tank/r.cap,o=r.out||0,i=r.in||0,net=o-i,left=net>5?r.tank/net*60:0,mm=s=>`${s/60|0}:${String(Math.round(s)%60).padStart(2,'0')}`;
   if(k&&!WLq.some(l=>l.to===r&&l.ch>=1))return'Establishing water supply';if(p<.01&&i<5)return'Tank empty';if(k&&o>40&&i>5&&i<o*.92&&p<.2)return`Not enough water, ${Math.round(i/10)*10} of ${Math.round(o/10)*10} gpm`;if(k&&o>40&&i<5&&p<.6||!k&&RL.had[r.k]&&o>5)return'Water supply interrupted';

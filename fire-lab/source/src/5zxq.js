@@ -26,7 +26,7 @@ const XQK=[
 const XQ={L:[],n:0,hot:0,ph:'',P:[],w:0,go:null,tk:null,s:0,pk:new Set(),key:'',cd:0,u:0},xqK=c=>XQK[c.k],xqG=c=>XQK[c.k][1],
 xqOk=()=>OWN&&!OW.menu&&!teach.on&&!intro.on&&!(typeof FGE!=='undefined'&&FGE.on),xqOf=id=>XQ.L.find(c=>c.id===id),xqU=c=>rigs.filter(r=>r.xc===c.id),xqOn=c=>rigs.filter(r=>r.xc===c.id&&r.xa),xqAd=c=>wname(WAD[c.i]),xqT=s=>`${s/60|0}:${String((s|0)%60).padStart(2,'0')}`,
 // the letter a unit answers to. The squad is an engine that can also do rescue work
-xqR=r=>isMd(r)?'M':r.k==='lad'?'T':r.k==='res'?'R':r.k==='bc'?'B':r.k==='ten'?'W':isBr(r)?'F':isEng(r)?'E':'',
+xqR=r=>isMd(r)?'M':r.k==='lad'?'T':r.k==='res'?'R':r.k==='bc'?'B':isTk(r)?'W':isBr(r)?'F':isEng(r)?'E':'',
 // what is still missing from s, given these units
 xqMiss=(s,U)=>{const h=U.map(xqR);const o=[];for(const c of s){const i=h.indexOf(c);if(i>=0)h.splice(i,1);else if(c==='R'&&U.some(r=>r.k==='sq3')&&h.filter(q=>q==='E').length>0)h.splice(h.indexOf('E'),1);else o.push(c)}return o};
 const XQN={E:'an engine',M:'a medic',R:'the rescue',T:'the truck',B:'the battalion chief'};
@@ -45,7 +45,7 @@ function xqMake(k,i,n){const K=XQK[k],c={id:++XQ.n,k,i,t:0,w:0,lv:K[1]==='fire'?
   tones();bang(.3,1500);say(`Another call: ${K[2].toLowerCase()} at ${xqAd(c)}.`,'',0,6);logC?.(`911: ${K[2]}, ${xqAd(c)}.`);if(MNS.dm===2)c.cd=7;XQ.key='';return c}
 function xqPlan(){XQ.P=[];const f=MNS.mc;if(!f)return;const u=Math.random();if(f===1&&u<.2)XQ.P=[rnd(200,80)];if(f===2&&u<.55)XQ.P=[rnd(180,60)];if(f===3){XQ.P=[rnd(95,35)];if(Math.random()<.55)XQ.P.push(XQ.P[0]+rnd(200,80))}}
 /* ---------- who goes ---------- */
-const xqFree=k=>{if(oos[k])return false;const r=rigOf(k);return!r||!r.xc&&!r.tp&&!r.sh&&(r.st==='post'||r.st==='ret'&&!r.rvs&&!!r.wp)};
+const xqFree=k=>{if(oos[k]||k==='tn2')return false;const r=rigOf(k);return!r||!r.xc&&!r.tp&&!r.sh&&(r.st==='post'||r.st==='ret'&&!r.rvs&&!!r.wp)};
 function xqEta(c,k){const S=xqSite(c);if(!S)return 999;const r=rigOf(k);let R=r;if(!r){const q=wSlot(k);if(!q)return 999;const p=wSite(q.X,q.Z);R={...RIGS[k],k,x:p[0],z:p[1],yaw:q.a,raw:1}}try{const l=wTrip(R,S.b,1.1,{any:0})||wTrip(R,S.b,1.1,{any:1});return l?Math.round(l.L/46+(r?3:8)):999}catch{return 999}}
 function xqSug(c,only){const U=xqU(c),m=xqMiss(only||xqK(c)[4]+(xqG(c)==='fire'&&c.lv>.55?'E':''),U),L=[],E={},e=k=>E[k]??=xqEta(c,k)+(k==='sq3'?8:0);for(const j of m){const P=(j==='E'?ENGK:j==='M'?MDKS:j==='T'?['lad']:j==='R'?['res','sq3']:j==='B'?['bc']:[]).filter(k=>xqFree(k)&&!L.includes(k)&&e(k)<900).sort((a,b)=>e(a)-e(b));if(P[0])L.push(j==='R'&&P.includes('res')?'res':P[0])}return L}
 function xqSend(c,L){const S=xqSite(c),ok=[];if(!S)return;for(const k of L.map(k=>[xqEta(c,k),k]).sort((a,b)=>a[0]-b[0]).map(q=>q[1])){if(!xqFree(k))continue;let r=rigOf(k),q=null;if(!r){q=wSlot(k);const p=wSite(q.X,q.Z);rigs.push({k,...RIGS[k],x:p[0],z:p[1],yaw:q.a,hy:q.hy||0,v:0,st:'post',lights:false,siren:false,pump:false,t:0,tank:RIGS[k].cap||0,sup:false,use:0,ab:[]});r=rigOf(k)}
