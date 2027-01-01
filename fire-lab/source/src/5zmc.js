@@ -10,12 +10,14 @@ const mcTouch=()=>matchMedia('(pointer:coarse)').matches;
 const mcMove=(x,y)=>{const t=performance.now();MCP.h.push([t,x,y]);while(MCP.h.length&&t-MCP.h[0][0]>90)MCP.h.shift()},mcStop=()=>{MCP.v=null;MCP.h.length=0};
 function mcFling(){const h=MCP.h,t=performance.now();MCP.h=[];if(h.length<2||t-h[h.length-1][0]>60)return;let x=0,y=0;for(const q of h){x+=q[1];y+=q[2]}const s=Math.max(.02,(t-h[0][0])/1000),l=Math.hypot(x,y)/s;if(l>140){const k=Math.min(1,2600/l)/s;MCP.v=[x*k,y*k]}}
 // zoom on a spot on the screen instead of the middle of it
-function mcZoom(z,cx,cy){z=clamp(z,PIX?ZMIN:.28,PIX?ZMAX:2.6);if(!isoOn()){orb.z=z;return}const r=cv.getBoundingClientRect(),x=ptr.x,y=ptr.y;ptr.x=(cx-r.left)/r.width;ptr.y=(cy-r.top)/r.height;camera(0);const f=CV.fol;zoomAt(z/orb.z);CV.fol=f;ptr.x=x;ptr.y=y}
+function mcZoom(z,cx,cy){z=clamp(z,ZMIN,ZMAX);if(!isoOn()){orb.z=z;return}const r=cv.getBoundingClientRect(),x=ptr.x,y=ptr.y;ptr.x=(cx-r.left)/r.width;ptr.y=(cy-r.top)/r.height;camera(0);const f=CV.fol;zoomAt(z/orb.z);CV.fol=f;ptr.x=x;ptr.y=y}
 const mcTip=d=>{lookQ=null;orb.pit=clamp(orb.pit+d,.24,1.48)};
 function mcTick(dt){const M=MCP;{const n=performance.now();dt=Math.max(dt,Math.min(.25,(n-(M.l||n))/1000));M.l=n}if(M.v){if(!isoOn()||pts.size||lookQ){M.v=null}else{panBy(M.v[0]*dt,M.v[1]*dt);const k=Math.exp(-dt*4.4);M.v[0]*=k;M.v[1]*=k;if(Math.hypot(...M.v)<14)M.v=null}}
   if(M.rx||M.ry){lookQ=null;orb.yaw-=M.rx*dt*1.9;mcTip(M.ry*dt*.95)}if(M.z){lookQ=null;orb.z=clamp(orb.z*Math.exp(M.z*dt*1.5),ZMIN,ZMAX)}
   if((M.t=(M.t||0)-dt)<0){M.t=.3;const on=mcTouch()&&isoOn()&&!OW.menu&&!teach.on&&!intro.on;if(on!==M.on){M.on=on;$('mcP').hidden=!on}
     const dk=!mcTouch()&&isoOn()&&OWN&&!OW.menu&&!teach.on&&!intro.on;if(dk!==M.dk){M.dk=dk;$('mcD').hidden=!dk}if(dk){const b=$('mcD').lastElementChild,t=orb.z>=mcZ()*.45?'Back':'City';if(b.textContent!==t)b.textContent=t;const mm=$('mmM'),r=mm&&!mm.hidden?mm.getBoundingClientRect():null,x=(r&&r.width?Math.round(innerWidth-r.left+8):12)+'px';if(M.dx!==x){M.dx=x;$('mcD').style.right=x}}
+    // in the fire lab the floor buttons stand beside the panel on the right, not on it
+    if(!OWN&&innerWidth>=1100){const r=$('right'),q=r&&!r.hidden?r.getBoundingClientRect():null,x=q&&q.width&&q.left>innerWidth/2?Math.round(innerWidth-q.left+8)+'px':'';if(M.fx!==x){M.fx=x;const f=$('flP');if(f)f.style.right=x}}
     // when the unit panel is open the other controls move out of its way
     const c=$('cp'),q=c&&!c.hidden&&phone_()?Math.round(c.getBoundingClientRect().top):0;if(q!==M.cp){M.cp=q;const b=document.body,l=b.classList;l.toggle('cpo',q>0);l.toggle('cpt',q>0&&q<322);l.toggle('cps',q>0&&q<150);b.style.setProperty('--cpy',q+'px')}}}
 {const y=document.createElement('section');y.id='mcP';y.hidden=true;y.setAttribute('aria-label','Camera');
@@ -29,7 +31,7 @@ function mcTick(dt){const M=MCP;{const n=performance.now();dt=Math.max(dt,Math.m
   y.querySelector('.hm').onclick=()=>{audio();lookQ={...(lookQ||{}),yaw:Math.round((orb.yaw+Q45)/(2*Q45))*2*Q45-Q45,pit:.66,t:1.1}}}
 
 /* ---------- on a computer: zoom in, zoom out, and one press to see the city and come back ---------- */
-const mcZ=()=>innerWidth<1100?60:88;
+const mcZ=()=>ZMAX*(OWN?.74:1);
 function mcCity(){if(orb.z>=mcZ()*.45){const b=MCP.bk||{z:3.5};lookQ={...b,t:1.6};MCP.bk=null}else{MCP.bk={z:orb.z,tx:orb.tx,tz:orb.tz};CV.fol=null;lookQ={z:mcZ(),t:1.6}}}
 {const y=document.createElement('section');y.id='mcD';y.hidden=true;y.setAttribute('aria-label','Zoom');y.innerHTML='<button data-z="-1" aria-label="Zoom in" title="Zoom in (+)">+</button><button data-z="1" aria-label="Zoom out" title="Zoom out (-)">−</button><button class="ct" title="See the city, press again to come back">City</button>';document.body.append(y);
   const s=document.createElement('style');s.textContent=`#mcD{position:fixed;right:12px;bottom:12px;z-index:3;display:grid;gap:4px;width:52px;user-select:none;-webkit-user-select:none}#mcD[hidden],body.menu #mcD,body.bare #mcD,body.plcing #mcD,body.fgon #mcD{display:none!important}#mcD button{background:#1b1d1fe8;border:1px solid #45494b;border-radius:3px;color:#f1f2f0;min-height:44px;padding:0;font-size:24px;line-height:1}#mcD .ct{font-size:14px;min-height:38px}#mcD button:hover{background:#2c3032}#mcD button:active{background:#d3352a}`;document.head.append(s);
