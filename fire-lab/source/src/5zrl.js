@@ -14,7 +14,7 @@ function rlA(){if(!rlOn())return undefined;const r=rlAtk();return r?rlHs(r):unde
 function rlB(){if(!rlOn()||!rlAtk())return undefined;return rlHs(rigs.find(r=>RL.R[r.k]==='bak'))||null}
 function rlS(){return rlOn()?teams.find(t=>t.id==='q3t'&&RL.R.sq3==='res'):undefined}
 /* where a truck's water comes from */
-const rlLink=r=>{const L=WLq.filter(l=>l.to===r);if(!L.length)return'';if(L.some(l=>l.hyd))return'hyd';if(L.some(l=>l.lk))return'draft';if(L.some(l=>l.dt))return'drop';const f=L.map(l=>l.from).find(Boolean);return!f?'':WLq.some(l=>l.to===f&&(l.hyd||l.lk||l.dt&&DTq))?'relay':'tank'},rlSure=r=>!!r&&/hyd|relay|draft|drop/.test(rlLink(r)),rlLay=r=>LAYS.some(o=>o.r===r)||teams.some(q=>q.o?.k==='sup'&&q.o.to===r);
+const rlLink=r=>{const L=WLq.filter(l=>l.to===r);if(!L.length)return'';if(L.some(l=>l.hyd))return'hyd';if(L.some(l=>l.lk))return'draft';if(L.some(l=>l.dt))return'drop';const f=L.map(l=>l.from).find(Boolean);return!f?'':WLq.some(l=>l.to===f&&(l.hyd||l.lk||l.dt&&DTq))?'relay':'tank'},rlSure=r=>!!r&&/hyd|relay|draft|drop/.test(rlLink(r)),rlLay=r=>LAYS.some(o=>o.r===r)||hyPl(r)||teams.some(q=>q.o?.k==='sup'&&q.o.to===r);
 const rlFlow=r=>!!r&&((r.dem||0)>5||!off_&&r.st==='on'&&(r.jk||0)>=1);
 /* jobs nobody has yet, in the order they matter */
 function rlNeed(E){const has=j=>E.some(r=>RL.R[r.k]===j),A=rlAtk(),L=rigOf('lad'),N=[];if(!A)return['atk'];

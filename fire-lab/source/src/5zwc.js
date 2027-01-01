@@ -60,7 +60,7 @@ function wcPut(){const C=wcC,L=mvL,c=L.c,s=L.s,LX=L.X,LZ=L.Z,f=wcTr(),hole=(x,z)
   for(const[k,l]of C.dv)LDV.set(k,l.map(e=>({...e})));
   fgFix=1;for(const[n,v,gx,gz,y,a]of C.fx||[]){const p=wF(gx,gz);lwAdd(n,v,p[0],p[1],a+wTurn(gx,gz),y)}fgFix=0;
   const wr=lwLay(wcNear)||[];C.wrn=wr.length;for(const l of LWC.values())for(const id in l)if(Array.isArray(l[id]))l[id]=F32(l[id]);
-  for(const q of C.wr)if(!(q[7]>=0&&C.nu[q[7]])){const dx=q[0]-LX,dz=q[1]-LZ,ex=q[3]-LX,ez=q[4]-LZ;wr.push([LX+dx*c-dz*s,LZ+dx*s+dz*c,q[2],LX+ex*c-ez*s,LZ+ex*s+ez*c,q[5],q[6]])}C.wrs=wr;lwWires(wr);
+  for(const q of C.wr)if(!(q[7]>=0&&C.nu[q[7]])){const dx=q[0]-LX,dz=q[1]-LZ,ex=q[3]-LX,ez=q[4]-LZ;wr.push([LX+dx*c-dz*s,LZ+dx*s+dz*c,q[2],LX+ex*c-ez*s,LZ+ex*s+ez*c,q[5],q[6]])}C.wrs=wr;lwWires(wr);hySet();
   wcKit();const mk=(d,n)=>{const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,d.subarray(0,n*BST),gl.STATIC_DRAW);return wcVao(vb)};
   wIb=gl.createBuffer();wVao=wcVao(GPU.kept.get('kit').vb);gl.bindBuffer(gl.ARRAY_BUFFER,wIb);gl.bufferData(gl.ARRAY_BUFFER,wIA.byteLength,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(4);gl.vertexAttribPointer(4,4,gl.FLOAT,false,16,0);gl.vertexAttribDivisor(4,1);
   const St=wSt_;wSV={v:mk(St.b.d,St.b.n),n:St.b.n,n1:St.n1};wSt_=null;HLB.v=mk(HLB.d,HLB.n);HLB.d=null;KB_.m=KB_.d=KB_.e=null;for(const q of WI)if(q.S||q.ek&&FGL()||q.ed&&q.id[0]==='_')FGX.push(q);else(WG_[q.id]=WG_[q.id]||[]).push(q);gl.bindVertexArray(null)}

@@ -31,7 +31,7 @@ function plSpot(k,r,w){const P=plPlan(),L=RIGS[k].L,sm=w==null||(w?1:-1)===P.s,l
   const u=-P.s;for(let n=0;n<16;n++)for(const x of[P.rs+u*n*16,P.e1+P.s*n*16])if(ok(x))return x;return A[0]}
 /* turning onto the street. true when it has its own way in; false lets it glide to the curb the plain way */
 function plIn(r){const w=Math.sin(r.yaw)>.3;if(OW.pl?.c!==plKey()&&(isEng(r)||r.k==='lad')){OW.pl={c:plKey(),s:w?1:-1};plPlan.k=null}
-  r.px=plSpot(r.k,r,w);r.p0=null;r.dbl=false;if(w){r.li=0;r.lsx=null}if(r.li)return false;
+  cmStage(r,w);r.px=r.hpx!=null&&spOK(r.hpx,r.L)&&plFree(r,r.hpx,r.L)?r.hpx:plSpot(r.k,r,w);r.hpx=null;r.p0=null;r.dbl=false;if(w){r.li=0;r.lsx=null}if(r.li)return false;
   const pz=parkZ();
   const yaw=w?Math.PI/2:-Math.PI/2;for(let n=0;n<5;n++){const F={x:r.px,z:pz,yaw};const M=bkPlan(r,r,F);if(M){M.B=F;r.fin=F;r.mnv=M;r.wp=null;return true}const q=plSpot(r.k,{...r,k:r.k+'_'},w),x=r.px+(w?-1:1)*(18+n*8);r.px=n<1&&Math.abs(q-r.px)>6?q:x}
   r.px=plSpot(r.k,r,w);return false}

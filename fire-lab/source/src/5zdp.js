@@ -13,7 +13,7 @@ function dpBox(X=WO[0]+21,Z=WO[1]+13){const g=wG(X,Z),x=g[0],z=g[1],s=z<2811&&x<
 const dpNear=s=>Math.min(...Object.keys(RIGS).filter(k=>RIGS[k].sn===s).slice(0,1).map(k=>{try{const l=wOut({k});return l?l.L/46:999}catch{return 999}}));
 /* when a unit can be here: getting dressed or driving in from home, then the road */
 const DPV=38,dpEta=k=>{const r=rigOf(k);if(r?.st==='on')return 0;if(r&&r.st==='go')return wEta(r);const s=sec9(k);return s>=999?999:s+(RIGS[k].sn===4&&!r?DPV:0)};
-const dpFree=k=>{if(oos[k])return'out of service';const r=rigOf(k);if(r?.xc)return'on another call';if(!r||r.st==='post'&&!r.sh||r.st==='ret'&&!r.rvs)return'';return r.st==='on'?'already here':r.st==='go'?'already on the way':r.sh||r.df?'hauling water':'busy'};
+const dpFree=k=>{if(oos[k])return'out of service';const r=rigOf(k);if(r?.xc)return'on another call';if(!r||r.st==='post'&&!r.sh||r.cv&&r.st==='mv'||r.st==='ret'&&!r.rvs)return'';return r.st==='on'?'already here':r.st==='go'?'already on the way':r.sh||r.df?'hauling water':'busy'};
 // a building that belongs to the State Forest
 const dpOwn=()=>/ranger|fire watch tower|fire tower|picnic shelter|outhouse/i.test((C9?.t?.[0]||'')+' '+(OW.call||''))||/^(rangr|pavil|outh|ftwr)$/.test(WAD[OWA]?.[1]||'');
 const DPVG=/Grass|Brush|Woods|Forest|Roadside|burning|Campfire|Lightning|Tree fire|Wildfire|Leaf|Hay fire/i;
@@ -60,7 +60,7 @@ function dpOpen(){const N=[],J=Object.entries(DP.job).filter(([k])=>{const r=rig
   const st=hrrS>1.2&&!OW.outs&&(!OW.veh||!!SCN);if(SCN&&st){if(!has('T'))add('T','the alarm is a real fire');if(has('E')<2)add('E','the alarm is a real fire');if(!has('C'))add('C','the alarm is a real fire');if(!has('M'))add('M','the alarm is a real fire')}
   if(!DP.card.R.includes('F')&&dpVeg()){if(!has('F'))add('F','the fire got into the grass and trees');if(!Object.keys(DP.job).some(k=>RIGS[k].sn===3||RIGS[k].sn===4))add('A','the forest crew needs a Station 3 or 4 partner')}
   if(MAY&&MAY.st!=='clear'){DP.may??=has('E');if(has('E')<=DP.may&&has('E')<5)add('E','a firefighter is down');if(!has('M'))add('M','a firefighter is down')}
-  if(st&&hrrS>9&&simT-OW.t0>150&&has('E')<Math.min(4,DP.card.R.filter(x=>x==='E').length+1))add('E','the fire is bigger than the crews here can hold');
+  if(st&&hrrS>9&&simT-OW.t0>150&&!(CM.al>1&&simT-CM.at<100)&&has('E')<Math.min(4,DP.card.R.filter(x=>x==='E').length+1))add('E','the fire is bigger than the crews here can hold');
   if(st&&EV.some(e=>e.k==='hm'&&evOn(e))&&has('E')<4)add('E','the building next door is on fire');
   if(rigs.some(r=>r.st==='on'&&r.dem>5&&r.tank<r.cap*.35&&r.in<r.out*.6)&&!has('W')&&!hydSt().length)add('W','the engines are running out of water');
   return N}
